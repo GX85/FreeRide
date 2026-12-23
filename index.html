@@ -3,32 +3,36 @@
 <head>
 <meta charset="utf-8">
 <title>FreeRide: велофрирайд</title>
-<meta name="claude:search" content="Браузерная 2D-игра про велофрирайд: BMX, дерт и даунхилл. Игрок разгоняется, прыгает с трамплинов, крутит сальто, барспины и тейлвипы, копит деньги на байки Kink, Haro, Cult, Specialized, Canyon, YT, Trek и Santa Cruz. Side-scrolling bike trick game, bmx, mtb, downhill.">
+<meta name="claude:search" content="Браузерная 3D-игра про велофрирайд на WebGL: BMX, дерт и даунхилл с камерой от третьего лица. Игрок спускается по трассе, прыгает с трамплинов, крутит сальто, 360, барспины и тейлвипы, копит деньги на байки Kink, Haro, Cult, Specialized, Canyon, YT, Trek и Santa Cruz в 3D-гараже. 3D bike trick game, bmx, mtb, downhill.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
 </head>
-<body data-screen="menu">
+<body data-screen="load">
 <canvas id="cv" aria-label="Игровое поле"></canvas>
+<div id="fade"></div>
+
+<div id="load"><h1>FreeRide</h1><div id="bar"><i></i></div><p id="loadText">Загружаем 3D-движок</p></div>
 
 <div id="hud">
   <div class="score"><b id="score">0</b><span id="mult"></span></div>
   <div class="mid"><div id="prog"><i></i></div><div id="air"></div></div>
   <div class="right"><div id="lives"></div><div><span id="cash">0</span> $</div><button id="pauseBtn" aria-label="Пауза"><svg viewBox="0 0 20 20"><path d="M5 3h4v14H5zM11 3h4v14h-4z"/></svg></button></div>
-  <div class="bl"><div class="spd"><b id="spd">0</b> км/ч</div><div id="flow"><i></i></div><small>Поток: ускорение</small></div>
+  <div class="bl"><div class="spd"><b id="spd">0</b> км/ч</div><div id="flow"><i></i></div><small>Поток: Shift</small></div>
 </div>
 <div id="call" aria-live="polite"></div>
 
 <div id="touch">
-  <div class="tl"><button data-k="left"><svg viewBox="0 0 20 20"><path d="M14 2 4 10l10 8z"/></svg></button><button data-k="right"><svg viewBox="0 0 20 20"><path d="M6 2l10 8-10 8z"/></svg></button></div>
-  <div class="tr"><button data-k="bar">Бар</button><button data-k="whip">Вип</button><button data-k="sup">Супер</button><button data-k="noh">Без рук</button><button data-k="boost">Поток</button><button data-k="jump" class="big">Прыг</button></div>
+  <div class="tl"><button data-k="left" aria-label="Влево"><svg viewBox="0 0 20 20"><path d="M14 2 4 10l10 8z"/></svg></button><button data-k="right" aria-label="Вправо"><svg viewBox="0 0 20 20"><path d="M6 2l10 8-10 8z"/></svg></button><button data-k="back">Назад</button></div>
+  <div class="tr"><button data-k="bar">Бар</button><button data-k="whip">Вип</button><button data-k="sup">Супер</button><button data-k="noh">Без рук</button><button data-k="boost">Поток</button><button data-k="jump">Прыг</button><button data-k="gas" class="big">Газ</button></div>
 </div>
 
 <main id="menu">
   <header><h1>FreeRide</h1><p class="bank"><b id="bank">0</b> $</p></header>
   <section id="bikeInfo"></section>
   <section class="panel">
-    <nav id="tabs"><button data-t="bikes">Байки</button><button data-t="parts">Детали</button><button data-t="tracks">Трассы</button><button data-t="help">Управление</button></nav>
+    <nav id="tabs"><button data-t="bikes">Байки</button><button data-t="parts">Детали</button><button data-t="tracks">Трассы</button><button data-t="help">Настройки</button></nav>
     <div id="list"></div>
     <button id="go" class="cta">Поехали</button>
   </section>
@@ -37,10 +41,18 @@
 
 <div id="modal"><div class="card"><h2 id="mt"></h2><div id="mb"></div><div class="row" id="ma"></div></div></div>
 
-<script src="js/data.js"></script>
-<script src="js/track.js"></script>
-<script src="js/rider.js"></script>
-<script src="js/world.js"></script>
-<script src="js/game.js"></script>
+<script>
+// three.js приходит модулем с CDN, код игры лежит обычными скриптами, поэтому index.html открывается и без сервера
+const say = (t, k) => { document.getElementById('loadText').textContent = t; document.querySelector('#bar i').style.width = k * 100 + '%'; };
+const add = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Не загрузился ' + src)); document.body.append(s); });
+(async () => {
+  const mods = ['three', 'three/addons/utils/BufferGeometryUtils.js', 'three/addons/postprocessing/EffectComposer.js', 'three/addons/postprocessing/RenderPass.js', 'three/addons/postprocessing/UnrealBloomPass.js', 'three/addons/postprocessing/OutputPass.js', 'three/addons/postprocessing/ShaderPass.js', 'three/addons/postprocessing/GTAOPass.js'];
+  let n = 0;
+  const got = await Promise.all(mods.map(m => import(m).then(x => { say('Загружаем 3D-движок', ++n / 14); return x; })));
+  window.THREE = Object.assign({}, ...got);
+  await Promise.all([document.fonts.load('40px "Dela Gothic One"', 'Аa'), document.fonts.load('700 20px "Golos Text"', 'Аa')]).catch(() => {});
+  for (const f of ['data', 'track', 'gfx', 'bike', 'rider', 'world', 'game']) { say('Собираем байки и трассу', ++n / 16); await add(`js/${f}.js`); }
+})().catch(e => { console.error(e); say(/WebGL/.test(e.message) ? 'Браузер не дал запустить WebGL. Включи аппаратное ускорение.' : 'Не удалось загрузить игру. Проверь интернет и обнови страницу.', 1); });
+</script>
 </body>
 </html>

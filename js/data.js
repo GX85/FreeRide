@@ -1,14 +1,14 @@
 'use strict';
 // Реальные бренды и модели. Характеристики (1–10), цены и цвета выдуманы для баланса игры.
 const BIKES = [
-  { id: 'kink',  brand: 'Kink',        model: 'Whip',    type: 'bmx', cls: 'BMX, стрит',   price: 0,    color: '#e8e4da', accent: '#e4572e', s: { speed: 3, accel: 7, spin: 6, susp: 3, pop: 6 } },
-  { id: 'haro',  brand: 'Haro',        model: 'Downtown',type: 'bmx', cls: 'BMX, парк',    price: 300,  color: '#2f6fd0', accent: '#ffffff', s: { speed: 4, accel: 7, spin: 7, susp: 3, pop: 7 } },
-  { id: 'cult',  brand: 'Cult',        model: 'Gateway', type: 'bmx', cls: 'BMX, стрит',   price: 550,  color: '#8a1f2d', accent: '#e9c46a', s: { speed: 4, accel: 8, spin: 9, susp: 3, pop: 8 } },
-  { id: 'spec',  brand: 'Specialized', model: 'P.3',     type: 'dj',  cls: 'Дерт-джамп',   price: 900,  color: '#e63323', accent: '#111111', s: { speed: 6, accel: 7, spin: 8, susp: 5, pop: 8 } },
-  { id: 'canyon',brand: 'Canyon',      model: 'Torque',  type: 'dh',  cls: 'Фрирайд',      price: 1400, color: '#3f8f7f', accent: '#f4d35e', s: { speed: 7, accel: 6, spin: 7, susp: 7, pop: 7 } },
-  { id: 'yt',    brand: 'YT',          model: 'Tues',    type: 'dh',  cls: 'Даунхилл',     price: 2000, color: '#24272b', accent: '#7ad8e8', s: { speed: 8, accel: 6, spin: 7, susp: 9, pop: 6 } },
-  { id: 'trek',  brand: 'Trek',        model: 'Session', type: 'dh',  cls: 'Даунхилл',     price: 2700, color: '#c81d2b', accent: '#ffffff', s: { speed: 9, accel: 7, spin: 6, susp: 9, pop: 7 } },
-  { id: 'sc',    brand: 'Santa Cruz',  model: 'V10',     type: 'dh',  cls: 'Даунхилл',     price: 3500, color: '#f2b51d', accent: '#1c3f94', s: { speed: 10, accel: 8, spin: 7, susp: 10, pop: 7 } },
+  { id: 'kink',  brand: 'Kink',        model: 'Whip',    type: 'bmx', cls: 'BMX, стрит',   price: 0,    color: '#e8e4da', accent: '#e4572e', bg: '#e4572e', s: { speed: 3, accel: 7, spin: 6, susp: 3, pop: 6 } },
+  { id: 'haro',  brand: 'Haro',        model: 'Downtown',type: 'bmx', cls: 'BMX, парк',    price: 300,  color: '#2f6fd0', accent: '#ffffff', bg: '#f2b632', s: { speed: 4, accel: 7, spin: 7, susp: 3, pop: 7 } },
+  { id: 'cult',  brand: 'Cult',        model: 'Gateway', type: 'bmx', cls: 'BMX, стрит',   price: 550,  color: '#8a1f2d', accent: '#e9c46a', bg: '#c39a55', s: { speed: 4, accel: 8, spin: 9, susp: 3, pop: 8 } },
+  { id: 'spec',  brand: 'Specialized', model: 'P.3',     type: 'dj',  cls: 'Дерт-джамп',   price: 900,  color: '#e63323', accent: '#111111', bg: '#17706f', s: { speed: 6, accel: 7, spin: 8, susp: 5, pop: 8 } },
+  { id: 'canyon',brand: 'Canyon',      model: 'Torque',  type: 'dh',  cls: 'Фрирайд',      price: 1400, color: '#3f8f7f', accent: '#f4d35e', bg: '#ee6f57', s: { speed: 7, accel: 6, spin: 7, susp: 7, pop: 7 } },
+  { id: 'yt',    brand: 'YT',          model: 'Tues',    type: 'dh',  cls: 'Даунхилл',     price: 2000, color: '#24272b', accent: '#7ad8e8', bg: '#35b2c6', s: { speed: 8, accel: 6, spin: 7, susp: 9, pop: 6 } },
+  { id: 'trek',  brand: 'Trek',        model: 'Session', type: 'dh',  cls: 'Даунхилл',     price: 2700, color: '#c81d2b', accent: '#ffffff', bg: '#7d8c90', s: { speed: 9, accel: 7, spin: 6, susp: 9, pop: 7 } },
+  { id: 'sc',    brand: 'Santa Cruz',  model: 'V10',     type: 'dh',  cls: 'Даунхилл',     price: 3500, color: '#f2b51d', accent: '#1c3f94', bg: '#1b52a4', s: { speed: 10, accel: 8, spin: 7, susp: 10, pop: 7 } },
 ];
 // В каждом слоте одна активная деталь: это выбор стиля, а не «лучше/хуже».
 const SLOTS = [
@@ -34,6 +34,6 @@ const TRICKS = {
 };
 const TRACKS = [
   { id: 'forest', name: 'Туманный лес', text: 'Столы, волны и мягкие приземления', seed: 7, parts: 22, mix: ['table','roll','table','drop','table','roll'], medals: [6000, 18000, 40000] },
-  { id: 'canyon', name: 'Красный каньон', text: 'Провалы и большие дропы', seed: 21, parts: 26, mix: ['gap','drop','table','gap','roll','drop'], medals: [12000, 35000, 80000] },
-  { id: 'city', name: 'Ночной док', text: 'Плотный ритм, трамплин за трамплином', seed: 40, parts: 32, mix: ['table','table','gap','table','roll','gap'], medals: [20000, 60000, 140000] },
+  { id: 'canyon', name: 'Красный каньон', text: 'Провалы и большие дропы', seed: 21, parts: 26, mix: ['gap','drop','table','gap','roll','drop'], medals: [10000, 35000, 80000] },
+  { id: 'city', name: 'Ночной док', text: 'Плотный ритм, трамплин за трамплином', seed: 40, parts: 32, mix: ['table','table','gap','table','roll','gap'], medals: [16000, 50000, 120000] },
 ];
