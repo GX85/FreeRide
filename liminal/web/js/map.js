@@ -1,4 +1,5 @@
 // Карты: описания 20 уровней, генерация по сетке 0.5 м, запечка света, навигация.
+import { furnish, kindsFor, KIND } from './rooms.js';
 export const CS = 0.5;               // размер клетки, м
 export const LT = 2;                 // текселей карты света на клетку
 const M = 36;                        // поле вокруг карты, клеток
@@ -17,32 +18,38 @@ export function rng(seed) {
 export const DEFS = [
   { name: 'Корпус «Волна»', act: 1, gen: 'lattice', w: 250, h: 210, step: 30, cw: 6, ch: 2.9, wall: 'paint', floor: 'lino', ceil: 'plaster', lamp: 'tube', col: [1, .93, .74], every: 5.5, dead: .3, fog: .016, rooms: 3, doors: 1, scatter: { bench: 16, plant: 14, cart: 8, chair: 18, gurney: 5 }, line: 'План на стене пока не врёт.' },
   { name: 'Ночной парк', act: 1, gen: 'park', w: 380, h: 330, ch: 4, wall: 'hedge', floor: 'grass', ceil: null, lamp: 'post', col: [1, .72, .4], every: 15, dead: .35, fog: .035, rooms: 3, scatter: { bench: 30 }, grid: ['tree', 13, 13, .55], line: 'Корпус видно с любой точки. Дойти до него нельзя.' },
+  { name: 'Дом над полем', act: 1, gen: 'dream', dream: 'house', hill: 2.6, homes: 5, w: 300, h: 280, ch: 3, wall: 'siding', floor: 'path', ceil: null, lamp: 'dome', col: [1, .8, .55], every: 9, dead: 0, fog: .003, rooms: 3, scatter: {}, line: 'Здесь всегда четыре часа дня. Дом висит и ждёт.' },
   { name: 'Прачечная', act: 1, gen: 'halls', w: 260, h: 220, min: 34, ch: 3.1, wall: 'tile', floor: 'concrete', ceil: 'concrete', lamp: 'tube', col: [.86, 1, .82], every: 7, dead: .45, fog: .03, rooms: 3, scatter: { washer: 60, cart: 16 }, grid: ['sheet', 7, 5, .6], line: 'Простыни мокрые. Их кто-то развесил сегодня.' },
   { name: 'Столовая', act: 1, gen: 'halls', w: 280, h: 240, min: 52, ch: 4.2, wall: 'paint', floor: 'checker', ceil: 'plaster', lamp: 'tube', col: [1, .9, .68], every: 8, dead: .35, fog: .02, rooms: 3, scatter: { cart: 14, plant: 16, cabinet: 12 }, grid: ['table', 7, 7, .8], line: 'Накрыто на восемьсот человек. Суп ещё горячий.' },
   { name: 'Лифтовая шахта', act: 1, gen: 'halls', w: 230, h: 230, min: 44, ch: 3.4, wall: 'concrete', floor: 'grate', ceil: 'concrete', lamp: 'bulb', col: [1, .62, .34], every: 8, dead: .4, fog: .04, rooms: 3, pit: .55, scatter: { barrel: 20, cabinet: 10 }, line: 'Этажи внизу одинаковые. Все до одного.' },
   { name: 'Отель без окон', act: 2, gen: 'lattice', w: 400, h: 400, step: 30, cw: 6, ch: 2.6, wall: 'wallpaper', floor: 'carpet', ceil: 'acoustic', lamp: 'troffer', col: [1, .8, .5], every: 6, dead: .42, fog: .022, rooms: 4, doors: 1, scatter: { cart: 18, chair: 26, plant: 22, console: 20 }, line: 'Девятьсот дверей. Номер на всех один.' },
+  { name: 'Солнечная улица', act: 2, gen: 'dream', dream: 'suburb', hill: 0, homes: 99, w: 360, h: 310, ch: 3, wall: 'siding', floor: 'asphalt', ceil: null, lamp: 'dome', col: [1, .8, .55], every: 9, dead: 0, fog: .003, rooms: 4, scatter: {}, line: 'Шарики надули к вашему приходу. Соседей нет дома.' },
   { name: 'Банкетный зал', act: 2, gen: 'halls', w: 300, h: 260, min: 80, ch: 7, wall: 'wallpaper', floor: 'carpet', ceil: 'plaster', lamp: 'bulb', col: [1, .74, .42], every: 9, dead: .45, fog: .024, rooms: 3, scatter: { plant: 24, console: 16 }, grid: ['round', 9, 9, .85], line: 'Под одним из столов кто-то сидит.' },
   { name: 'Парковка', act: 2, gen: 'open', w: 390, h: 300, ch: 2.6, wall: 'concrete', floor: 'asphalt', ceil: 'concrete', lamp: 'tube', col: [.85, 1, .8], every: 12, dead: .5, fog: .035, rooms: 4, columns: 14, grid: ['car', 9, 14, .5], line: 'Одна и та же машина. На каждом месте.' },
   { name: 'Торговая галерея', act: 2, gen: 'halls', w: 330, h: 270, min: 46, ch: 4.5, wall: 'panel', floor: 'marble', ceil: 'acoustic', lamp: 'troffer', col: [.95, .95, 1], every: 8, dead: .4, fog: .018, rooms: 4, wide: 1, scatter: { mannequin: 60, bench: 16, plant: 20, shelf: 30 }, line: 'Витрины смотрят. Покупателей нет.' },
   { name: 'Сорок залов', act: 2, gen: 'halls', w: 300, h: 260, min: 40, ch: 5, wall: 'drape', floor: 'carpet', ceil: 'black', lamp: 'bulb', col: [1, .5, .34], every: 10, dead: .5, fog: .03, rooms: 4, screens: 1, scatter: { console: 10 }, grid: ['seats', 6, 3, .9], line: 'На всех экранах съёмка с вашей камеры.' },
   { name: 'Бассейны', act: 3, gen: 'halls', w: 400, h: 340, min: 48, ch: 5, wall: 'tile', floor: 'pooltile', ceil: 'tile', lamp: 'troffer', col: [.72, 1, .95], every: 8, dead: .2, fog: .02, rooms: 4, wide: 1, water: .75, scatter: { bench: 24 }, line: 'Вода по пояс. Тёплая, как человек.' },
   { name: 'Водолечебница', act: 3, gen: 'halls', w: 260, h: 230, min: 28, ch: 3, wall: 'tile', floor: 'pooltile', ceil: 'plaster', lamp: 'tube', col: [.82, 1, .9], every: 7, dead: .35, fog: .035, rooms: 4, water: .3, scatter: { tub: 40, bench: 14, gurney: 10, cabinet: 12 }, line: 'Ванны набираются. Одна за другой, следом за вами.' },
+  { name: 'Под Юпитером', act: 3, gen: 'dream', dream: 'planet', hill: 2.2, homes: 4, w: 340, h: 320, ch: 3, wall: 'siding', floor: 'path', ceil: null, lamp: 'dome', col: [1, .8, .55], every: 9, dead: 0, fog: .003, rooms: 4, scatter: {}, line: 'Небо нарисовано. Юпитер настоящий. Он ближе, чем вчера.' },
   { name: 'Коллектор', act: 3, gen: 'lattice', w: 400, h: 260, step: 36, cw: 10, ch: 3.6, wall: 'concrete', floor: 'concrete', ceil: 'concrete', lamp: 'bulb', col: [1, .7, .4], every: 11, dead: .5, fog: .045, rooms: 4, flood: 1, scatter: { barrel: 26, pipe: 40 }, line: 'Течение тянет к краю. Не слушайте его.' },
   { name: 'Аквапарк', act: 3, gen: 'halls', w: 360, h: 300, min: 78, ch: 9, wall: 'tile', floor: 'pooltile', ceil: 'panel', lamp: 'troffer', col: [.8, 1, 1], every: 11, dead: .35, fog: .022, rooms: 4, wide: 1, water: .85, scatter: { bench: 24, plant: 16 }, grid: ['slide', 26, 26, .6], line: 'Горки выходят не туда, куда входят.' },
   { name: 'Насосная', act: 3, gen: 'halls', w: 250, h: 250, min: 46, ch: 6, wall: 'concrete', floor: 'grate', ceil: 'concrete', lamp: 'bulb', col: [1, .66, .36], every: 10, dead: .45, fog: .04, rooms: 4, pit: .7, scatter: { pump: 30, barrel: 18, pipe: 30 }, line: 'Воду откачали. Лучше бы не откачивали.' },
   { name: 'Лаборатория', act: 4, gen: 'lattice', w: 320, h: 270, step: 28, cw: 6, ch: 2.8, wall: 'panel', floor: 'lino', ceil: 'acoustic', lamp: 'troffer', col: [.92, .98, 1], every: 5, dead: .3, fog: .012, rooms: 4, doors: 1, scatter: { gurney: 14, desk: 26, cabinet: 26 }, line: 'Они изучали этаж ниже. Он уже был построен.' },
   { name: 'Архив', act: 4, gen: 'halls', w: 330, h: 270, min: 70, ch: 5, wall: 'concrete', floor: 'concrete', ceil: 'concrete', lamp: 'bulb', col: [1, .82, .55], every: 9, dead: .45, fog: .028, rooms: 4, scatter: { desk: 20 }, grid: ['rack', 7, 5, .85], line: 'На вас есть папка. Толстая.' },
   { name: 'Метро «Типовая»', act: 4, gen: 'halls', w: 420, h: 220, min: 60, ch: 5.5, wall: 'marble', floor: 'marble', ceil: 'plaster', lamp: 'troffer', col: [1, .94, .8], every: 8, dead: .35, fog: .02, rooms: 4, wide: 1, columns: 12, scatter: { bench: 44, console: 10 }, line: 'Следующая станция «Типовая». И следующая тоже.' },
+  { name: 'Чёрная дверь', act: 4, gen: 'dream', dream: 'door', hill: .35, homes: 0, w: 340, h: 340, ch: 3, wall: 'siding', floor: 'path', ceil: null, lamp: 'dome', col: [1, .8, .55], every: 9, dead: 0, fog: .003, rooms: 5, scatter: {}, line: 'Поле ровное. Двери чёрные. Куда выходят, туда и входят.' },
   { name: 'Микрорайон', act: 4, gen: 'blocks', w: 440, h: 420, ch: 26, wall: 'facade', floor: 'asphalt', ceil: 'concrete', lamp: 'post', col: [1, .7, .42], every: 14, dead: .4, fog: .022, rooms: 5, scatter: { bench: 40, car: 26 }, line: 'Вместо неба бетон. В тёмных окнах кто-то стоит.' },
   { name: 'Эталон', act: 4, gen: 'lattice', w: 440, h: 440, step: 22, cw: 6, ch: 2.7, wall: 'plaster', floor: 'white', ceil: 'white', lamp: 'troffer', col: [1, 1, 1], every: 4.5, dead: .06, fog: .008, rooms: 5, doors: 1, scatter: {}, line: '6000 × 3000 × 2700. Расхождений нет.' },
 ];
 
-export function defFor(n) {            // после двадцатой карты спуск не кончается
-  const base = DEFS[n % 20], loop = Math.floor(n / 20);
+export function defFor(n) {            // после последней карты спуск не кончается
+  const N = DEFS.length, base = DEFS[n % N], loop = Math.floor(n / N);
   if (!loop) return { ...base, n };
-  const skin = DEFS[(n * 7 + 3) % 20];
+  let skin = DEFS[(n * 7 + 3) % N]; if (base.gen === 'dream' || skin.gen === 'dream') skin = base;
   return { ...base, n, name: `${base.name}, минус ${loop}`, wall: skin.wall === 'facade' || skin.wall === 'hedge' ? base.wall : skin.wall, col: skin.col, dead: Math.min(.75, base.dead + .1 * loop), rooms: Math.min(9, base.rooms + loop), line: 'Этого этажа нет ни в одном плане.' };
 }
+
+export const HOME = [[.92, .55, .62], [.52, .70, .88], [.95, .84, .52], [.60, .84, .66], [.80, .66, .90], [.96, .68, .48], [.90, .90, .86]];
 
 export class Level {
   constructor(def, seed) {
@@ -50,11 +57,11 @@ export class Level {
     const W = this.W = def.w + M * 2, H = this.H = def.h + M * 2, n = W * H;
     this.open = new Uint8Array(n); this.zone = new Uint8Array(n); this.blk = new Uint8Array(n);
     this.fy = new Float32Array(n); this.cy = new Float32Array(n).fill(def.ch);
-    this.lamps = []; this.props = []; this.doors = []; this.rooms = []; this.leaves = []; this.stubs = []; this.screens = [];
+    this.lamps = []; this.props = []; this.doors = []; this.rooms = []; this.leaves = []; this.stubs = []; this.screens = []; this.swing = []; this.side = []; this.gates = []; this.shut = new Uint8Array(n);
     this.hasWater = false; this.waterY = -.14;
-    ({ lattice: () => this.lattice(), halls: () => this.halls(), open: () => this.openField(), park: () => this.park(), blocks: () => this.blocks() })[def.gen]();
+    ({ lattice: () => this.lattice(), halls: () => this.halls(), open: () => this.openField(), park: () => this.park(), blocks: () => this.blocks(), dream: () => this.dream() })[def.gen]();
     this.connect();
-    this.placeStart(); this.placeRooms(); this.connect(); this.border(); this.scatter(); this.placeDoors();
+    this.placeStart(); this.placeRooms(); this.connect(); this.border(); this.sideRooms(); this.scatter(); if (def.gen === 'dream') this.dreamStage(); this.placeDoors();
     this.line = { x0: (M - LINE) * CS, z0: (M - LINE) * CS, x1: (W - M + LINE) * CS, z1: (H - M + LINE) * CS };
     this.buildNav();
   }
@@ -152,6 +159,7 @@ export class Level {
     }
   }
   gate(x, z, dx, dz, w) {
+    if (!this.def.wide && this.r() < .6) { w = 4; this.gates.push({ x, z, dx, dz }); }
     const h = Math.min(this.def.ch * .8, this.def.wide ? 3 : 2.4), a = -(w >> 1);
     for (let k = 0; k < w; k++) { const X = x + (dz ? a + k : 0), Z = z + (dx ? a + k : 0), i = this.i(X, Z); this.open[i] = 1; this.fy[i] = 0; this.cy[i] = h; this.blk[i] = 0; }
   }
@@ -179,6 +187,31 @@ export class Level {
     const e = Math.round(d.every / CS); for (let x = M + 24; x < M + d.w - 10; x += s) for (let z = M + 10; z < M + d.h; z += e) this.lamp(x - .6, z); for (let z = M + 24; z < M + d.h - 10; z += s) for (let x = M + 18; x < M + d.w; x += e) this.lamp(x, z - .6);
     this.leaves.push({ x0: M, z0: M, x1: M + d.w - 1, z1: M + d.h - 1, kind: '' });
   }
+  // ---------- сны: поле, улица, планета, дверь ----------
+  dream() {
+    const { def: d, r } = this, x1 = M + d.w - 1, z1 = M + d.h - 1; this.carve(M, M, x1, z1, { zone: 2 }); this.leaves.push({ x0: M, z0: M, x1, z1, kind: '' }); this.homes = [];
+    if (d.dream === 'suburb') { this.carve(M + d.w / 2 - 6 | 0, 1, M + d.w / 2 + 5 | 0, this.H - 2, { zone: 0 }); for (let z = M + 32; z < z1 - 20; z += 78) { this.carve(1, z, this.W - 2, z + 11, { zone: 0 }); for (const a of [z - 6, z + 14]) for (let x = 1; x < this.W - 1; x++) for (let k = 0; k < 3; k++) { const i = this.i(x, a + k); if (this.zone[i] !== 0) { this.open[i] = 1; this.zone[i] = 10; } } } return; }
+    if (d.dream === 'door') return; const wig = (t, s) => Math.sin(t * .021 + s) * 26 + Math.sin(t * .057 + s * 2.3) * 7, s = r() * 6;
+    for (const [v, c, q] of [[0, .5, s], [1, .36, s + 2], [1, .74, s + 4]]) for (let t = 1; t < (v ? this.W : this.H) - 1; t++) { const o = Math.round(c * (v ? this.H : this.W) + wig(t, q)); for (let k = -2; k <= 2; k++) { const X = v ? t : o + k, Z = v ? o + k : t; if (this.in(X, Z)) { const i = this.i(X, Z); this.open[i] = 1; this.zone[i] = 0; } } }
+  }
+  dreamStage() {
+    const { def: d, r } = this, free = (x, z, k) => { const X = Math.floor(x / CS), Z = Math.floor(z / CS); return this.area(X - k, Z - k, X + k, Z + k, (a, b) => this.isOpen(a, b) && this.zone[this.i(a, b)] === 2 && !this.blk[this.i(a, b)]); };
+    this.flat = [...this.rooms.map(o => [o.x, o.z, 7]), [this.start.x, this.start.z, 6], ...this.homes.map(h => [h.x, h.z, 8])]; this.mono = []; this.pylons = []; this.floats = []; this.bunch = []; this.swings = [];
+    const spot = (k, n = 400, pad = 8) => { for (; n--;) { const x = r.int(M + pad, this.W - M - pad) * CS, z = r.int(M + pad, this.H - M - pad) * CS; if (free(x, z, k) && Math.hypot(x - this.start.x, z - this.start.z) > 9) return [x, z]; } };
+    const lone = ({ house: ['ArmChair_01', 'vintage_grandfather_clock_01', 'Television_01', 'GothicBed_01', 'Rockingchair_01', '#bath', 'chinese_console_table', 'ornate_mirror_01'], suburb: ['plastic_monobloc_chair_01', 'Television_01', 'painted_wooden_bench', 'vintage_suitcase'], planet: ['SchoolDesk_01', 'SchoolChair_01', 'Television_01', 'vintage_day_bed', 'wheelchair_01', 'standing_chalkboard_01'], door: ['painted_wooden_chair_01', 'wall_clock', 'ArmChair_01'] })[d.dream];
+    for (let k = 0; k < (d.dream === 'door' ? 16 : 44); k++) { const a = spot(3); if (!a) continue; const m = r.pick(lone); this.props.push({ p: m[0] === '#' ? m : 'one:' + m, x: a[0], z: a[1], r: r() * 6.28 }); this.block(a[0], a[1], m === 'GothicBed_01' ? .9 : .35); }
+    if (d.dream === 'door') { for (let k = 0; k < 26; k++) { const a = spot(5); if (a && this.mono.every(m => Math.hypot(m.x - a[0], m.z - a[1]) > 14)) this.mono.push({ x: a[0], z: a[1], r: r() * 6.28 }); } }
+    if (d.dream === 'house') { for (let k = 0; k < 9; k++) { const a = spot(1, 400, -8); if (a) this.floats.push({ x: a[0], z: a[1], y: 15 + r() * 17, r: r() * 6, s: .8 + r() * .5 }); } for (let k = 0; k < 3; k++) { const a = spot(6); if (a) { this.swings.push({ x: a[0], z: a[1], r: r() * 3 }); this.flat.push([a[0], a[1], 3]); } } }
+    if (d.dream === 'planet') for (const [c, v] of [[.22, 0], [.66, 1]]) for (let t = 24, q = []; t < (v ? this.H : this.W); t += 78) { let x = (v ? c * this.W : t) * CS, z = (v ? t : c * this.H) * CS; for (let k = 0; k < 12 && !free(x, z, 6); k++) v ? x += 3 : z += 3; if (!free(x, z, 6)) continue; q.push(this.pylons.push({ x, z, v, prev: q.at(-1) }) - 1); for (const a of [-2.4, 2.4]) for (const b of [-2.4, 2.4]) this.block(x + a, z + b, .3); }
+    for (let k = 0; k < ({ suburb: 60, house: 14 }[d.dream] || 0); k++) { const a = spot(1); if (a) this.bunch.push({ x: a[0], z: a[1], n: r.int(1, 5), s: r() * 99 }); }
+    if (d.dream === 'suburb') for (let k = 0; k < 40; k++) { const a = spot(3); if (a) { this.props.push({ p: 'tree', x: a[0], z: a[1], r: r() * 6, s: .9 + r() * .6 }); this.block(a[0], a[1], .3); } }
+  }
+  gy(x, z) {                               // высота холмов; у домов и номеров земля ровная
+    const d = this.def; if (d.gen !== 'dream') return 0; const w = this.W * CS, h = this.H * CS, ex = Math.max(0, -x, x - w), ez = Math.max(0, -z, z - h), e = Math.hypot(ex, ez), s = a => { a = Math.min(1, Math.max(0, a)); return a * a * (3 - 2 * a); };
+    let y = d.hill * (Math.sin(x * .045 + 1) * Math.cos(z * .038) + .6 * Math.sin(x * .021 - z * .027 + 2) + .3 * Math.sin((x + z) * .083)); if (e > 0) y += s(e / 150) * ({ house: 15, planet: 17, suburb: 5, door: 0 }[d.dream]) * (.55 + .45 * Math.sin(x * .011 + z * .017 + 1)) ; if (!y) return 0;
+    for (const f of this.flat || []) { const q = Math.hypot(f[0] - x, f[1] - z); if (q < f[2] * 2.4 + 6) y *= s((q - f[2]) / (f[2] * 1.4 + 6)); if (!y) return 0; } return y;
+  }
+  tint(x, z) { let b = null, m = 9; for (const h of this.homes || []) { const q = Math.max(Math.abs(h.x - x), Math.abs(h.z - z) * 1.2); if (q < m) { m = q; b = h; } } return b ? HOME[b.c] : [.86, .84, .78]; }
   blocks() {
     const { def: d, r } = this; this.carve(M, M, M + d.w - 1, M + d.h - 1, { zone: 0 });
     for (let x = M + 26; x < M + d.w - 40; x += 74) for (let z = M + 26; z < M + d.h - 40; z += 62) { const a = r() < .5; a ? this.fill(x, z, x + 50, z + 20) : this.fill(x + 10, z - 8, x + 30, z + 40); }
@@ -218,7 +251,7 @@ export class Level {
     const { r, def: d } = this, got = [], L = 12, Wd = 6, need = d.rooms, sx = this.start.x / CS, sz = this.start.z / CS;
     const tryAt = (x, z, dx, dz, lat, wet) => {     // x,z: клетка стены с дверью; комната уходит в (dx,dz)
       const at = (a, b) => [x + dx * b + (dz ? a : 0), z + dz * b + (dx ? a : 0)];
-      for (let a = -4; a <= 4; a++) for (let b = lat ? 0 : -4; b <= L + 1; b++) { const [X, Z] = at(a, b); if (!this.in(X, Z) || X < M || Z < M || X >= this.W - M || Z >= this.H - M) return false; const i = this.i(X, Z), o = this.open[i]; if (lat ? o : (!o || this.blk[i] || (this.fy[i] !== 0 && !(wet && this.fy[i] > -2)) || this.zone[i] === 3 || this.zone[i] === 1)) return false; }
+      for (let a = -4; a <= 4; a++) for (let b = lat ? 0 : -4; b <= L + 1; b++) { const [X, Z] = at(a, b); if (!this.in(X, Z) || X < M || Z < M || X >= this.W - M || Z >= this.H - M) return false; const i = this.i(X, Z), o = this.open[i]; if (lat ? o : (!o || this.blk[i] || (this.fy[i] !== 0 && !(wet && this.fy[i] > -2)) || this.zone[i] === 3 || this.zone[i] === 1 || (d.gen === 'dream' && this.zone[i] !== 2))) return false; }
       if (lat) for (let a = -1; a <= 1; a++) { const [X, Z] = at(a, -1); if (!this.isOpen(X, Z) || this.fy[this.i(X, Z)] !== 0) return false; }
       return at;
     };
@@ -244,8 +277,8 @@ export class Level {
   }
   border() {                               // выходы за край: там стоит граница
     const { r, W, H, def: d } = this;
-    if (['open', 'park', 'blocks'].includes(d.gen)) {
-      for (let z = 6; z < H - 6; z++) for (let x = 6; x < W - 6; x++) if (x < M || z < M || x >= W - M || z >= H - M) { const i = this.i(x, z); this.open[i] = 1; this.zone[i] = d.gen === 'park' ? 2 : 0; }
+    if (['open', 'park', 'blocks', 'dream'].includes(d.gen)) {
+      for (let z = 6; z < H - 6; z++) for (let x = 6; x < W - 6; x++) if (x < M || z < M || x >= W - M || z >= H - M) { const i = this.i(x, z); this.open[i] = 1; this.zone[i] = d.gen === 'park' || d.gen === 'dream' ? 2 : 0; }
       return;
     }
     let n = 0;
@@ -281,6 +314,41 @@ export class Level {
     }
     this.props = this.props.filter(p => this.isOpen(Math.floor(p.x / CS), Math.floor(p.z / CS)));
   }
+  // комнаты за дверями: в глухих кварталах и коробками внутри залов
+  sideRooms() {
+    const { def: d, r } = this, kinds = kindsFor(d), solid = (x0, z0, x1, z1) => this.area(x0, z0, x1, z1, (x, z) => !this.open[this.i(x, z)]), hall0 = (x, z) => this.isOpen(x, z) && this.zone[this.i(x, z)] === 0 && !this.blk[this.i(x, z)] && this.fy[this.i(x, z)] > -.01; let last = '', hallOk = hall0;
+    const make = (x0, z0, x1, z1, sides) => {           // внутренность комнаты, стена толщиной в клетку
+      const opt = []; for (const [a, b] of sides) for (let t = 1; t <= (a ? z1 - z0 : x1 - x0) - 2; t++) { const wx = a ? (a > 0 ? x1 + 1 : x0 - 1) : x0 + t, wz = a ? z0 + t : (b > 0 ? z1 + 1 : z0 - 1); let ok = 1; for (let k = 0; k < 2; k++) for (let e = 1; e <= (d.flood ? 2 : 3); e++) if (!hallOk(wx + (a ? 0 : k) + a * e, wz + (a ? k : 0) + b * e)) ok = 0; for (const k of [-1, 2]) if (!hallOk(wx + (a ? 0 : k) + a, wz + (a ? k : 0) + b)) ok = 0; if (ok) opt.push([wx, wz, -a, -b]); }
+      if (!opt.length) return false; const [wx, wz, a, b] = r.pick(opt); let kind = r.pick(kinds); if (kind === last && kinds.length > 2) kind = r.pick(kinds); last = kind; const z = KIND[kind].z, h = Math.min(2.65, d.ch);
+      this.carve(x0, z0, x1, z1, { zone: z, ch: h, fy: 0 }); const cells = [], path = []; for (let k = 0; k < 2; k++) { const X = wx + (a ? 0 : k), Z = wz + (a ? k : 0), i = this.i(X, Z); this.open[i] = 1; this.zone[i] = z; this.cy[i] = 2.15; this.fy[i] = 0; this.shut[i] = 1; cells.push(i); for (const e of [-1, 0, 1]) path.push(this.i(X + a * e, Z + b * e)); }
+      const R = { x0: x0 * CS, z0: z0 * CS, x1: (x1 + 1) * CS, z1: (z1 + 1) * CS, kind }, cx = (wx + (a ? .5 : 1)) * CS, cz = (wz + (a ? 1 : .5)) * CS, D = { x: cx - a * CS / 2, z: cz - b * CS / 2, a, b, cells, path, room: this.side.length, open: 0, to: 0, n: 200 + this.swing.length % 98 };
+      const kx = cx + a * (CS / 2 + .65) - R.x0, kz = cz + b * (CS / 2 + .65) - R.z0, keep = [kx - .68, kz - .68, kx + .68, kz + .68], F = furnish(kind, R.x1 - R.x0, R.z1 - R.z0, keep, r); R.items = F.items; R.door = this.swing.length; R.cx = (R.x0 + R.x1) / 2; R.cz = (R.z0 + R.z1) / 2;
+      for (const s of F.solid) for (let Z = z0; Z <= z1; Z++) for (let X = x0; X <= x1; X++) { const px = (X + .5) * CS - R.x0, pz = (Z + .5) * CS - R.z0; if (px > s[0] + .05 && px < s[2] - .05 && pz > s[1] + .05 && pz < s[3] - .05) this.blk[this.i(X, Z)] = 1; }
+      this.side.push(R); this.swing.push(D); this.lamps.push({ x: R.cx, z: R.cz, h: h - .02, g: kind === 'corner' ? -1 : r() < .16 ? -1 : r() < .2 ? 2 : 3, rot: 0, kind: 'dome', pw: 1.15 }); return true;
+    };
+    for (const { x0, z0, b } of this.free || []) {
+      if (!solid(x0 + 1, z0 + 1, x0 + b - 2, z0 + b - 2)) continue; const cut = b > 20 ? (b - 4) / 2 | 0 : 0, q = r();
+      const X = cut && q < .8 ? [[x0 + 1, x0 + cut], [x0 + b - 1 - cut, x0 + b - 2]] : [[x0 + 1, x0 + b - 2]], Z = cut && (q < .55 || q >= .8) ? [[z0 + 1, z0 + cut], [z0 + b - 1 - cut, z0 + b - 2]] : cut ? [[z0 + 1, z0 + b - 2]] : [[z0 + 1, z0 + (b >> 1) - 1], [z0 + (b >> 1) + 1, z0 + b - 2]];
+      X.forEach(([a, c], i) => Z.forEach(([e, f], j) => { if (d.act !== 4 && r() < .12) return; const s = []; if (i === 0) s.push([-1, 0]); if (i === X.length - 1) s.push([1, 0]); if (j === 0) s.push([0, -1]); if (j === Z.length - 1) s.push([0, 1]); make(a, e, c, f, s); }));
+    }
+    if (d.gen === 'dream' && d.homes) {                 // домики: 8 на 6 метров, внутри настоящая комната
+      const ok2 = (x, z) => this.isOpen(x, z) && this.zone[this.i(x, z)] === 2 && !this.blk[this.i(x, z)], home = (x, z, b) => {
+        if (!this.area(x - 3, z - 3, x + 18, z + 14, ok2) || Math.hypot((x + 8) * CS - this.start.x, (z + 6) * CS - this.start.z) < 13) return; for (let Z = z; Z < z + 12; Z++) for (let X = x; X < x + 16; X++) this.open[this.i(X, Z)] = 0;
+        hallOk = ok2; make(x + 1, z + 1, x + 14, z + 10, [[0, b]]); hallOk = hall0; const D = this.swing.at(-1), dx = Math.floor(D.x / CS); this.homes.push({ x: (x + 8) * CS, z: (z + 6) * CS, b, dx: D.x, c: r.int(0, 6), eye: r() < .14 ? r.int(0, 2) : -1 });
+        for (let k = 0; k < 40; k++) { const Z = b > 0 ? z + 12 + k : z - 1 - k; let hit = 0; for (const X of [dx - 1, dx]) { const i = this.i(X, Z); if (!this.isOpen(X, Z) || this.zone[i] !== 2) hit = 1; else this.zone[i] = 10; } if (hit || d.dream !== 'suburb' && k > 3) break; } };
+      if (d.dream === 'suburb') for (let z = M + 32; z < M + d.h - 20; z += 78) for (let x = M + 4; x < M + d.w - 20; x += 27) { home(x + r.int(0, 3), z - 26 + r.int(0, 2), 1); home(x + r.int(0, 3), z + 26 - r.int(0, 2), -1); }
+      else for (let k = 0; k < 900 && this.homes.length < d.homes; k++) home(r.int(M + 8, this.W - M - 26), r.int(M + 8, this.H - M - 24), r() < .5 ? 1 : -1);
+    }
+    if (['halls', 'open'].includes(d.gen)) for (let k = 0, n = 0; k < 2600 && n < 26; k++) {
+      const w = r.int(8, 12), h = r.int(8, 11), x = r.int(M + 8, this.W - M - w - 9), z = r.int(M + 8, this.H - M - h - 9); let c0 = 0; if (Math.hypot(x * CS - this.start.x, z * CS - this.start.z) < 14 || this.rooms.some(o => Math.hypot(o.ox - x * CS, o.oz - z * CS) < 10) || !(d.columns ? this.area(x - 4, z - 4, x + w + 3, z + h + 3, (X, Z) => hallOk(X, Z) || (!this.isOpen(X, Z) && c0++ < 14)) : this.area(x - 5, z - 5, x + w + 4, z + h + 4, hallOk))) continue;
+      const hold = []; for (let Z = z - 1; Z <= z + h; Z++) for (let X = x - 1; X <= x + w; X++) { const i = this.i(X, Z); hold.push([i, this.open[i]]); this.open[i] = 0; }
+      if (make(x, z, x + w - 1, z + h - 1, [[1, 0], [-1, 0], [0, 1], [0, -1]])) { n++; this.lamps = this.lamps.filter(l => !(l.kind !== 'dome' && l.x > (x - 1) * CS && l.x < (x + w + 1) * CS && l.z > (z - 1) * CS && l.z < (z + h + 1) * CS)); } else for (const [i, v] of hold) this.open[i] = v;
+    }
+    for (const g of this.gates) {                       // распашные двери между залами
+      const cells = [], path = []; let ok = 1; for (let k = -2; k < 2; k++) { const X = g.x + (g.dz ? k : 0), Z = g.z + (g.dx ? k : 0), i = this.i(X, Z); if (!this.open[i]) ok = 0; cells.push(i); for (const e of [-1, 1]) if (!hallOk(X + g.dx * e, Z + g.dz * e)) ok = 0; } if (!ok) continue;
+      for (const i of cells) this.shut[i] = 1; this.swing.push({ x: (g.x + (g.dx ? .5 : 0)) * CS, z: (g.z + (g.dz ? .5 : 0)) * CS, a: g.dx, b: g.dz, cells, path, dbl: 1, open: 0, to: 0, top: this.cy[cells[0]], n: 0 });
+    }
+  }
   placeDoors() {                           // фальшивые двери вдоль коридоров
     if (!this.def.doors) return; const { r, W, H } = this;
     for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
@@ -290,6 +358,7 @@ export class Level {
         run = ok ? run + 1 : 0; if (run === 8) { this.doors.push({ x: (v ? u + (a > 0 ? 1 : 0) : t - 2) * CS, z: (v ? t - 2 : u + (b > 0 ? 1 : 0)) * CS, a, b, n: r() < .12 ? 214 : 200 + this.doors.length % 98 }); run = 0; }
       }
     }
+    if (this.swing.length) this.doors = this.doors.filter(o => this.swing.every(s => Math.abs(s.x - o.x) > 1.3 || Math.abs(s.z - o.z) > 1.3)); this.doors.forEach(o => { o.fake = 1; });
     for (const o of this.rooms) this.doors.push({ x: o.cx * CS + (o.dx < 0 ? CS : 0), z: o.cz * CS + (o.dz < 0 ? CS : 0), plate: 1, a: o.dx, b: o.dz, n: 214 });
   }
 
@@ -297,6 +366,7 @@ export class Level {
   buildNav() {
     const { W, H } = this, w = this.walk = new Uint8Array(W * H);
     for (let z = 1; z < H - 1; z++) for (let x = 1; x < W - 1; x++) { const i = this.i(x, z); if (!this.open[i] || this.blk[i]) continue; if (this.open[i - 1] & this.open[i + 1] & this.open[i - W] & this.open[i + W]) w[i] = 1; }
+    for (const s of this.swing) for (const k of s.path) if (this.open[k] && !this.blk[k]) w[k] = 1;
     this.q = new Int32Array(W * H);
   }
   field(tx, tz, out, max = 400) {          // расстояние до цели для всех клеток рядом
@@ -313,20 +383,21 @@ export class Level {
     let best = i; for (const n of [i - 1, i + 1, i - W, i + W]) if (f[n] >= 0 && f[n] < f[best]) best = n; return [(best % W + .5) * CS, (Math.floor(best / W) + .5) * CS];
   }
   los(x0, z0, x1, z1) {
-    const d = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(d / .2); for (let k = 1; k < n; k++) if (!this.isOpen(Math.floor((x0 + (x1 - x0) * k / n) / CS), Math.floor((z0 + (z1 - z0) * k / n) / CS))) return false; return true;
+    const d = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(d / .2); for (let k = 1; k < n; k++) if (!this.clearAt(x0 + (x1 - x0) * k / n, z0 + (z1 - z0) * k / n)) return false; return true;
   }
-  ray(x, z, dx, dz, max = 60) { for (let t = 0; t < max; t += .04) if (!this.isOpen(Math.floor((x + dx * t) / CS), Math.floor((z + dz * t) / CS))) return t; return max; }
-  floorAt(x, z) { const X = Math.floor(x / CS), Z = Math.floor(z / CS); return this.in(X, Z) ? this.fy[this.i(X, Z)] : 0; }
+  ray(x, z, dx, dz, max = 60) { for (let t = 0; t < max; t += .04) if (!this.clearAt(x + dx * t, z + dz * t)) return t; return max; }
+  floorAt(x, z) { const X = Math.floor(x / CS), Z = Math.floor(z / CS), g = this.def.gen === 'dream' ? this.gy(x, z) : 0; return this.in(X, Z) ? this.fy[this.i(X, Z)] + g : g; }
   zoneAt(x, z) { const X = Math.floor(x / CS), Z = Math.floor(z / CS); return this.in(X, Z) ? this.zone[this.i(X, Z)] : 0; }
   ceilAt(x, z) { const X = Math.floor(x / CS), Z = Math.floor(z / CS); return this.in(X, Z) ? this.cy[this.i(X, Z)] : 3; }
-  solidAt(x, z) { const X = Math.floor(x / CS), Z = Math.floor(z / CS); if (!this.in(X, Z)) return true; const i = this.i(X, Z); return !this.open[i] || this.blk[i] === 1; }
+  solidAt(x, z) { const X = Math.floor(x / CS), Z = Math.floor(z / CS); if (!this.in(X, Z)) return true; const i = this.i(X, Z); return !this.open[i] || this.blk[i] === 1 || this.shut[i] === 1; }
+  clearAt(x, z) { const X = Math.floor(x / CS), Z = Math.floor(z / CS); if (!this.in(X, Z)) return false; const i = this.i(X, Z); return this.open[i] === 1 && !this.shut[i]; }
   hit(x, z, rad) { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (this.solidAt(x + a * rad, z + b * rad)) return true; return false; }
   edgeDist(x, z) { const l = this.line; return Math.min(x - l.x0, z - l.z0, l.x1 - x, l.z1 - z); }
-  randomSpot(x, z, a, b) { for (let k = 0; k < 400; k++) { const t = Math.random() * 6.283, d = a + Math.random() * (b - a), X = x + Math.cos(t) * d, Z = z + Math.sin(t) * d, cx = Math.floor(X / CS), cz = Math.floor(Z / CS); if (this.in(cx, cz) && this.walk[this.i(cx, cz)] && this.edgeDist(X, Z) > 9 && this.zone[this.i(cx, cz)] !== 1 && this.zone[this.i(cx, cz)] !== 3) return [X, Z]; } return null; }
+  randomSpot(x, z, a, b) { for (let k = 0; k < 400; k++) { const t = Math.random() * 6.283, d = a + Math.random() * (b - a), X = x + Math.cos(t) * d, Z = z + Math.sin(t) * d, cx = Math.floor(X / CS), cz = Math.floor(Z / CS); if (this.in(cx, cz) && this.walk[this.i(cx, cz)] && this.edgeDist(X, Z) > 9 && this.zone[this.i(cx, cz)] !== 1 && this.zone[this.i(cx, cz)] < 3) return [X, Z]; } return null; }
 
   // ---------- запечка света ----------
   bake() {
-    const { W, H, open } = this, w = W * LT, h = H * LT, ts = CS / LT, A = new Float32Array(w * h * 4), B = new Float32Array(w * h * 4);
+    const { W, H } = this, open = this.open.map((v, i) => v && !this.shut[i] ? 1 : 0), w = W * LT, h = H * LT, ts = CS / LT, A = new Float32Array(w * h * 4), B = new Float32Array(w * h * 4);
     for (const l of this.lamps) {
       if (l.g < 0) continue; const R = l.kind === 'post' ? 15 : Math.min(17, 8 + l.h * .9), F = 9 * l.pw, dy = Math.max(1, l.h - 1), y2 = dy * dy;
       const x0 = Math.max(0, Math.floor((l.x - R) / ts)), x1 = Math.min(w - 1, Math.floor((l.x + R) / ts)), z0 = Math.max(0, Math.floor((l.z - R) / ts)), z1 = Math.min(h - 1, Math.floor((l.z + R) / ts));
@@ -347,7 +418,7 @@ export class Level {
     for (let k = 0; k < 26; k++) { for (let z = 1; z < H - 1; z++) for (let x = 1; x < W - 1; x++) { const i = z * W + x; if (!open[i]) continue; let s = cur[i], c = 1; if (open[i - 1]) { s += cur[i - 1]; c++; } if (open[i + 1]) { s += cur[i + 1]; c++; } if (open[i - W]) { s += cur[i - W]; c++; } if (open[i + W]) { s += cur[i + W]; c++; } nxt[i] = s / c * .985 + cell[i] * .012; } [cur, nxt] = [nxt, cur]; }
     for (let z = 0; z < h; z++) for (let x = 0; x < w; x++) {
       const o = (z * w + x) * 4, i = Math.floor(z / LT) * W + Math.floor(x / LT); if (!open[i]) continue; const t = A[o] + A[o + 1] + A[o + 2] + A[o + 3] + 1e-4; B[o] /= t; B[o + 1] /= t; B[o + 2] = cur[i];
-      let c = 0, a = 0; for (let b = -2; b <= 2; b += 2) for (let e = -2; e <= 2; e += 2) { const X = Math.floor((x + e) / LT), Z = Math.floor((z + b) / LT); c++; a += X >= 0 && Z >= 0 && X < W && Z < H ? open[Z * W + X] : 0; } B[o + 3] = a / c;
+      let c = 0, a = 0; for (let b = -2; b <= 2; b += 2) for (let e = -2; e <= 2; e += 2) { const X = Math.floor((x + e) / LT), Z = Math.floor((z + b) / LT); c++; a += X >= 0 && Z >= 0 && X < W && Z < H ? open[Z * W + X] : 0; } B[o + 3] = a / c + (this.def.gen === 'dream' && (this.zone[i] === 2 || this.zone[i] === 0 || this.zone[i] === 10) ? 2 : 0);
     }
     for (let pass = 0; pass < 2; pass++) for (const T of [A, B]) {   // растянуть свет в стены, чтобы не было чёрной каймы
       const src = T.slice(); for (let z = 1; z < h - 1; z++) for (let x = 1; x < w - 1; x++) { const o = (z * w + x) * 4; if (open[Math.floor(z / LT) * W + Math.floor(x / LT)]) continue; let c = 0; const s = [0, 0, 0, 0]; for (const n of [o - 4, o + 4, o - w * 4, o + w * 4]) if (src[n] + src[n + 1] + src[n + 2] + src[n + 3] !== 0) { c++; for (let k = 0; k < 4; k++) s[k] += src[n + k]; } if (c) for (let k = 0; k < 4; k++) T[o + k] = s[k] / c; }
