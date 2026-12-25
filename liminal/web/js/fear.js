@@ -69,7 +69,7 @@ export class Fear {
     if (type === 'gap') { const a = this.spotAhead(9, 17) || s; m.x = a[0]; m.z = a[1]; m.obj = gapMesh(); G.gfx.scene.add(m.obj); this.temp.push(m.obj); } else { m.rig = this.rig({ measurer: 'measurer', doll: 'mannequin', nurse: 'nurse', drowned: 'drowned', walker: 'drowned', neighbour: 'neighbour' }[type], 'm'); m.rig.root.visible = true; } this.mobs.push(m); return m;
   }
   kill(m) { if (m.rig) m.rig.root.visible = false; if (m.obj) { m.obj.parent?.remove(m.obj); this.G.fx.warp.w = 0; U.uDark.value[2].w = 0; } this.mobs = this.mobs.filter(a => a !== m); if (!this.mobs.some(a => a.type === 'measurer')) U.uDark.value[0].w = 0; }
-  noise(x, z, r) { for (const m of this.mobs) if (Math.hypot(m.x - x, m.z - z) < r && m.st !== 'hunt' && ['measurer', 'nurse', 'walker'].includes(m.type)) { m.st = 'heard'; m.goal = [x, z]; m.fd = null; m.t = 0; } }
+  noise(x, z, r) { if (this.G.mod === 'ears') r *= 2; for (const m of this.mobs) if (Math.hypot(m.x - x, m.z - z) < r && m.st !== 'hunt' && ['measurer', 'nurse', 'walker'].includes(m.type)) { m.st = 'heard'; m.goal = [x, z]; m.fd = null; m.t = 0; } }
   // дверь на пути: распашную толкает, закрытую комнату вышибает с третьего удара
   gate(m, dt) {
     const { G } = this; for (const d of this.level.swing) { if (d.open > .5 || Math.abs(d.x - m.x) > 1.5 || Math.abs(d.z - m.z) > 1.5) continue; if (d.dbl) { if (d.to < .5) { d.dir = (m.x - d.x) * d.a + (m.z - d.z) * d.b < 0 ? 1 : -1; d.to = 1; d.v = 1.8; G.audio.creak([d.x, 1.1, d.z], .8, .5); } return false; }

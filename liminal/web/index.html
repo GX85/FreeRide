@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>The Liminal Traveller</title>
-<meta name="claude:search" content="The Liminal Traveller: играбельный лиминальный хоррор от первого лица в браузере. Двадцать четыре большие карты, на лифте можно ездить на любой этаж. На каждом своё задание, за него дают кусок рисунка с кодом. По всем этажам стоят телевизоры с лицом Саранчи: посмотришь слишком долго, включится сирена и он вылезет. Катсцены нарисованы как детские рисунки. Похоже на Backrooms, dreamcore, аналоговый хоррор.">
+<meta name="claude:search" content="The Liminal Traveller: играбельный лиминальный хоррор от первого лица в браузере. Кампания из семи глав и пятидесяти этажей, три слота сохранений, достижения, игра с геймпада. На каждом этаже своё задание. По всем этажам стоят телевизоры с лицом Саранчи: посмотришь слишком долго, включится сирена и он вылезет. Катсцены нарисованы как детские рисунки. Похоже на Backrooms, dreamcore, аналоговый хоррор.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pangolin&display=swap">
 <style>
@@ -115,6 +115,16 @@ body.mob{user-select:none;-webkit-user-select:none;overscroll-behavior:none}body
 @media (max-height:520px){.side{top:10px;transform:none;max-height:calc(100dvh - 20px);width:min(470px,56vw);padding:14px 18px}#q{width:min(560px,62vw)}#menu h1{font-size:min(6vw,44px);margin-bottom:8px}#menu .list,#pause .list,#dead .list{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btn,.list button,.go,.back{min-height:46px;font-size:20px;padding:5px 14px 6px}#boot{margin-top:8px}#q h2,.sheet h2,.side h2{font-size:28px;margin-bottom:8px}.foot{margin-top:10px}#brc{max-height:calc(100dvh - 60px)}#br-n{font-size:34px}#br-d{margin:4px 0 10px}#osd{--map:150px}#osd.touch{--map:104px}#say.him{font-size:25px}
 #osd.touch #low{left:calc(max(14px,env(safe-area-inset-left)) + 136px);right:calc(max(12px,env(safe-area-inset-right)) + 214px);bottom:max(12px,env(safe-area-inset-bottom));transform:none;width:auto}#osd.touch #say.him{font-size:22px}#t-p{right:calc(var(--r) + 122px);top:var(--t)}#t-t{right:calc(var(--r) + 122px);top:calc(var(--t) + 58px)}#t-q{right:calc(var(--r) + 136px);bottom:var(--b)}#t-g{right:calc(var(--r) + 136px);bottom:calc(var(--b) + 68px)}#act{right:var(--r);bottom:calc(var(--b) + 68px);max-width:126px;font-size:18px}}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
+/* размер меню и субтитров, геймпад */
+.side,.sheet,#lt-col,#mini,#prompt,#ask,#toast{zoom:var(--ui,1)}
+.side{max-height:calc((100dvh - 28px)/var(--ui,1))}.sheet{max-height:calc((100dvh - 24px)/var(--ui,1));width:min(1040px,calc((100vw - 24px)/var(--ui,1)))}
+#say{font-size:calc(clamp(20px,1.8vw,26px)*var(--subs,1))}#say.him{font-size:calc(clamp(26px,2.9vw,44px)*var(--subs,1))}#cp{font-size:calc(clamp(26px,3.8vw,56px)*var(--subs,1))}
+body.pad{cursor:none}body.pad button:focus,body.pad input:focus,body.pad select:focus{outline:4px solid var(--red);outline-offset:3px}body.pad .list button:focus{background:var(--red);color:#fff3d8;transform:scale(1.03)}
+input[type=range]{width:min(210px,45%);accent-color:var(--red)}#credits p{margin:0 0 12px}#credits b{font-weight:400;color:var(--red)}
+#ac{max-height:52dvh;overflow:auto;padding:4px}#ac button{cursor:default;opacity:.55}#ac button[aria-pressed=true]{opacity:1}
+#osk{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-top:10px}#osk button{min-height:40px;text-align:center;border:2px solid var(--ink);border-radius:9px 5px 10px 4px}#osk .w{grid-column:span 3}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,180%);z-index:9;padding:10px 20px 12px;text-align:center;background:var(--sheet) var(--paper) center/cover;border:3px solid var(--ink);border-radius:14px 6px 16px 5px;box-shadow:0 12px 40px #000;font-size:17px;opacity:0;pointer-events:none;transition:.35s}#toast b{display:block;font-weight:400;font-size:28px;color:var(--red)}#toast.on{opacity:1;transform:translate(-50%,0)}
+body.lite .boil,body.lite #say.him{filter:none}body.lite #wires path{display:none}
 </style>
 </head>
 <body>
@@ -124,7 +134,7 @@ body.mob{user-select:none;-webkit-user-select:none;overscroll-behavior:none}body
 <div id="touch"><div id="zone"><div id="stick"><i></i></div></div><button id="act"><span></span><i></i></button><button class="ic" id="t-f" data-k="KeyF" aria-label="Фонарь"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l7 7 4-4-7-7zM11 9l4-4 5 5-4 4M19 2l0 1M22 5l-1 0"/></svg></button><button class="ic" id="t-c" data-k="KeyC" aria-label="Присесть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 21h14"/></svg></button><button class="ic" id="t-q" data-k="KeyQ" aria-label="Приём роли"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L5 14h6l-1 8 8-12h-6z"/></svg></button><button class="ic" id="t-g" data-k="KeyG" aria-label="Кинуть" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20c2-9 8-13 15-13M14 3l6 4-4 6"/></svg></button><button class="ic sm" id="t-p" data-k="Escape" aria-label="Пауза"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button><button class="ic sm" id="t-t" data-k="KeyT" aria-label="Телепорт на другой этаж"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3h14v18zM12 3v18M8.500 10v4M15.500 10v4"/></svg></button></div>
 
 <section class="screen on" id="menu"><div class="side"><h1 class="boil"><span>The Liminal</span><span>Traveller</span></h1>
-<div class="list"><button id="m-go" disabled>Загрузка</button><button id="m-cont" hidden>Дальше<small></small></button><button id="m-floor" disabled>Все этажи</button><button id="m-set">Настройки</button></div><p id="boot">Загрузка</p></div></section>
+<div class="list"><button id="m-cont" hidden>Продолжить<small></small></button><button id="m-go" disabled>Загрузка</button><button id="m-floor" disabled>Все этажи</button><button id="m-ach">Достижения</button><button id="m-set">Настройки</button><button id="m-cred">Титры</button></div><p id="boot">Загрузка</p></div></section>
 
 <section class="screen" id="talk"><div class="side" id="q"><h2 id="q-t" class="boil"></h2><div class="body" id="q-b"></div><div class="foot"><button class="back" id="q-back">Назад</button><button class="go" id="q-next">Дальше</button></div></div></section>
 
@@ -136,14 +146,31 @@ body.mob{user-select:none;-webkit-user-select:none;overscroll-behavior:none}body
 
 <section class="screen" id="pad"><div class="sheet"><div id="pd-v"></div><div id="pd"></div></div></section>
 
-<section class="screen" id="fin"><div class="side"><h2>Он стоит у дверей лифта. Взять его с собой?</h2><div class="list"><button data-e="bad">Взять</button><button data-e="good">Закрыть двери</button></div></div></section>
+<section class="screen" id="fin"><div class="side"><h2>Он стоит у дверей лифта. Взять его с собой?</h2><div class="list"><button data-e="bad">Взять</button><button data-e="good">Закрыть двери</button><button data-e="true" id="b-true" hidden>Дописать самому</button></div></div></section>
 
 <section class="screen" id="sets"><div class="side"><h2>Настройки</h2>
-<label class="set"><span>Графика</span><select id="s-q"><option value="low">Низкая</option><option value="mid">Высокая</option><option value="ultra">Ультра</option></select></label>
+<label class="set"><span>Графика</span><select id="s-q"><option value="fast">Без лагов (телефон)</option><option value="low">Низкая</option><option value="mid">Высокая</option><option value="ultra">Ультра</option></select></label>
 <label class="set"><span>Без резких вспышек<small>Лампы не стробят</small></span><input type="checkbox" id="s-flash"></label>
 <label class="set"><span>Потолок громкости<small>Скримеры и сирена тише</small></span><input type="checkbox" id="s-loud"></label>
 <label class="set"><span>Без тряски камеры</span><input type="checkbox" id="s-shake"></label>
+<label class="set"><span>Громкость</span><input type="range" id="s-vol" min="0" max="1" step="0.1"></label>
+<label class="set"><span>Скорость камеры</span><input type="range" id="s-sens" min="0.3" max="2.5" step="0.1"></label>
+<label class="set"><span>Угол обзора</span><input type="range" id="s-fov" min="-10" max="16" step="2"></label>
+<label class="set"><span>Инверсия по вертикали</span><input type="checkbox" id="s-invY"></label>
+<label class="set"><span>Вибрация</span><input type="checkbox" id="s-vib"></label>
+<label class="set"><span>Субтитры</span><select id="s-subs"><option value="1">Обычные</option><option value="1.3">Крупные</option><option value="1.6">Огромные</option></select></label>
+<label class="set"><span>Размер меню<small>Для телевизора с дивана</small></span><select id="s-ui"><option value="1">Обычный</option><option value="1.25">Крупный</option><option value="1.5">Телевизор</option></select></label>
 <div class="foot"><button class="go" id="s-back">Готово</button></div></div></section>
+
+<section class="screen" id="slots"><div class="side"><h2 id="sl-t">Кампания</h2><div class="list" id="sl"></div><div class="foot"><button class="back" id="sl-back">Назад</button><button class="back" id="sl-del">Стереть слот</button></div></div></section>
+
+<section class="screen" id="ach"><div class="sheet"><h2 id="ac-t">Достижения</h2><div class="opts many" id="ac"></div><div class="foot"><button class="go" id="ac-back">Назад</button></div></div></section>
+
+<section class="screen" id="credits"><div class="side"><h2>Титры</h2>
+<p><b>The Liminal Traveller</b>. Фан-игра. Персонаж The Locust из серии T.O.E. придуман Doctor Nowhere. Модель, голос, реплики и звуки сделаны для этой игры заново.</p>
+<p>Предметы: Poly Haven. Поверхности: Poly Haven и ambientCG. Люди: MakeHuman. Звуки: Freesound. Всё под CC0.</p>
+<p>Движок: three.js. Голос: Piper. Шрифт: Pangolin.</p>
+<p>Спасибо, что доехали.</p><div class="foot"><button class="go" id="cr-back">В меню</button></div></div></section>
 
 <section class="screen" id="pause"><div class="side"><h2>Он ждёт</h2><div class="list"><button id="b-resume">Вернуться</button><button id="b-tp">Телепорт на любой этаж</button><button id="b-puz">Рисунок с кодом</button><button id="b-sets">Настройки</button><button id="b-quit">Выйти в меню</button></div>
 <p id="keys">Идти: WASD, бежать: Shift. E: взять, открыть, спрятаться. Левая кнопка мыши или G: кинуть. 1, 2, 3: ответить ему. T: телепорт. Tab: карта. F: фонарь. C: присесть. Q: приём роли. R: дальномер.</p></div></section>
@@ -154,6 +181,7 @@ body.mob{user-select:none;-webkit-user-select:none;overscroll-behavior:none}body
 
 <section class="screen" id="cut"><canvas id="cc"></canvas><div id="cp"></div><button id="cs">Пропустить</button></section>
 
+<div id="toast" role="status"></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
 <script type="module" src="./js/game.js"></script>
 </body>

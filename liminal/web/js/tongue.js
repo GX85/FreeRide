@@ -45,7 +45,7 @@ export class Tongue {
   build() { this.close(); this.pend = null; this.next = this.met ? 24 : 7; this.bark = 36; this.hurt = 0; this.seen = new Set(); this.taps = 0; this.q = []; this.did = {}; this.lb = ''; }
   at() { const { p } = this.G, a = Math.random() * 6.283; return [p.x + Math.cos(a) * 2.4, 2.7, p.z + Math.sin(a) * 2.4]; }
   speak(id) { const { G } = this, n = TALK[id]; this.close(); G.haunt.say(n.v || 'v_' + id, this.at(), 1.7, true, n.t.replace('{n}', G.name)); G.haunt.sayT = 10; if (n.do) this[n.do](); if (n.a && G.state === 'play') this.ask(n.a); }
-  ask(a) { this.node = a; this.left = 12; this.el.innerHTML = ''; a.forEach(([t], i) => { const b = document.createElement('button'), k = document.createElement('b'); k.textContent = i + 1; b.dataset.i = i; b.append(k, t); this.el.append(b); }); const bar = document.createElement('i'); this.el.append(bar); this.bar = bar; this.el.classList.add('on'); }
+  ask(a) { this.node = a; this.left = 12; this.el.innerHTML = ''; a.forEach(([t], i) => { const b = document.createElement('button'), k = document.createElement('b'); k.textContent = this.G.pad?.on ? '←↑→'[i] : i + 1; b.dataset.i = i; b.append(k, t); this.el.append(b); }); const bar = document.createElement('i'); this.el.append(bar); this.bar = bar; this.el.classList.add('on'); }
   close() { this.node = null; this.el.classList.remove('on'); }
   answer(i) { const a = this.node?.[i]; if (!a) return false; this.close(); this.G.audio.play('click', { dry: 1, g: .8, rate: 1.3 }); this.pend = [a[1], .55]; return true; }
   later(t, f) { this.q.push({ t, f }); }
