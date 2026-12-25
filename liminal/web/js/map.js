@@ -1,5 +1,6 @@
-// Карты: описания 20 уровней, генерация по сетке 0.5 м, запечка света, навигация.
-import { furnish, kindsFor, KIND } from './rooms.js';
+// Карты: описания первых 24 уровней (остальные в floors2.js), генерация по сетке 0.5 м, запечка света, навигация.
+import { furnish, kindsFor, KIND, box } from './rooms.js';
+import { DEFS2 } from './floors2.js';
 export const CS = 0.5;               // размер клетки, м
 export const LT = 2;                 // текселей карты света на клетку
 const M = 36;                        // поле вокруг карты, клеток
@@ -40,10 +41,11 @@ export const DEFS = [
   { name: 'Чёрная дверь', act: 4, gen: 'dream', dream: 'door', hill: .35, homes: 0, w: 340, h: 340, ch: 3, wall: 'siding', floor: 'path', ceil: null, lamp: 'dome', col: [1, .8, .55], every: 9, dead: 0, fog: .003, rooms: 5, scatter: {}, line: 'Поле ровное. Двери чёрные. Куда выходят, туда и входят.' },
   { name: 'Микрорайон', act: 4, gen: 'blocks', w: 440, h: 420, ch: 26, wall: 'facade', floor: 'asphalt', ceil: 'concrete', lamp: 'post', col: [1, .7, .42], every: 14, dead: .4, fog: .022, rooms: 5, scatter: { bench: 40, car: 26 }, line: 'Вместо неба бетон. В тёмных окнах кто-то стоит.' },
   { name: 'Эталон', act: 4, gen: 'lattice', w: 440, h: 440, step: 22, cw: 6, ch: 2.7, wall: 'plaster', floor: 'white', ceil: 'white', lamp: 'troffer', col: [1, 1, 1], every: 4.5, dead: .06, fog: .008, rooms: 5, doors: 1, scatter: {}, line: '6000 × 3000 × 2700. Расхождений нет.' },
+  ...DEFS2,
 ];
 
 // Карты больше: стороны растут, мебель и дома добавляются по площади.
-const BIG = { lattice: 1.75, halls: 1.7, park: 1.6, open: 1.7, blocks: 1.6, dream: 1.5 };
+const BIG = { lattice: 1.75, halls: 1.7, park: 1.6, open: 1.7, blocks: 1.6, dream: 1.5, maze: 1.5, nest: 1.6, train: 1.5, cells: 1.6, caves: 1.6, bridge: 1.6 };
 for (const d of DEFS) { const k = Math.min(BIG[d.gen], 720 / Math.max(d.w, d.h)); d.w = Math.round(d.w * k); d.h = Math.round(d.h * k); d.rooms += 3; if (d.gen !== 'dream') d.dead = Math.min(.66, d.dead + .14); for (const s in d.scatter) d.scatter[s] = Math.round(d.scatter[s] * k * k); if (d.homes && d.homes < 90) d.homes = Math.round(d.homes * k * k); }
 export function defFor(n) {            // после последней карты спуск не кончается
   const N = DEFS.length, base = DEFS[n % N], loop = Math.floor(n / N);
@@ -56,13 +58,13 @@ export const HOME = [[.92, .55, .62], [.52, .70, .88], [.95, .84, .52], [.60, .8
 
 export class Level {
   constructor(def, seed) {
-    this.def = def; this.r = rng(seed * 7919 + def.n * 104729 + 17);
+    this.def = def; this.lat = def.gen === 'lattice' || def.gen === 'nest'; this.tight = ['maze', 'train', 'cells', 'caves', 'bridge'].includes(def.gen); this.r = rng(seed * 7919 + def.n * 104729 + 17);
     const W = this.W = def.w + M * 2, H = this.H = def.h + M * 2, n = W * H;
     this.open = new Uint8Array(n); this.zone = new Uint8Array(n); this.blk = new Uint8Array(n);
     this.fy = new Float32Array(n); this.cy = new Float32Array(n).fill(def.ch);
     this.lamps = []; this.props = []; this.doors = []; this.rooms = []; this.leaves = []; this.stubs = []; this.screens = []; this.swing = []; this.side = []; this.gates = []; this.shut = new Uint8Array(n);
     this.hasWater = false; this.waterY = -.14;
-    ({ lattice: () => this.lattice(), halls: () => this.halls(), open: () => this.openField(), park: () => this.park(), blocks: () => this.blocks(), dream: () => this.dream() })[def.gen]();
+    ({ lattice: () => this.lattice(), halls: () => this.halls(), open: () => this.openField(), park: () => this.park(), blocks: () => this.blocks(), dream: () => this.dream(), maze: () => this.maze(), nest: () => this.nest(), train: () => this.train(), cells: () => this.cells(), caves: () => this.caves(), bridge: () => this.bridge() })[def.gen]();
     this.connect();
     this.placeStart(); this.placeRooms(); this.connect(); this.border(); this.sideRooms(); this.scatter(); if (def.gen === 'dream') this.dreamStage(); this.placeDoors();
     this.line = { x0: (M - LINE) * CS, z0: (M - LINE) * CS, x1: (W - M + LINE) * CS, z1: (H - M + LINE) * CS };
@@ -201,25 +203,86 @@ export class Level {
     const { def: d, r } = this, free = (x, z, k) => { const X = Math.floor(x / CS), Z = Math.floor(z / CS); return this.area(X - k, Z - k, X + k, Z + k, (a, b) => this.isOpen(a, b) && this.zone[this.i(a, b)] === 2 && !this.blk[this.i(a, b)]); };
     this.flat = [...this.rooms.map(o => [o.x, o.z, 7]), [this.start.x, this.start.z, 6], ...this.homes.map(h => [h.x, h.z, 8])]; this.mono = []; this.pylons = []; this.floats = []; this.bunch = []; this.swings = [];
     const spot = (k, n = 400, pad = 8) => { for (; n--;) { const x = r.int(M + pad, this.W - M - pad) * CS, z = r.int(M + pad, this.H - M - pad) * CS; if (free(x, z, k) && Math.hypot(x - this.start.x, z - this.start.z) > 9) return [x, z]; } };
-    const lone = ({ house: ['ArmChair_01', 'vintage_grandfather_clock_01', 'Television_01', 'GothicBed_01', 'Rockingchair_01', '#bath', 'chinese_console_table', 'ornate_mirror_01'], suburb: ['plastic_monobloc_chair_01', 'Television_01', 'painted_wooden_bench', 'vintage_suitcase'], planet: ['SchoolDesk_01', 'SchoolChair_01', 'Television_01', 'vintage_day_bed', 'wheelchair_01', 'standing_chalkboard_01'], door: ['painted_wooden_chair_01', 'wall_clock', 'ArmChair_01'] })[d.dream];
-    for (let k = 0; k < (d.dream === 'door' ? 16 : 44); k++) { const a = spot(3); if (!a) continue; const m = r.pick(lone); this.props.push({ p: m[0] === '#' ? m : 'one:' + m, x: a[0], z: a[1], r: r() * 6.28 }); this.block(a[0], a[1], m === 'GothicBed_01' ? .9 : .35); }
+    const lone = ({ house: ['ArmChair_01', 'vintage_grandfather_clock_01', 'Television_01', 'GothicBed_01', 'Rockingchair_01', '#bath', 'chinese_console_table', 'ornate_mirror_01'], suburb: ['plastic_monobloc_chair_01', 'Television_01', 'painted_wooden_bench', 'vintage_suitcase'], moon: ['GothicBed_01', 'vintage_day_bed', 'old_bed_frame', 'painted_wooden_nightstand', 'desk_lamp_arm_01', 'GothicBed_01'], snow: ['painted_wooden_bench', 'wheelchair_01', 'painted_wooden_chair_01', 'vintage_suitcase', 'rubber_boots', 'wooden_ladder'], red: ['marble_bust_01', 'painted_wooden_chair_01', 'bull_head', 'ornate_mirror_01', 'vintage_grandfather_clock_01', '#bath'], planet: ['SchoolDesk_01', 'SchoolChair_01', 'Television_01', 'vintage_day_bed', 'wheelchair_01', 'standing_chalkboard_01'], door: ['painted_wooden_chair_01', 'wall_clock', 'ArmChair_01'] })[d.dream];
+    for (let k = 0; k < (d.dream === 'door' ? 16 : 44); k++) { const a = spot(3); if (!a) continue; const m = r.pick(lone); this.props.push({ p: m[0] === '#' ? m : 'one:' + m, x: a[0], z: a[1], r: r() * 6.28 }); this.block(a[0], a[1], /Bed|bed/.test(m) ? .9 : .35); }
     if (d.dream === 'door') { for (let k = 0; k < 26; k++) { const a = spot(5); if (a && this.mono.every(m => Math.hypot(m.x - a[0], m.z - a[1]) > 14)) this.mono.push({ x: a[0], z: a[1], r: r() * 6.28 }); } }
-    if (d.dream === 'house') { for (let k = 0; k < 9; k++) { const a = spot(1, 400, -8); if (a) this.floats.push({ x: a[0], z: a[1], y: 15 + r() * 17, r: r() * 6, s: .8 + r() * .5 }); } for (let k = 0; k < 3; k++) { const a = spot(6); if (a) { this.swings.push({ x: a[0], z: a[1], r: r() * 3 }); this.flat.push([a[0], a[1], 3]); } } }
-    if (d.dream === 'planet') for (const [c, v] of [[.22, 0], [.66, 1]]) for (let t = 24, q = []; t < (v ? this.H : this.W); t += 78) { let x = (v ? c * this.W : t) * CS, z = (v ? t : c * this.H) * CS; for (let k = 0; k < 12 && !free(x, z, 6); k++) v ? x += 3 : z += 3; if (!free(x, z, 6)) continue; q.push(this.pylons.push({ x, z, v, prev: q.at(-1) }) - 1); for (const a of [-2.4, 2.4]) for (const b of [-2.4, 2.4]) this.block(x + a, z + b, .3); }
+    if (d.dream === 'house' || d.dream === 'red') { for (let k = 0; k < 9; k++) { const a = spot(1, 400, -8); if (a) this.floats.push({ x: a[0], z: a[1], y: 15 + r() * 17, r: r() * 6, s: .8 + r() * .5 }); } for (let k = 0; k < 3; k++) { const a = spot(6); if (a) { this.swings.push({ x: a[0], z: a[1], r: r() * 3 }); this.flat.push([a[0], a[1], 3]); } } }
+    if (d.dream === 'planet' || d.dream === 'snow') for (const [c, v] of [[.22, 0], [.66, 1]]) for (let t = 24, q = []; t < (v ? this.H : this.W); t += 78) { let x = (v ? c * this.W : t) * CS, z = (v ? t : c * this.H) * CS; for (let k = 0; k < 12 && !free(x, z, 6); k++) v ? x += 3 : z += 3; if (!free(x, z, 6)) continue; q.push(this.pylons.push({ x, z, v, prev: q.at(-1) }) - 1); for (const a of [-2.4, 2.4]) for (const b of [-2.4, 2.4]) this.block(x + a, z + b, .3); }
     for (let k = 0; k < ({ suburb: 60, house: 14 }[d.dream] || 0); k++) { const a = spot(1); if (a) this.bunch.push({ x: a[0], z: a[1], n: r.int(1, 5), s: r() * 99 }); }
     if (d.dream === 'suburb') for (let k = 0; k < 40; k++) { const a = spot(3); if (a) { this.props.push({ p: 'tree', x: a[0], z: a[1], r: r() * 6, s: .9 + r() * .6 }); this.block(a[0], a[1], .3); } }
   }
   gy(x, z) {                               // высота холмов; у домов и номеров земля ровная
     const d = this.def; if (d.gen !== 'dream') return 0; const w = this.W * CS, h = this.H * CS, ex = Math.max(0, -x, x - w), ez = Math.max(0, -z, z - h), e = Math.hypot(ex, ez), s = a => { a = Math.min(1, Math.max(0, a)); return a * a * (3 - 2 * a); };
-    let y = d.hill * (Math.sin(x * .045 + 1) * Math.cos(z * .038) + .6 * Math.sin(x * .021 - z * .027 + 2) + .3 * Math.sin((x + z) * .083)); if (e > 0) y += s(e / 150) * ({ house: 15, planet: 17, suburb: 5, door: 0 }[d.dream]) * (.55 + .45 * Math.sin(x * .011 + z * .017 + 1)) ; if (!y) return 0;
+    let y = d.hill * (Math.sin(x * .045 + 1) * Math.cos(z * .038) + .6 * Math.sin(x * .021 - z * .027 + 2) + .3 * Math.sin((x + z) * .083)); if (e > 0) y += s(e / 150) * ({ house: 15, planet: 17, suburb: 5, door: 0, moon: 11, snow: 13, red: 24 }[d.dream]) * (.55 + .45 * Math.sin(x * .011 + z * .017 + 1)) ; if (!y) return 0;
     for (const f of this.flat || []) { const q = Math.hypot(f[0] - x, f[1] - z); if (q < f[2] * 2.4 + 6) y *= s((q - f[2]) / (f[2] * 1.4 + 6)); if (!y) return 0; } return y;
   }
   tint(x, z) { let b = null, m = 9; for (const h of this.homes || []) { const q = Math.max(Math.abs(h.x - x), Math.abs(h.z - z) * 1.2); if (q < m) { m = q; b = h; } } return b ? HOME[b.c] : [.86, .84, .78]; }
   blocks() {
     const { def: d, r } = this; this.carve(M, M, M + d.w - 1, M + d.h - 1, { zone: 0 });
-    for (let x = M + 26; x < M + d.w - 40; x += 74) for (let z = M + 26; z < M + d.h - 40; z += 62) { const a = r() < .5; a ? this.fill(x, z, x + 50, z + 20) : this.fill(x + 10, z - 8, x + 30, z + 40); }
+    if (d.bp) { const [px, pz, bw, bh] = d.bp; for (let x = M + 18; x < M + d.w - bw - 8; x += px) for (let z = M + 16; z < M + d.h - bh - 8; z += pz) if (r() < .84) this.fill(x, z, x + bw, z + bh); }
+    else for (let x = M + 26; x < M + d.w - 40; x += 74) for (let z = M + 26; z < M + d.h - 40; z += 62) { const a = r() < .5; a ? this.fill(x, z, x + 50, z + 20) : this.fill(x + 10, z - 8, x + 30, z + 40); }
     const e = Math.round(d.every / CS); for (let x = M + 14; x < M + d.w; x += e) for (let z = M + 14; z < M + d.h; z += e) if (this.isOpen(x, z)) this.lamp(x, z);
     this.leaves.push({ x0: M, z0: M, x1: M + d.w - 1, z1: M + d.h - 1, kind: '' });
+  }
+
+  // ---------- планировки нижних этажей ----------
+  yards(n, s, ch) {                        // площадки: на них встают лифт и номера
+    const { def: d, r } = this, got = []; for (let k = 0; k < 900 && got.length < n; k++) { const x = r.int(M + 4, M + d.w - s - 5), z = r.int(M + 4, M + d.h - s - 5); if (got.some(g => Math.hypot(g[0] - x, g[1] - z) < s * 1.9)) continue; got.push([x, z]); this.carve(x, z, x + s, z + s, { zone: 0, ch }); const q = s >> 2; for (const [a, b] of [[q, q], [s - q, s - q]]) this.lamp(x + a, z + b); } return got;
+  }
+  whole() { const d = this.def; this.leaves.push({ x0: M, z0: M, x1: M + d.w - 1, z1: M + d.h - 1, kind: '' }); }
+  strip(x0, z0, x1, z1, o = {}) {          // полоса пола с лампами по середине
+    const { def: d } = this; this.carve(x0, z0, x1, z1, { zone: 0, ...o }); const v = z1 - z0 > x1 - x0, len = (v ? z1 - z0 : x1 - x0) + 1, k = Math.max(1, Math.round(len * CS / d.every)); for (let q = 0; q < k; q++) { const t = (q + .5) / k * len; this.lamp(v ? (x0 + x1 + 1) / 2 : x0 + t, v ? z0 + t : (z0 + z1 + 1) / 2, { rot: v ? 1 : 0, h: o.ch && d.lamp !== 'bulb' ? o.ch : undefined }); }
+  }
+  maze() {                                 // лабиринт с тонкими стенами, лишние проходы, чтобы не было тупика под погоню
+    const { def: d, r } = this, st = d.step, cw = d.cw, nx = Math.floor((d.w - cw) / st) + 1, nz = Math.floor((d.h - cw) / st) + 1, seen = new Uint8Array(nx * nz), X = i => M + i * st, Z = j => M + j * st, stack = [[0, 0]]; seen[0] = 1;
+    const cut = (a, b, c, e) => this.carve(X(Math.min(a, c)), Z(Math.min(b, e)), X(Math.max(a, c)) + cw - 1, Z(Math.max(b, e)) + cw - 1, { zone: 0 });
+    while (stack.length) { const [i, j] = stack.at(-1), nb = [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < nx && b < nz && !seen[b * nx + a]); if (!nb.length) { stack.pop(); continue; } const [a, b] = r.pick(nb); seen[b * nx + a] = 1; cut(i, j, a, b); stack.push([a, b]); }
+    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { if (i + 1 < nx && r() < .2) cut(i, j, i + 1, j); if (j + 1 < nz && r() < .2) cut(i, j, i, j + 1); }
+    const e = Math.max(1, Math.round(d.every / CS / st)); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) if ((i + j * 2) % (e + 1) === 0) this.lamp(X(i) + (d.lamp === 'post' ? .8 : cw / 2), Z(j) + (d.lamp === 'post' ? .8 : cw / 2));
+    this.yards(16, 28); this.whole();
+  }
+  nest() {                                 // кольцо в кольце, между кольцами комнаты, в середине зал
+    const { def: d, r } = this, c = d.cw, p = c + d.band, b = d.band; let k = 0;
+    for (; ; k++) {
+      const x0 = M + k * p, z0 = M + k * p, x1 = M + d.w - 1 - k * p, z1 = M + d.h - 1 - k * p; if (Math.min(x1 - x0, z1 - z0) < p * 2 + 26) { this.carve(x0, z0, x1, z1, { zone: 0, ch: d.ch + 1.4 }); for (let x = x0 + 8; x < x1; x += 14) for (let z = z0 + 8; z < z1; z += 14) this.lamp(x, z, { h: d.lamp === 'bulb' ? undefined : d.ch + 1.4 }); this.leaves.push({ x0, z0, x1, z1, kind: '' }); break; }
+      this.strip(x0, z0, x1, z0 + c - 1); this.strip(x0, z1 - c + 1, x1, z1); this.strip(x0, z0, x0 + c - 1, z1); this.strip(x1 - c + 1, z0, x1, z1);
+      for (const [v, lo, hi] of [[0, x0 + p, x1 - p], [1, z0 + p, z1 - p]]) for (const far of [0, 1]) { const n = Math.max(1, Math.round((hi - lo) / 150)); for (let q = 0; q < n; q++) { const t = r.int(Math.round(lo + (hi - lo) * q / n) + 3, Math.round(lo + (hi - lo) * (q + 1) / n) - 9), u = far ? (v ? x1 : z1) - p : (v ? x0 : z0) + c - 1; v ? this.strip(u, t, u + b + 1, t + 5) : this.strip(t, u, t + 5, u + b + 1); } }
+      const xa = x0 + c, xb = x1 - c - b + 1, za = z0 + c, zb = z1 - c - b + 1; for (let x = xa; x <= xb; x += b) { this.blocksFree(x, za, b); this.blocksFree(x, zb, b); } for (let z = za + b; z < zb - b + 1; z += b) { this.blocksFree(xa, z, b); this.blocksFree(xb, z, b); }
+    }
+  }
+  train() {                                // платформа, состав, платформа, состав
+    const { def: d, r } = this, P = d.plat, C = d.car, per = P + C + 2, len = 46; let z = M;
+    for (; z + P <= M + d.h; z += per) {
+      this.strip(M, z, M + d.w - 1, z + P - 1); this.leaves.push({ x0: M, z0: z, x1: M + d.w - 1, z1: z + P - 1, kind: '' }); if (z + per + P > M + d.h) break;
+      const t = z + P + 1, off = r.int(0, 14); for (let x = M + 4 + off; x + len < M + d.w - 4; x += len + 2) {
+        this.strip(x, t, x + len - 1, t + C - 1, { ch: 2.5 }); if (x + len * 2 + 2 < M + d.w - 4) this.carve(x + len, t + (C >> 1) - 2, x + len + 1, t + (C >> 1) + 1, { zone: 0, ch: 2.2 });
+        for (const e of [8, len - 12]) for (const s of [t - 1, t + C]) if (r() < .72) this.carve(x + e, s, x + e + 3, s, { zone: 0, ch: 2.2 });
+        for (const e of [16, 22, 28]) for (const s of [0, 1]) if (r() < d.stay[1]) this.props.push({ p: d.stay[0], x: (x + e) * CS, z: (t + (s ? C : 0)) * CS + (s ? -.3 : .3), r: s ? Math.PI : 0 });
+      }
+    }
+  }
+  cells() {                                // коридоры, по бокам одинаковые камеры, поперёк проходы
+    const { def: d, r } = this, c = d.cw, D = d.deep, W0 = d.cell, per = c + 2 * D + 3; for (let z = M + D + 1; z + c + D < M + d.h; z += per) {
+      this.strip(M, z, M + d.w - 1, z + c - 1); for (let x = M + 1; x + W0 < M + d.w; x += W0 + 1) for (const s of [0, 1]) { const a = s ? z + c + 1 : z - 1 - D, m = x + (W0 >> 1); this.carve(x, a, x + W0 - 1, a + D - 1, { zone: 0, ch: Math.min(d.ch, 2.8) }); this.carve(m - 2, s ? z + c : z - 1, m + 1, s ? z + c : z - 1, { zone: 0, ch: 2.3 }); if (r() < d.stay[1]) this.props.push({ p: d.stay[0], x: (x + 1.1) * CS, z: (a + D / 2 + (s ? .8 : -.8)) * CS, r: s ? Math.PI : 0 }); if (r() < .14) this.lamp(m, a + D / 2, { h: Math.min(d.ch, 2.8) - (d.lamp === 'bulb' ? .5 : 0) }); }
+    }
+    for (let x = M + 30; x < M + d.w - 12; x += 96) this.strip(x, M, x + 9, M + d.h - 1); const y = this.yards(18, 30, d.ch + .8); for (const [x, z] of y) this.leaves.push({ x0: x, z0: z, x1: x + 30, z1: z + 30, kind: '' }); this.props = this.props.filter(p => !y.some(([x, z]) => p.x > (x - 3) * CS && p.x < (x + 33) * CS && p.z > (z - 3) * CS && p.z < (z + 33) * CS));
+  }
+  caves() {                                // клеточный автомат на крупной сетке, край сглажен
+    const { def: d, r } = this, q = 5, w = Math.ceil(d.w / q) + 1, h = Math.ceil(d.h / q) + 1; let a = Float32Array.from({ length: w * h }, () => r() < .43 ? 0 : 1);
+    const at = (A, x, z) => x < 1 || z < 1 || x >= w - 1 || z >= h - 1 ? 0 : A[z * w + x]; for (let k = 0; k < 5; k++) { const b = new Float32Array(w * h); for (let z = 0; z < h; z++) for (let x = 0; x < w; x++) { let s = 0; for (let e = -1; e <= 1; e++) for (let f = -1; f <= 1; f++) s += at(a, x + e, z + f); b[z * w + x] = s >= 5 ? 1 : 0; } a = b; }
+    const n = Float32Array.from({ length: w * h }, () => r()), mix = (A, x, z) => { const X = Math.floor(x), Z = Math.floor(z), u = x - X, v = z - Z; return (at(A, X, Z) * (1 - u) + at(A, X + 1, Z) * u) * (1 - v) + (at(A, X, Z + 1) * (1 - u) + at(A, X + 1, Z + 1) * u) * v; };
+    for (let z = 0; z < d.h; z++) for (let x = 0; x < d.w; x++) if (mix(a, x / q, z / q) > .5) { const i = this.i(M + x, M + z); this.open[i] = 1; this.cy[i] = 2.6 + Math.round(mix(n, x / 15, z / 15) * (d.ch - 2.6) * 2) / 2; }
+    for (let k = 0; k < 9; k++) { const v = k % 2, t = r.int(20, (v ? d.w : d.h) - 26); v ? this.carve(M + t, M + 6, M + t + 6, M + d.h - 7, { zone: 0, ch: 3, keep: 1 }) : this.carve(M + 6, M + t, M + d.w - 7, M + t + 6, { zone: 0, ch: 3, keep: 1 }); }   // штреки связывают пещеры
+    const e = Math.round(d.every / CS); for (let x = M + 6; x < M + d.w; x += e) for (let z = M + 6; z < M + d.h; z += e) { const X = x + r.int(-5, 5), Z = z + r.int(-5, 5); if (this.isOpen(X, Z)) this.lamp(X, Z, { h: Math.min(this.cy[this.i(X, Z)] - .4, 4) }); }
+    this.yards(15, 26, 4.6); this.whole();
+  }
+  bridge() {                               // площадки над провалом и мостки между ними
+    const { def: d, r } = this, st = d.step, P = d.plat, c = d.cw, nx = Math.floor((d.w - P) / st) + 1, nz = Math.floor((d.h - P) / st) + 1, x1 = M + (nx - 1) * st + P - 1, z1 = M + (nz - 1) * st + P - 1, X = i => M + i * st, Z = j => M + j * st, flat = (a, b, e, f) => { for (let z = b; z <= f; z++) for (let x = a; x <= e; x++) { const i = this.i(x, z); this.fy[i] = 0; this.blk[i] = 0; } };
+    this.carve(M, M, x1, z1, { zone: 0, fy: -38, blk: 1 }); this.pits = [{ x0: M * CS, z0: M * CS, x1: (x1 + 1) * CS, z1: (z1 + 1) * CS }];
+    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
+      const x = X(i), z = Z(j); flat(x, z, x + P - 1, z + P - 1); this.leaves.push({ x0: x, z0: z, x1: x + P - 1, z1: z + P - 1, kind: '' }); for (const [a, b] of [[.25, .25], [.75, .75], [.25, .75], [.75, .25]]) this.lamp(x + P * a, z + P * b, { pw: 1.7 }); for (const [a, b] of [[2, 2], [P - 3, P - 3]]) if (r() < d.stay[1]) this.props.push({ p: d.stay[0], x: (x + a) * CS, z: (z + b) * CS, r: r() * 6 });
+      const m = (P - c) >> 1, on = (q, v) => q && (v || r() < .55); if (on(i + 1 < nx, j % 2 === 0 || i % 2 === 1)) { flat(x + P - 1, z + m, x + st, z + m + c - 1); this.lamp(x + P + (st - P) / 2, z + P / 2); } if (on(j + 1 < nz, i === 0 || i === nx - 1)) { flat(x + m, z + P - 1, x + m + c - 1, z + st); this.lamp(x + P / 2, z + P + (st - P) / 2); }
+    }
   }
 
   // ---------- общие шаги ----------
@@ -236,11 +299,11 @@ export class Level {
   }
   area(x0, z0, x1, z1, f) { for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) if (!f(x, z)) return false; return true; }
   placeStart() {                           // лифт: ниша 2 × 2 м, вырезанная в стене или своя кабина
-    const { r } = this, cand = [];
+    const { r } = this, cand = [], e = this.tight ? 3 : 0;
     for (let k = 0; k < 9000 && cand.length < 60; k++) {
       const x = r.int(M + 8, this.W - M - 9), z = r.int(M + 8, this.H - M - 9), [dx, dz] = r.pick([[0, 1], [0, -1], [1, 0], [-1, 0]]);
       const at = (a, b) => [x + dx * b + (dz ? a : 0), z + dz * b + (dx ? a : 0)];
-      let ok = true; for (let a = -3; a <= 2 && ok; a++) for (let b = -6; b <= 5 && ok; b++) { const [X, Z] = at(a, b), i = this.i(X, Z), o = this.isOpen(X, Z) && !this.blk[i] && this.fy[i] === 0; if (b < 0 ? (this.def.gen === 'lattice' ? this.isOpen(X, Z) : !o) : !o) ok = false; }
+      let ok = true; for (let a = -3 - e; a <= 2 + e && ok; a++) for (let b = -6 - e; b <= 5 + e && ok; b++) { const [X, Z] = at(a, b), i = this.i(X, Z), o = this.isOpen(X, Z) && !this.blk[i] && this.fy[i] === 0; if (b < 0 ? (this.lat ? this.isOpen(X, Z) : !o) : !o) ok = false; }
       if (ok) cand.push([x, z, dx, dz]);
     }
     const [x, z, dx, dz] = cand[0] || [M + 8, M + 8, 0, 1], at = (a, b) => [x + dx * b + (dz ? a : 0), z + dz * b + (dx ? a : 0)];
@@ -254,13 +317,13 @@ export class Level {
     const { r, def: d } = this, got = [], L = 12, Wd = 6, need = d.rooms, sx = this.start.x / CS, sz = this.start.z / CS;
     const tryAt = (x, z, dx, dz, lat, wet) => {     // x,z: клетка стены с дверью; комната уходит в (dx,dz)
       const at = (a, b) => [x + dx * b + (dz ? a : 0), z + dz * b + (dx ? a : 0)];
-      for (let a = -4; a <= 4; a++) for (let b = lat ? 0 : -4; b <= L + 1; b++) { const [X, Z] = at(a, b); if (!this.in(X, Z) || X < M || Z < M || X >= this.W - M || Z >= this.H - M) return false; const i = this.i(X, Z), o = this.open[i]; if (lat ? o : (!o || this.blk[i] || (this.fy[i] !== 0 && !(wet && this.fy[i] > -2)) || this.zone[i] === 3 || this.zone[i] === 1 || (d.gen === 'dream' && this.zone[i] !== 2))) return false; }
+      const e = this.tight ? 2 : 0; for (let a = -4 - e; a <= 4 + e; a++) for (let b = lat ? 0 : -4 - e; b <= L + 1 + e; b++) { const [X, Z] = at(a, b); if (!this.in(X, Z) || X < M || Z < M || X >= this.W - M || Z >= this.H - M) return false; const i = this.i(X, Z), o = this.open[i]; if (lat ? o : (!o || this.blk[i] || (this.fy[i] !== 0 && !(wet && this.fy[i] > -2)) || this.zone[i] === 3 || this.zone[i] === 1 || (d.gen === 'dream' && this.zone[i] !== 2))) return false; }
       if (lat) for (let a = -1; a <= 1; a++) { const [X, Z] = at(a, -1); if (!this.isOpen(X, Z) || this.fy[this.i(X, Z)] !== 0) return false; }
       return at;
     };
     const minD = [70, 48, 30, 18, 10];
     for (const md of minD) for (let k = 0; k < 14000 && got.length < need; k++) {
-      const x = r.int(M + 4, this.W - M - 5), z = r.int(M + 4, this.H - M - 5), [dx, dz] = r.pick([[0, 1], [0, -1], [1, 0], [-1, 0]]), lat = d.gen === 'lattice';
+      const x = r.int(M + 4, this.W - M - 5), z = r.int(M + 4, this.H - M - 5), [dx, dz] = r.pick([[0, 1], [0, -1], [1, 0], [-1, 0]]), lat = this.lat;
       if (Math.hypot(x - sx, z - sz) < md * 1.1 || got.some(g => Math.hypot(g.cx - x, g.cz - z) < md * 1.6)) continue;
       const at = tryAt(x, z, dx, dz, lat, md < 40); if (!at) continue;
       if (!lat) for (let a = -4; a <= 3; a++) for (let b = 0; b <= L + 1; b++) { const [X, Z] = at(a, b); this.open[this.i(X, Z)] = 0; }
@@ -294,26 +357,29 @@ export class Level {
       this.stubs.push({ s, t, x: (v ? (s ? W - M - 2 : M + 2) : t + 3) * CS, z: (v ? t + 3 : (s === 3 ? H - M - 2 : M + 2)) * CS }); n++;
     }
   }
+  solid(p, x, z, r) {                      // след сканированной модели, повёрнутый вместе с ней
+    const b = box(p.startsWith('one:') ? p.slice(4) : p), c = Math.abs(Math.cos(r)), s = Math.abs(Math.sin(r)), w = (b[3] - b[0]) / 2, d = (b[5] - b[2]) / 2, hx = Math.max(.1, w * c + d * s - .12), hz = Math.max(.1, w * s + d * c - .12); for (let Z = Math.floor((z - hz) / CS); Z <= Math.floor((z + hz) / CS); Z++) for (let X = Math.floor((x - hx) / CS); X <= Math.floor((x + hx) / CS); X++) if (this.in(X, Z)) this.blk[this.i(X, Z)] = 1;
+  }
   block(x, z, rad) { const a = Math.floor((x - rad) / CS), b = Math.floor((x + rad) / CS), c = Math.floor((z - rad) / CS), e = Math.floor((z + rad) / CS); for (let Z = c; Z <= e; Z++) for (let X = a; X <= b; X++) if (this.in(X, Z)) this.blk[this.i(X, Z)] = 1; }
   scatter() {
-    const { r, def: d } = this, RAD = { car: 1.3, tree: .3, table: .55, round: .9, rack: .5, seats: 0, sheet: 0, slide: 1.2, tub: .6, washer: .35, pump: .7, bench: .3, plant: .2, cabinet: .3, console: .3, desk: .5, barrel: .25, gurney: .4, cart: .35, shelf: .35, chair: .2, mannequin: .2, pipe: .15, ward: .5 };
+    const { r, def: d } = this, RAD = { car: 1.3, tree: .3, table: .55, round: .9, rack: .5, seats: 0, sheet: 0, slide: 1.2, tub: .6, washer: .35, pump: .7, bench: .3, plant: .2, cabinet: .3, console: .3, desk: .5, barrel: .25, gurney: .4, cart: .35, shelf: .35, chair: .2, mannequin: .2, pipe: .15, ward: .5, case: .5, crib: .5, statue: .3, server: .5, green: .25 }, scan = p => p[0] === '#' || p.startsWith('one:');
     for (const p of this.props) this.block(p.x, p.z, p.p === 'bed' ? .55 : p.p === 'ward' ? .35 : .15);
     const clear = (x, z, m) => this.rooms.every(o => Math.hypot(o.ox - x, o.oz - z) > 2.4) && Math.hypot(this.start.gx - x, this.start.gz - z) > m;
     if (d.grid) for (const l of this.leaves) {
-      const [p, sx, sz, pr] = d.grid; if (l.kind === 'pit' || (l.kind === 'water' && p !== 'slide')) continue;
-      const rot = p === 'seats' ? 0 : p === 'car' ? 0 : null; let i = 0;
+      const [p, sx, sz, pr, gr] = d.grid; if (l.kind === 'pit' || (l.kind === 'water' && p !== 'slide')) continue;
+      const rot = gr !== undefined ? gr : p === 'seats' ? 0 : p === 'car' ? 0 : null; let i = 0;
       for (let z = l.z0 + 5; z < l.z1 - 4; z += sz) for (let x = l.x0 + 5; x < l.x1 - 4; x += sx) {
         i++; if (r() > pr || !clear(x * CS, z * CS, 5)) continue; if (p === 'car' && Math.floor((z - l.z0) / sz) % 2) continue; if (p === 'tree' && this.zone[this.i(x, z)] !== 2) continue;
         const k = p === 'car' || p === 'slide' ? 4 : 2; if (!this.area(x - k, z - k, x + k, z + k, (a, b) => this.isOpen(a, b) && this.zone[this.i(a, b)] !== 1 && !this.blk[this.i(a, b)])) continue;
-        const X = (x + .5) * CS, Z = (z + .5) * CS; this.props.push({ p, x: X, z: Z, r: rot ?? (p === 'rack' || p === 'sheet' ? (i % 7 === 0 ? Math.PI / 2 : 0) : r() * 6.28), s: p === 'tree' ? .8 + r() * .7 : 1 }); this.block(X, Z, RAD[p] || 0);
+        const X = (x + .5) * CS, Z = (z + .5) * CS; this.props.push({ p, x: X, z: Z, r: rot ?? (p === 'rack' || p === 'sheet' ? (i % 7 === 0 ? Math.PI / 2 : 0) : r() * 6.28), s: p === 'tree' ? .8 + r() * .7 : 1 }); if (p === 'case') for (const y of [.12, .55, .98, 1.42]) if (r() < .85) this.props.push({ p: '#books', x: X, z: Z, y, r: rot ?? 0, s: .92 }); scan(p) ? this.solid(p, X, Z, this.props.at(-1).r) : this.block(X, Z, RAD[p] || 0);
       }
     }
     for (const [p, n] of Object.entries({ ward: 22, ...d.scatter })) for (let k = 0, c = 0; k < n * 60 && c < n; k++) {
       const x = r.int(M + 1, this.W - M - 2), z = r.int(M + 1, this.H - M - 2), i = this.i(x, z); if (!this.open[i] || this.blk[i] || this.zone[i] === 1 || this.zone[i] === 3 || this.fy[i] < -.01) continue;
       const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => !this.isOpen(x + a, z + b)); if (nb.length !== 1) continue; const [a, b] = nb[0];
       if (!this.isOpen(x + b, z + a) || !this.isOpen(x - b, z - a) || this.isOpen(x + a + b, z + b + a) || this.isOpen(x + a - b, z + b - a) || !this.isOpen(x - a * 5, z - b * 5)) continue;
-      const rad = RAD[p] ?? .3, off = .27 - Math.max(.05, rad), X = (x + .5) * CS + a * off, Z = (z + .5) * CS + b * off; if (!clear(X, Z, 2.5)) continue;
-      this.props.push({ p, x: X, z: Z, r: Math.atan2(-a, -b) + (p === 'mannequin' ? (r() < .75 ? Math.PI : 0) : p === 'cart' ? Math.PI / 2 : 0), s: 1 }); this.block(X, Z, rad); c++;
+      const rad = RAD[p] ?? (scan(p) ? Math.max(.1, (box(p.replace('one:', ''))[5] - box(p.replace('one:', ''))[2]) / 2) : .3), off = .27 - Math.max(.05, rad), X = (x + .5) * CS + a * off, Z = (z + .5) * CS + b * off; if (!clear(X, Z, 2.5)) continue;
+      this.props.push({ p, x: X, z: Z, r: Math.atan2(-a, -b) + (p === 'mannequin' ? (r() < .75 ? Math.PI : 0) : p === 'cart' ? Math.PI / 2 : 0), s: 1 }); scan(p) ? this.solid(p, X, Z, this.props.at(-1).r) : this.block(X, Z, rad); c++;
     }
     this.props = this.props.filter(p => this.isOpen(Math.floor(p.x / CS), Math.floor(p.z / CS)));
   }
@@ -342,7 +408,7 @@ export class Level {
       if (d.dream === 'suburb') for (let z = M + 32; z < M + d.h - 20; z += 78) for (let x = M + 4; x < M + d.w - 20; x += 27) { home(x + r.int(0, 3), z - 26 + r.int(0, 2), 1); home(x + r.int(0, 3), z + 26 - r.int(0, 2), -1); }
       else for (let k = 0; k < 900 && this.homes.length < d.homes; k++) home(r.int(M + 8, this.W - M - 26), r.int(M + 8, this.H - M - 24), r() < .5 ? 1 : -1);
     }
-    if (['halls', 'open'].includes(d.gen)) for (let k = 0, n = 0; k < 6500 && n < 60; k++) {
+    if (['halls', 'open', 'caves', 'cells', 'maze', 'train'].includes(d.gen)) for (let k = 0, n = 0; k < 6500 && n < 60; k++) {
       const w = r.int(8, 12), h = r.int(8, 11), x = r.int(M + 8, this.W - M - w - 9), z = r.int(M + 8, this.H - M - h - 9); let c0 = 0; if (Math.hypot(x * CS - this.start.x, z * CS - this.start.z) < 14 || this.rooms.some(o => Math.hypot(o.ox - x * CS, o.oz - z * CS) < 10) || !(d.columns ? this.area(x - 4, z - 4, x + w + 3, z + h + 3, (X, Z) => hallOk(X, Z) || (!this.isOpen(X, Z) && c0++ < 14)) : this.area(x - 5, z - 5, x + w + 4, z + h + 4, hallOk))) continue;
       const hold = []; for (let Z = z - 1; Z <= z + h; Z++) for (let X = x - 1; X <= x + w; X++) { const i = this.i(X, Z); hold.push([i, this.open[i]]); this.open[i] = 0; }
       if (make(x, z, x + w - 1, z + h - 1, [[1, 0], [-1, 0], [0, 1], [0, -1]])) { n++; this.lamps = this.lamps.filter(l => !(l.kind !== 'dome' && l.x > (x - 1) * CS && l.x < (x + w + 1) * CS && l.z > (z - 1) * CS && l.z < (z + h + 1) * CS)); } else for (const [i, v] of hold) this.open[i] = v;
@@ -371,6 +437,7 @@ export class Level {
     for (let z = 1; z < H - 1; z++) for (let x = 1; x < W - 1; x++) { const i = this.i(x, z); if (!this.open[i] || this.blk[i]) continue; if (this.open[i - 1] & this.open[i + 1] & this.open[i - W] & this.open[i + W]) w[i] = 1; }
     for (const s of this.swing) for (const k of s.path) if (this.open[k] && !this.blk[k]) w[k] = 1;
     this.q = new Int32Array(W * H);
+    if (this.tight) { const f = this.field(this.start.gx, this.start.gz, null, 32000); this.rooms = this.rooms.filter(o => { const k = this.nearWalk(o.wx - o.dx * 1.5, o.wz - o.dz * 1.5); return k >= 0 && f[k] >= 0; }); }   // номер, до которого не дойти, в задание не попадёт
   }
   field(tx, tz, out, max = 400) {          // расстояние до цели для всех клеток рядом
     const { W, walk, q } = this; out ||= new Int16Array(W * this.H); out.fill(-1);
