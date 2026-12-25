@@ -66,7 +66,7 @@ export class Studio {
   cut(st, t = .3) { this.off = Math.max(this.off, t); setTimeout(() => { Object.assign(this.st, st); this.him.first = 1; }, 110); }
   update(dt) {
     this.t += dt; const s = this.st, h = this.him, t = this.t; this.off -= dt; const f = Math.sin(t * 31) * Math.sin(t * 7.3) > .82 ? .55 : 1; this.lum += ((this.off > 0 ? 0 : f) - this.lum) * Math.min(1, dt * 30); this.lamp.intensity = 62 * this.lum * (this.dim ?? 1); this.lamp.position.x = -1.1 + Math.sin(t * .9) * .16; this.hemi.intensity = (.05 + .19 * this.lum) * (this.dim ?? 1);
-    h.pos.x += (s.x - h.pos.x) * Math.min(1, dt * 5); h.pos.z += (s.z - h.pos.z) * Math.min(1, dt * 5); if (h.first) h.pos.set(s.x, 0, s.z); h.low = s.low; h.yaw = s.yaw; h.tilt = s.tilt; h.lean = s.lean || 0; h.open = Math.max(s.open, this.mouth); h.shake = s.shake || 0; h.visible = !s.gone; h.glint = s.glint || 0; this.bang = Math.max(0, this.bang - dt * 3.2);
+    h.pos.x += (s.x - h.pos.x) * Math.min(1, dt * 5); h.pos.z += (s.z - h.pos.z) * Math.min(1, dt * 5); if (h.first) h.pos.set(s.x, 0, s.z); h.low = s.low; h.yaw = s.yaw; h.tilt = s.tilt; h.lean = s.lean || 0; h.open = Math.max(s.open, this.mouth); h.shake = s.shake || 0; h.visible = !s.gone && !this.empty; for (const q of this.pics || []) q.visible = !this.empty; h.glint = s.glint || 0; this.bang = Math.max(0, this.bang - dt * 3.2);
   }
   frame(m, asp) {                         // где камера и куда он смотрит
     const c = this.cam, h = this.him, H = h.head.position; c.aspect = asp; const por = asp < .8; let p, l, fov;

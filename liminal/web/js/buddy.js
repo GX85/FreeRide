@@ -103,6 +103,7 @@ export class Buddy {
     if (!this.G.set.bolt) return; const old = () => { try { const s = window.speechSynthesis; if (!s) return; s.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ru-RU'; u.pitch = 1.5; u.rate = 1.12; u.volume = Math.min(1, this.G.set.vol); s.speak(u); } catch { /* без голоса есть текст */ } };
     if (this.tts) this.tts.speak(t, { language: 'ru', rate: 1.1, voice: 'glassy' }).catch(e => { if (e?.code === 'not_granted') this.tts = null; else if (!['viewer_stopped', 'busy', 'replaced'].includes(e?.code)) old(); }); else old();
   }
+  quiet() { if (this.on) { this.on = 0; try { Promise.resolve(this.mic?.stop()).catch(() => {}); } catch { /* уже стоит */ } } try { this.tts?.stop(); } catch { /* молчал */ } try { window.speechSynthesis?.cancel(); } catch { /* нет */ } }
   // ---------- микрофон ----------
   wire(d) { d.onPartial(({ text }) => { if (this.on) { this.part = text; this.show(); } }); d.onFinal(({ text }) => { if (this.on) { this.txt += ' ' + text; this.part = ''; this.show(); } }); d.onState(({ state, reason }) => { if (state === 'idle' && this.on && !this.stopping && reason) this.hush(1); }); }
   show() { const t = (this.txt + ' ' + (this.part || '')).trim(); if (this.G.state === 'chat') $('b-i').value = t; else this.G.say('Ты: ' + (t || '...'), 6); }
