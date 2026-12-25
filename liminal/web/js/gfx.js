@@ -6,6 +6,7 @@ export const QUALITY = {
   low: { name: 'Низкое', px: .6, msaa: 0, shadow: 512, steps: 6, ao: 0, refl: 0, far: 38, lamp: 0 },
   mid: { name: 'Высокое', px: .85, msaa: 2, shadow: 1024, steps: 10, ao: 6, refl: .4, far: 52, lamp: 512 },
   ultra: { name: 'Ультра', px: 1, msaa: 4, shadow: 2048, steps: 24, ao: 16, refl: .6, far: 75, lamp: 1024 },
+  max: { name: 'Максимум', px: 1.3, msaa: 8, shadow: 4096, steps: 44, ao: 28, refl: 1, far: 105, lamp: 2048 },   // игровой ПК: рисует с запасом и сжимает
 };
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export const U = {                       // общие для всех материалов
@@ -107,6 +108,7 @@ export class Gfx {
   constructor(canvas) {
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.info.autoReset = false;
+    { const c = r.getContext(), e = c.getExtension('WEBGL_debug_renderer_info'); this.gpu = String(c.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : c.RENDERER)).replace(/^ANGLE \([^,]*, */, '').replace(/ *\(0x.*| Direct3D.*|, .*$/g, '').slice(0, 60); }
     this.scene = new THREE.Scene(); this.scene.background = new THREE.Color(0, 0, 0); this.cam = new THREE.PerspectiveCamera(86, 1, .05, 90); this.scene.add(this.cam);
     const s = this.spot = new THREE.SpotLight(0xffe2b8, 60, 34, .46, .55, 1.7); s.castShadow = true; s.shadow.camera.near = .25; s.shadow.camera.far = 26; s.shadow.bias = -.0006; s.shadow.normalBias = .025; s.shadow.radius = 3; s.map = this.cookie(); this.scene.add(s, s.target);
     const l = this.lamp = new THREE.SpotLight(0xffffff, 0, 13, 1.12, .9, 1.4); l.castShadow = true; l.shadow.camera.near = .15; l.shadow.camera.far = 13; l.shadow.bias = -.0012; l.shadow.normalBias = .03; l.shadow.radius = 5; l.shadow.autoUpdate = false; this.scene.add(l, l.target); s.shadow.autoUpdate = false; this.scene.add(this.dust = dust());
@@ -153,7 +155,7 @@ export class Gfx {
   cookie() { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), d = g.createImageData(256, 256); for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) { const r = Math.hypot(x - 128, y - 128) / 128, a = Math.atan2(y - 128, x - 128); let v = Math.exp(-r * r * 5) * .8 + .22 * Math.max(0, 1 - r) + .16 * Math.exp(-((r - .62) ** 2) * 180) + .1 * Math.exp(-((r - .36) ** 2) * 260); v *= .94 + .06 * Math.sin(a * 5 + r * 9); v *= r > .97 ? 0 : 1; const i = (y * 256 + x) * 4; d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.min(255, v * 255); d.data[i + 3] = 255; } g.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); return t; }
   setQuality(k) { this.q = QUALITY[k] || QUALITY.low; this.qk = k; const lite = !!this.q.lite; this.spot.castShadow = this.lamp.castShadow = !lite; this.dust.visible = !lite; this.fin.defines = lite ? { LITE: 1 } : {}; this.fin.needsUpdate = true; const s = this.spot.shadow; if (s.mapSize.x !== this.q.shadow) { s.mapSize.set(this.q.shadow, this.q.shadow); s.map?.dispose(); s.map = null; } const ls = this.lamp.shadow, lz = this.q.lamp || 256; if (ls.mapSize.x !== lz) { ls.mapSize.set(lz, lz); ls.map?.dispose(); ls.map = null; } this.vol.defines = { STEPS: this.q.steps || 1, AO: this.q.ao }; this.vol.needsUpdate = true; if (!U.uDay.value.w) this.cam.far = this.q.far + 8; this.comp.uniforms.uFar.value = this.q.far; this.scale = 1; this.size = null; this.resize(); }
   resize() {
-    const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio || 1, MOB || this.qk === 'ultra' ? 2 : 1.25), cap = Math.min(1, Math.sqrt((this.qk === 'ultra' ? 3.7e6 : 1.6e6) / (w * h * dpr * dpr))), k = dpr * this.q.px * this.scale * cap, W = Math.max(2, Math.round(w * k)), H = Math.max(2, Math.round(h * k)), key = [w, h, W, H, this.qk].join();
+    const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio || 1, MOB || this.qk === 'ultra' || this.qk === 'max' ? 2 : 1.25), cap = Math.min(1, Math.sqrt((this.qk === 'max' ? 8.3e6 / this.q.px ** 2 : this.qk === 'ultra' ? 3.7e6 : 1.6e6) / (w * h * dpr * dpr))), k = dpr * this.q.px * this.scale * cap, W = Math.max(2, Math.round(w * k)), H = Math.max(2, Math.round(h * k)), key = [w, h, W, H, this.qk].join();
     if (key === this.size) return; this.size = key; this.r.setPixelRatio(1); this.r.setSize(W, H, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix();
     for (const t of this.rts || []) t.dispose(); this.rts = []; const rt = (a, b, o = {}) => { const t = new THREE.WebGLRenderTarget(Math.max(2, a | 0), Math.max(2, b | 0), { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, ...o }); this.rts.push(t); return t; };
     this.main = rt(W, H, { depthBuffer: true, samples: this.q.msaa }); this.main.depthTexture = new THREE.DepthTexture(W, H, THREE.UnsignedIntType); this.half = rt(W / 2, H / 2); this.cmp = rt(W, H); this.old = rt(W / 2, H / 2);
@@ -162,7 +164,7 @@ export class Gfx {
     this.vol.uniforms.uRes.value.set(W, H); this.fin.uniforms.uRes.value.set(W, H); this.W = W; this.H = H;
   }
   day(Q) {                                // Q: описание неба или null
-    const f = this.fin.uniforms, z = this.comp.uniforms.uHaze.value, l = this.lamp; f.uDream.value = Q ? 1 : 0; U.uDay.value.w = Q ? 1 : 0; this.hz = Q; this.cam.far = Q ? 1100 : this.q.far + 8; this.cam.near = Q ? .07 : .05; this.cam.updateProjectionMatrix(); z.w = Q ? Q.fog : 0; this.sunMode(0); const s = Q && this.qk === 'ultra' ? 2048 : this.q.lamp || 256; if (l.shadow.mapSize.x !== s) { l.shadow.mapSize.set(s, s); l.shadow.map?.dispose(); l.shadow.map = null; }
+    const f = this.fin.uniforms, z = this.comp.uniforms.uHaze.value, l = this.lamp; f.uDream.value = Q ? 1 : 0; U.uDay.value.w = Q ? 1 : 0; this.hz = Q; this.cam.far = Q ? 1100 : this.q.far + 8; this.cam.near = Q ? .07 : .05; this.cam.updateProjectionMatrix(); z.w = Q ? Q.fog : 0; this.sunMode(0); const s = Q && this.qk === 'max' ? 4096 : Q && this.qk === 'ultra' ? 2048 : this.q.lamp || 256; if (l.shadow.mapSize.x !== s) { l.shadow.mapSize.set(s, s); l.shadow.map?.dispose(); l.shadow.map = null; }
   }
   sunMode(on, x, y, z, d) {               // тот же прожектор: в комнате лампа, на улице солнце
     const l = this.lamp, s = l.shadow; if (!on) { if (U.uSunSh.value) { U.uSunSh.value = 0; l.distance = 13; l.angle = 1.12; l.decay = 1.4; s.camera.near = .15; s.bias = -.0012; s.normalBias = .03; s.radius = 5; this.lampNew = 1; } return; }
