@@ -42,6 +42,9 @@ export const DEFS = [
   { name: 'Эталон', act: 4, gen: 'lattice', w: 440, h: 440, step: 22, cw: 6, ch: 2.7, wall: 'plaster', floor: 'white', ceil: 'white', lamp: 'troffer', col: [1, 1, 1], every: 4.5, dead: .06, fog: .008, rooms: 5, doors: 1, scatter: {}, line: '6000 × 3000 × 2700. Расхождений нет.' },
 ];
 
+// Карты больше: стороны растут, мебель и дома добавляются по площади.
+const BIG = { lattice: 1.75, halls: 1.7, park: 1.6, open: 1.7, blocks: 1.6, dream: 1.5 };
+for (const d of DEFS) { const k = Math.min(BIG[d.gen], 720 / Math.max(d.w, d.h)); d.w = Math.round(d.w * k); d.h = Math.round(d.h * k); d.rooms += 3; if (d.gen !== 'dream') d.dead = Math.min(.66, d.dead + .14); for (const s in d.scatter) d.scatter[s] = Math.round(d.scatter[s] * k * k); if (d.homes && d.homes < 90) d.homes = Math.round(d.homes * k * k); }
 export function defFor(n) {            // после последней карты спуск не кончается
   const N = DEFS.length, base = DEFS[n % N], loop = Math.floor(n / N);
   if (!loop) return { ...base, n };
@@ -339,7 +342,7 @@ export class Level {
       if (d.dream === 'suburb') for (let z = M + 32; z < M + d.h - 20; z += 78) for (let x = M + 4; x < M + d.w - 20; x += 27) { home(x + r.int(0, 3), z - 26 + r.int(0, 2), 1); home(x + r.int(0, 3), z + 26 - r.int(0, 2), -1); }
       else for (let k = 0; k < 900 && this.homes.length < d.homes; k++) home(r.int(M + 8, this.W - M - 26), r.int(M + 8, this.H - M - 24), r() < .5 ? 1 : -1);
     }
-    if (['halls', 'open'].includes(d.gen)) for (let k = 0, n = 0; k < 2600 && n < 26; k++) {
+    if (['halls', 'open'].includes(d.gen)) for (let k = 0, n = 0; k < 6500 && n < 60; k++) {
       const w = r.int(8, 12), h = r.int(8, 11), x = r.int(M + 8, this.W - M - w - 9), z = r.int(M + 8, this.H - M - h - 9); let c0 = 0; if (Math.hypot(x * CS - this.start.x, z * CS - this.start.z) < 14 || this.rooms.some(o => Math.hypot(o.ox - x * CS, o.oz - z * CS) < 10) || !(d.columns ? this.area(x - 4, z - 4, x + w + 3, z + h + 3, (X, Z) => hallOk(X, Z) || (!this.isOpen(X, Z) && c0++ < 14)) : this.area(x - 5, z - 5, x + w + 4, z + h + 4, hallOk))) continue;
       const hold = []; for (let Z = z - 1; Z <= z + h; Z++) for (let X = x - 1; X <= x + w; X++) { const i = this.i(X, Z); hold.push([i, this.open[i]]); this.open[i] = 0; }
       if (make(x, z, x + w - 1, z + h - 1, [[1, 0], [-1, 0], [0, 1], [0, -1]])) { n++; this.lamps = this.lamps.filter(l => !(l.kind !== 'dome' && l.x > (x - 1) * CS && l.x < (x + w + 1) * CS && l.z > (z - 1) * CS && l.z < (z + h + 1) * CS)); } else for (const [i, v] of hold) this.open[i] = v;

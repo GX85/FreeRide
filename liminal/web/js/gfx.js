@@ -1,5 +1,6 @@
 // Рендер: запечённый направленный свет, отражения, объёмный туман, SSAO, bloom, DV-камера.
 import * as THREE from 'three';
+import { MOB } from './env.js';
 export const QUALITY = {
   low: { name: 'Низкое', px: .6, msaa: 0, shadow: 512, steps: 6, ao: 0, refl: 0, far: 38, lamp: 0 },
   mid: { name: 'Высокое', px: .85, msaa: 2, shadow: 1024, steps: 10, ao: 6, refl: .4, far: 52, lamp: 512 },
@@ -8,12 +9,12 @@ export const QUALITY = {
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export const U = {                       // общие для всех материалов
   uA: { value: null }, uB: { value: null }, uLM: { value: new THREE.Vector2(1, 1) }, uG: { value: new THREE.Vector4(1, 1, 1, 1) }, uCol: { value: new THREE.Color(1, 1, 1) },
-  uDark: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] }, uLine: { value: new THREE.Vector4() }, uTime: { value: 0 }, uNoise: { value: null }, uCh: { value: 3 },
+  uDark: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] }, uLine: { value: new THREE.Vector4() }, uTime: { value: 0 }, uNoise: { value: null }, uCh: { value: 3 },
   uSq: { value: new THREE.Vector4() }, uSqA: { value: 0 }, uPit: { value: new THREE.Vector4() }, uCau: { value: 0 }, uAlarm: { value: 0 }, uWaterY: { value: -.14 }, uRefl: { value: null }, uReflM: { value: new THREE.Matrix4() }, uReflOn: { value: 0 }, uAmb: { value: .013 }, uDay: { value: new THREE.Vector4(0, 1, 0, 0) }, uSunC: { value: new THREE.Color() }, uSkyC: { value: new THREE.Color() }, uGndC: { value: new THREE.Color() }, uSunSh: { value: 0 },
 };
 const LIGHT = /* glsl */`
-uniform sampler2D uA,uB; uniform vec2 uLM; uniform vec4 uG; uniform vec3 uCol; uniform vec4 uDark[3]; uniform float uAlarm;
-float darkAt(vec2 p){ float d=1.; for(int i=0;i<3;i++) d*= mix(1., smoothstep(uDark[i].z*.35,uDark[i].z,distance(p,uDark[i].xy)), uDark[i].w); return d; }
+uniform sampler2D uA,uB; uniform vec2 uLM; uniform vec4 uG; uniform vec3 uCol; uniform vec4 uDark[4]; uniform float uAlarm;
+float darkAt(vec2 p){ float d=1.; for(int i=0;i<4;i++) d*= mix(1., smoothstep(uDark[i].z*.35,uDark[i].z,distance(p,uDark[i].xy)), uDark[i].w); return d; }
 vec3 lampCol(){ return mix(uCol, vec3(1.,.05,.03), uAlarm); }`;
 
 export function patch(mat, o = {}) {
@@ -108,7 +109,7 @@ export class Gfx {
     this.scene = new THREE.Scene(); this.scene.background = new THREE.Color(0, 0, 0); this.cam = new THREE.PerspectiveCamera(86, 1, .05, 90); this.scene.add(this.cam);
     const s = this.spot = new THREE.SpotLight(0xffe2b8, 60, 34, .46, .55, 1.7); s.castShadow = true; s.shadow.camera.near = .25; s.shadow.camera.far = 26; s.shadow.bias = -.0006; s.shadow.normalBias = .025; s.shadow.radius = 3; s.map = this.cookie(); this.scene.add(s, s.target);
     const l = this.lamp = new THREE.SpotLight(0xffffff, 0, 13, 1.12, .9, 1.4); l.castShadow = true; l.shadow.camera.near = .15; l.shadow.camera.far = 13; l.shadow.bias = -.0012; l.shadow.normalBias = .03; l.shadow.radius = 5; l.shadow.autoUpdate = false; this.scene.add(l, l.target); s.shadow.autoUpdate = false; this.scene.add(this.dust = dust());
-    this.bounce = new THREE.PointLight(0xffd9a8, 0, 7, 1.8); this.pop = new THREE.PointLight(0xffc890, 0, 14, 1.6); this.scene.add(this.bounce, this.pop);
+    this.bounce = new THREE.PointLight(0xffd9a8, 0, 7, 1.8); this.pop = new THREE.PointLight(0xffc890, 0, 14, 1.6); this.tv = new THREE.PointLight(0x9fb6c8, 0, 9, 1.7); this.scene.add(this.bounce, this.pop, this.tv);
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.quad.frustumCulled = false; this.oc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.qs = new THREE.Scene(); this.qs.add(this.quad);
     this.scale = 1; this.exp = 1; this.warm = 0;
     const cm = { uD: T(null), uIP: T(new THREE.Matrix4()), uIV: T(new THREE.Matrix4()) };
@@ -147,7 +148,7 @@ export class Gfx {
   cookie() { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), d = g.createImageData(256, 256); for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) { const r = Math.hypot(x - 128, y - 128) / 128, a = Math.atan2(y - 128, x - 128); let v = Math.exp(-r * r * 5) * .8 + .22 * Math.max(0, 1 - r) + .16 * Math.exp(-((r - .62) ** 2) * 180) + .1 * Math.exp(-((r - .36) ** 2) * 260); v *= .94 + .06 * Math.sin(a * 5 + r * 9); v *= r > .97 ? 0 : 1; const i = (y * 256 + x) * 4; d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.min(255, v * 255); d.data[i + 3] = 255; } g.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); return t; }
   setQuality(k) { this.q = QUALITY[k]; this.qk = k; const s = this.spot.shadow; if (s.mapSize.x !== this.q.shadow) { s.mapSize.set(this.q.shadow, this.q.shadow); s.map?.dispose(); s.map = null; } const ls = this.lamp.shadow, lz = this.q.lamp || 256; if (ls.mapSize.x !== lz) { ls.mapSize.set(lz, lz); ls.map?.dispose(); ls.map = null; } this.vol.defines = { STEPS: this.q.steps, AO: this.q.ao }; this.vol.needsUpdate = true; if (!U.uDay.value.w) this.cam.far = this.q.far + 8; this.comp.uniforms.uFar.value = this.q.far; this.scale = 1; this.size = null; this.resize(); }
   resize() {
-    const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio || 1, this.qk === 'ultra' ? 2 : 1.25), cap = Math.min(1, Math.sqrt((this.qk === 'ultra' ? 3.7e6 : 1.6e6) / (w * h * dpr * dpr))), k = dpr * this.q.px * this.scale * cap, W = Math.max(2, Math.round(w * k)), H = Math.max(2, Math.round(h * k)), key = [w, h, W, H, this.qk].join();
+    const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio || 1, MOB || this.qk === 'ultra' ? 2 : 1.25), cap = Math.min(1, Math.sqrt((this.qk === 'ultra' ? 3.7e6 : 1.6e6) / (w * h * dpr * dpr))), k = dpr * this.q.px * this.scale * cap, W = Math.max(2, Math.round(w * k)), H = Math.max(2, Math.round(h * k)), key = [w, h, W, H, this.qk].join();
     if (key === this.size) return; this.size = key; this.r.setPixelRatio(1); this.r.setSize(W, H, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix();
     for (const t of this.rts || []) t.dispose(); this.rts = []; const rt = (a, b, o = {}) => { const t = new THREE.WebGLRenderTarget(Math.max(2, a | 0), Math.max(2, b | 0), { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, ...o }); this.rts.push(t); return t; };
     this.main = rt(W, H, { depthBuffer: true, samples: this.q.msaa }); this.main.depthTexture = new THREE.DepthTexture(W, H, THREE.UnsignedIntType); this.half = rt(W / 2, H / 2); this.cmp = rt(W, H); this.old = rt(W / 2, H / 2);

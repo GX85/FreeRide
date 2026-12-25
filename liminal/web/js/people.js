@@ -1,8 +1,9 @@
 // Люди: сетки MakeHuman (CC0) со скелетом, одеждой, зубами и глазами.
 import * as THREE from 'three';
+import { texture } from './env.js';
 import { patch } from './gfx.js';
-const A = 'assets/char/', cache = new Map(), tl = new THREE.TextureLoader();
-export const tex = (url, srgb) => { if (!cache.has(url)) cache.set(url, tl.loadAsync(url).then(t => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; })); return cache.get(url); };
+const A = 'assets/char/', cache = new Map();
+export const tex = (url, srgb) => { if (!cache.has(url)) cache.set(url, texture(url.replace('assets/', '')).then(t => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; })); return cache.get(url); };
 const HASN = ['female_casualsuit02', 'female_elegantsuit01', 'male_casualsuit04', 'male_casualsuit06', 'shoes04'];
 const TINT = { male_elegantsuit01: [0x5a554e, .92], female_elegantsuit01: [0xffffff, .92], shoes06: [0x3c3a38, .8], male_casualsuit04: [0xb8beb4, .55], male_casualsuit06: [0x7a7a78, .9], mannequinfemale_elegantsuit01: [0xb08a80, .9], armsmale_elegantsuit01: [0x8a8f94, .95], fedora01: [0x3a3632, .95] };
 async function material(kind, part) {

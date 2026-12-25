@@ -58,3 +58,9 @@ ambientCG (ambientcg.com): Carpet013, Fabric026, Fabric030, OfficeCeiling001, Wa
 - gasp1: №736458, «Gasping»
 - gasp2: №736663, «Skeleton Gasp / Final Breath / Death Breath»
 - laugh: №779213, «Creepy woman laughter with echo»
+
+## Саранча
+
+Фан-версия персонажа The Locust из серии T.O.E., автор персонажа Doctor Nowhere (YouTube). Модель, голос, реплики и звуки сделаны для этой игры заново, материалов автора здесь нет. Для публичного выпуска или продажи нужно разрешение автора.
+
+Голос: Piper, модель ru_RU-dmitri-medium (данные CC0), обработка своя, см. `liminal/tools/build_locust_voice.py`.

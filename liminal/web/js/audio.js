@@ -1,20 +1,26 @@
+import { VOICE } from './pack.js';
 // Звук: живые записи CC0 (freesound.org) в пространстве, реверберация по размеру зала, немного синтеза под низ.
-const NAMES = 'step_tile step_hard step_carpet step_water step_grass slam1 slam2 creak1 creak2 hum vent scream1 scream2 scream3 roar1 roar2 roar3 breath whisper1 whisper2 drip knock1 knock2 gun cry glass elev alarm sting1 sting2 sting3 drone1 drone2 scratch insects click splash gasp1 gasp2 laugh'.split(' ');
+const NAMES = 'step_tile step_hard step_carpet step_water step_grass slam1 slam2 creak1 creak2 hum vent scream1 scream2 scream3 roar1 roar2 roar3 breath whisper1 whisper2 drip knock1 knock2 gun cry glass elev alarm sting1 sting2 sting3 drone1 drone2 scratch insects click splash gasp1 gasp2 laugh siren rattle tack'.split(' ');
 const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
 export class Audio {
   constructor() { this.on = false; this.cap = 1; this.b = {}; this.raw = {}; this.got = 0; this.lx = this.lz = 0; }
-  fetch() { return Promise.all(NAMES.map(async n => { try { this.raw[n] = await (await fetch(`assets/snd/${n}.mp3`)).arrayBuffer(); if (this.on) await this.dec(n); } catch { /* без одного звука играется */ } this.got++; })); }
+  async get1(n) { try { this.raw[n] = await (await fetch(`assets/snd/${n}.mp3`)).arrayBuffer(); if (this.on) await this.dec(n); } catch { /* без одного звука играется */ } this.got++; }
+  fetch() { this.need = NAMES.length; this.talk(); return Promise.all(NAMES.map(n => this.get1(n))); }
+  // Все реплики в одном файле. Раскодируем только ту, которую он сейчас говорит
+  talk() { return this.pk ||= fetch('assets/snd/voice.mp3').then(r => r.arrayBuffer()).catch(() => { this.pk = null; }); }
+  async load1(n) { const r = VOICE[n]; if (this.b[n] || !this.on || !r) return; try { const p = await this.talk(); this.b[n] ||= await this.c.decodeAudioData(p.slice(r[0], r[0] + r[1])); } catch { return; } const v = this.vo ||= []; if (!v.includes(n)) v.push(n); if (v.length > 16) delete this.b[v.shift()]; }
   async dec(n) { const r = this.raw[n]; if (!r || this.b[n]) return; delete this.raw[n]; try { this.b[n] = await this.c.decodeAudioData(r); if (this.loops?.[n]) this.arm(n); } catch { /* не раскодировалось */ } }
   start() {
     if (this.on) { this.c.resume?.(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; const c = this.c = new A(); this.on = true; c.resume?.();
     this.lim = c.createDynamicsCompressor(); this.lim.threshold.value = -7; this.lim.ratio.value = 14; this.lim.attack.value = .002; this.out = c.createGain(); this.out.gain.value = .95 * this.cap; this.lim.connect(this.out).connect(c.destination);
     this.world = c.createGain(); this.world.connect(this.lim); this.fx = c.createGain(); this.fx.connect(this.lim); this.rev = c.createConvolver(); this.revG = c.createGain(); this.revG.gain.value = .5; this.rev.connect(this.revG).connect(this.world); this.noise = this.buf(2.5, () => Math.random() * 2 - 1); this.room(2, .4);
-    this.loops = {}; for (const [n, dst] of [['vent', this.world], ['drone1', this.world], ['drone2', this.world], ['drip', this.rev], ['breath', this.lim], ['insects', this.lim], ['alarm', this.rev]]) { const g = c.createGain(); g.gain.value = 0; g.connect(dst); this.loops[n] = { g }; } this.loops.vent.g.connect(this.rev);
+    this.loops = {}; for (const [n, dst] of [['vent', this.world], ['drone1', this.world], ['drone2', this.world], ['drip', this.rev], ['breath', this.lim], ['insects', this.lim], ['alarm', this.rev], ['siren', this.world], ['rattle', this.lim]]) { const g = c.createGain(); g.gain.value = 0; g.connect(dst); this.loops[n] = { g }; } this.loops.vent.g.connect(this.rev);
     this.hums = [0, 1, 2, 3].map(i => { const g = c.createGain(), p = this.pan(0, 0, 0, .7, 1.7); g.gain.value = 0; g.connect(p).connect(this.world); return { g, p, i }; }); this.loops.hum = { hum: 1 }; for (const n of NAMES) this.dec(n); this.heartT = 0; this.next = 9;
   }
   arm(n) { const c = this.c, L = this.loops[n], go = (g, off, rate) => { const s = c.createBufferSource(); s.buffer = this.b[n]; s.loop = true; s.playbackRate.value = rate; s.connect(g); s.start(0, off); return s; }; if (L.hum) return this.hums.forEach(h => go(h.g, h.i * 3.1, .94 + h.i * .045)); L.s = go(L.g, Math.random() * 3, 1); }
   loop(n, v, tc = .8, rate) { const L = this.loops?.[n]; if (!L) return; L.g.gain.setTargetAtTime(v, this.c.currentTime, tc); if (rate && L.s) L.s.playbackRate.setTargetAtTime(rate, this.c.currentTime, .4); }
   play(n, { at, g = 1, rate = 1, delay = 0, wet = .5, off = 0, dur, dry, lp, ref = 1.6 } = {}) {
+    if (n[1] === '_' && this.on && !this.b[n]) { const o = arguments[1]; this.load1(n).then(() => this.b[n] && this.play(n, o)); return; }
     if (!this.on || !this.b[n]) return; const c = this.c, t = c.currentTime + delay, s = c.createBufferSource(), G = c.createGain(); s.buffer = this.b[n]; s.playbackRate.value = rate; G.gain.setValueAtTime(g, t); if (dur) G.gain.setTargetAtTime(0, t + dur, .05); let o = s; if (lp) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; s.connect(f); o = f; } o.connect(G); let e = G; if (at) { e = this.pan(at[0], at[1] ?? 1, at[2], ref); G.connect(e); } e.connect(dry ? this.fx : this.world); if (wet) { const w = c.createGain(); w.gain.value = wet; e.connect(w).connect(this.rev); } s.start(t, off, dur ? dur + .3 : undefined); return s;
   }
   buf(s, f, ch = 1) { const n = this.c.sampleRate * s | 0, b = this.c.createBuffer(ch, n, this.c.sampleRate); for (let k = 0; k < ch; k++) { const d = b.getChannelData(k); for (let i = 0; i < n; i++) d[i] = f(i / this.c.sampleRate, i, k); } return b; }

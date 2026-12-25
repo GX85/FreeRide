@@ -1,0 +1,123 @@
+// Всё, что можно потрогать, кинуть и включить. И проводник: карта с меткой, путь и стрелки мелом на полу.
+import * as THREE from 'three';
+import { CS } from './map.js';
+import { propMesh, getProp } from './assets.js';
+import { patch } from './gfx.js';
+const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0], ZERO = new THREE.Matrix4().makeScale(0, 0, 0), at = o => [o.x, Math.max(.5, o.y + .4), o.z];
+const HEAVY = 'korean_fire_extinguisher_01', CANS = ['russian_food_cans_01', 'pot_enamel_01', 'bleach_bottle', 'rubber_duck_toy'];
+export const TOYPROPS = [...CANS, HEAVY];
+const WHAT = { russian_food_cans_01: 'банку', pot_enamel_01: 'кастрюлю', bleach_bottle: 'бутылку', rubber_duck_toy: 'уточку', wooden_bucket_01: 'ведро', [HEAVY]: 'огнетушитель' };
+const once = (t, f, o) => ({ t, f: (T, a) => { a.dead = 1; f(T, a, T.G); }, ...o }), many = (t, f, o) => ({ t, f: (T, a) => f(T, a, T.G), ...o });
+const SEARCH = once('Порыться', (T, o) => T.loot(o)), HALL = { ...SEARCH, hall: 1 }, TAKE = many(o => 'Взять ' + WHAT[o.n], (T, o) => T.take(o.n, o)), SHOVE = many('Толкнуть', (T, o) => T.shove(o, .7)), BED = many('Залезть под кровать', (T, o) => T.under(o));
+const REST = many('Отдышаться', (T, o, G) => { G.p.st = 1; G.p.winded = false; G.panic(-.4); o.wait = 14; G.audio.play('gasp1', { dry: 1, g: .7 }); G.say(pick(['Мягко. Пахнет чужим.', 'Сиденье тёплое.', 'Минуту. Одну минуту.']), 2.4); });
+const PHOTO = once('Перевернуть фото', (T, o, G) => { G.audio.play('knock2', { at: at(o), g: .5, rate: 1.8, dur: .2 }); G.panic(.1); G.say(pick([`На фото ${G.name}. Снято со спины.`, 'На фото моя кухня. Меня на ней нет.', 'Лица выцарапаны. Одно оставили.', 'Семья. Пятеро. У шестого длинные руки.', `На обороте: «${G.name}, не ходи дальше».`, 'Фото этого коридора. Дверь за мной открыта.']), 4); });
+const BOOK = once('Достать книгу', (T, o, G) => { G.audio.play('step_grass', { at: at(o), g: .7, rate: 1.4, dur: .3 }); G.say(pick(['Сказка без конца. Последний лист вырван.', 'Дневник. «Сегодня он опять стоял у кровати».', 'Раскраска. Закрашены только окна.', 'Азбука. На каждой букве одно и то же слово: сдавайся.', 'Телефонный справочник. Во всём городе один номер.']), 4.4); if (Math.random() < .3) T.loot(o); });
+const TAP = many(o => o.on ? 'Закрыть кран' : 'Открыть кран', (T, o, G) => { o.on = !o.on; G.audio.play(o.on ? 'splash' : 'creak2', { at: at(o), g: .8, dur: o.on ? 1.4 : .3, rate: 1.2 }); if (o.on) { G.fear.noise(o.x, o.z, 14); if (!o.said) { o.said = 1; G.say(pick(['Вода бурая. Потом прозрачная. Потом тёплая.', 'Из крана идут волосы.', 'В трубе кто-то считает.']), 3.4); G.panic(.12); } } });
+export const USE = {
+  metal_trash_can: SEARCH, cardboard_box_01: SEARCH, vintage_suitcase: SEARCH, trashbag: SEARCH, metal_tool_chest: SEARCH, tool_cart: SEARCH, industrial_storage_cart: SEARCH, steel_frame_shelves_03: SEARCH, worn_metal_rack: SEARCH, SchoolDesk_01: SEARCH, '#lockers': SEARCH, '#boiler': SEARCH, potted_plant_01: { ...SEARCH, t: 'Порыться в земле' }, potted_plant_02: { ...SEARCH, t: 'Порыться в земле' }, covered_car: { ...SEARCH, t: 'Заглянуть под чехол' }, rubber_boots: { ...SEARCH, t: 'Заглянуть в сапоги' },
+  drawer_cabinet: HALL, GothicCommode_01: HALL, vintage_wooden_drawer_01: HALL, painted_wooden_cabinet: HALL, painted_wooden_cabinet_02: HALL, painted_wooden_nightstand: HALL, metal_office_desk: HALL, GothicCabinet_01: HALL, vintage_cabinet_01: HALL,
+  russian_food_cans_01: TAKE, pot_enamel_01: TAKE, bleach_bottle: TAKE, rubber_duck_toy: TAKE, wooden_bucket_01: TAKE, [HEAVY]: TAKE,
+  GothicBed_01: BED, vintage_day_bed: BED, old_bed_frame: BED,
+  wheelchair_01: SHOVE, Rockingchair_01: SHOVE, plastic_monobloc_chair_01: SHOVE, SchoolChair_01: SHOVE, painted_wooden_chair_01: SHOVE, WetFloorSign_01: { ...SHOVE, t: 'Пнуть' }, old_military_compressor: { ...SHOVE, t: 'Пнуть' },
+  ArmChair_01: REST, sofa_02: REST, painted_wooden_sofa: REST, painted_wooden_bench: REST,
+  standing_picture_frame_01: PHOTO, hanging_picture_frame_01: PHOTO, hanging_picture_frame_02: PHOTO, fancy_picture_frame_01: PHOTO, fancy_picture_frame_02: PHOTO,
+  wooden_bookshelf_worn: BOOK, '#books': BOOK, '#sink': TAP, '#bath': TAP, '#toilet': { ...TAP, t: 'Смыть' },
+  boombox: many(o => o.on ? 'Выключить музыку' : 'Включить музыку', (T, o, G) => T.play(o, 'song', 26, 'Он пойдёт на музыку.')), portable_cassette_player: many(o => o.on ? 'Выключить музыку' : 'Включить музыку', (T, o, G) => T.play(o, 'song', 22, 'Он пойдёт на музыку.')),
+  vintage_microwave: once('Завести на шесть секунд', (T, o, G) => { G.audio.beep(900, .1, .1); G.say('Звякнет, и он придёт сюда. А я нет.', 3); T.later(6, () => { G.audio.beep(1900, .7, .3); T.play(o, 'ding', 7); }); }),
+  fire_alarm: once('Включить тревогу', (T, o, G) => T.play(o, 'bell', 15, 'Все сбегутся сюда. Уходим.')),
+  power_box_01: once('Дёрнуть рубильник', (T, o, G) => { G.relight = 16; G.lightsOut = 0; G.audio.slam(at(o), .7); G.audio.hit({ at: at(o), f: 1200, d: .3, g: .8, tone: 100, tg: .5 }); G.pop(0xcfe6ff, 7, .3); G.shake(.25); G.fear.noise(o.x, o.z, 26); G.say('Свет. Секунд на пятнадцать.', 2.6); }),
+  electric_stove: once('Включить плиту', (T, o, G) => { G.audio.play('click', { at: at(o), g: 1.6 }); G.pop(0xff5a20, 3, 4); G.say('Конфорка уже была горячая.', 2.8); }),
+  desk_lamp_arm_01: many('Щёлкнуть лампой', (T, o, G) => { G.audio.play('click', { at: at(o), g: 1.6 }); G.pop(0xffcf90, 5, 6); o.wait = 6; }),
+  vintage_electric_kettle: once('Выпить чаю', (T, o, G) => { G.panic(-.7); G.p.st = 1; G.audio.play('drip', { at: at(o), g: 1, dur: 1.2 }); G.say('Ещё тёплый. Кто-то налил только что.', 3.4); }),
+  tea_set_01: once('Выпить чаю', (T, o, G) => { G.panic(-.7); G.p.st = 1; G.audio.play('drip', { at: at(o), g: 1, dur: 1.2 }); G.say('Чашек шесть. Пять пустых, одна моя.', 3.4); }),
+  medical_box: once('Взять бинт', (T, o, G) => G.give('heal')),
+  ornate_mirror_01: once('Посмотреть в зеркало', (T, o, G) => { G.panic(.25); G.audio.sting(.35); G.say('В зеркале я стою к себе спиной.', 3.4); G.haunt.ev = 1.6; }),
+  wall_clock: once('Посмотреть время', (T, o, G) => { const d = new Date(); G.audio.play('click', { at: at(o), g: 1.2 }); G.say(`На часах ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}. Как у тебя сейчас.`, 4); }),
+  vintage_grandfather_clock_01: once('Остановить часы', (T, o, G) => { G.audio.play('knock1', { at: at(o), g: 1.6, rate: .5 }); G.say('Встали. Но тикает всё равно.', 3.2); T.later(5, () => { for (let i = 0; i < 4; i++) G.audio.play('tack', { at: at(o), g: 1, delay: i * .5 }); }); }),
+  marble_bust_01: many('Отвернуть лицом к стене', (T, o, G) => T.turnAway(o)), bull_head: many('Отвернуть', (T, o, G) => T.turnAway(o)),
+  standing_chalkboard_01: once('Стереть с доски', (T, o, G) => { G.audio.play('scratch', { at: at(o), g: .9, rate: 1.5, dur: .6 }); G.say(`Под мелом было написано: ${G.name}, обернись.`, 4); G.haunt.ev = 2.4; }),
+  vintage_video_camera: once('Посмотреть запись', (T, o, G) => { G.give('tape'); G.say('На записи эта комната. В углу кто-то стоит.', 4); G.panic(.2); G.haunt.ev = 2; }),
+  chemistry_set: once('Понюхать', (T, o, G) => { G.panic(.15); G.fx.drop = .08; T.later(1.2, () => { G.fx.drop = 0; }); G.say('Зря.', 2); }), vintage_microscope: once('Посмотреть', (T, o, G) => G.say('Под стеклом глаз. Он моргнул первым.', 3.6)), retro_multimeter: once('Посмотреть', (T, o, G) => G.say('Стрелка показывает на стену за мной.', 3.4)),
+  Television_01: once('Включить телевизор', (T, o, G) => G.haunt.say(G.haunt.line(), at(o), 1.4)), television_02: once('Включить телевизор', (T, o, G) => G.haunt.say(G.haunt.line(), at(o), 1.4)),
+  Barrel_01: many('Постучать', (T, o, G) => T.knock(o)), barrel_03: many('Постучать', (T, o, G) => T.knock(o)), modular_industrial_pipes_01: many('Постучать по трубе', (T, o, G) => T.knock(o)),
+};
+const SONG = [659, 523, 587, 392, 440, 523, 392, 0, 659, 523, 587, 392, 349, 330, 262, 0];
+
+export class Toys {
+  constructor(G) { this.G = G; this.fly = []; this.mv = []; this.q = []; this.held = null; this.lure = null; }
+  build(world, L) { this.w = world; this.L = L; this.fly = []; this.mv = []; this.q = []; this.lure = null; if (this.held) this.G.gfx.cam.remove(this.held.m); this.held = null; this.rad = new Map(); }
+  size(n) { if (!this.rad.has(n)) { const q = getProp(n)?.size; this.rad.set(n, q ? Math.min(q.x, q.z) / 2 : .25); } return this.rad.get(n); }
+  near(p) {
+    let b = null, bd = 1.5; const fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw), t = performance.now() / 1000;
+    for (const o of this.w.stuff) { const dx = o.x - p.x, dz = o.z - p.z; if (dx > 2.2 || dx < -2.2 || dz > 2.2 || dz < -2.2 || o.dead || o.wait > t) continue; const u = USE[o.n]; if (!u || (u.hall && o.o) || o.y - p.y > 2.2 || o.y < p.y - 1.2) continue; const d = Math.hypot(dx, dz), f = d < .4 ? 1 : (dx * fx + dz * fz) / d; if (f < .6) continue; const q = Math.max(0, d - this.size(o.n) * (o.s || 1)), v = q + (1 - f) * 1.5 + Math.abs(o.y + .3 - (p.eye + p.y + Math.tan(p.pitch) * d)) * .14; if (q < 1.25 && v < bd) { bd = v; b = o; } }
+    if (!b) return null; const u = USE[b.n]; return { t: typeof u.t === 'function' ? u.t(b) : u.t, o: b, f: () => { u.f(this, b); if (b.wait) b.wait += performance.now() / 1000; } };
+  }
+  later(t, f) { this.q.push({ t, f }); }
+  // ---------- находки ----------
+  loot(o) {
+    const { G } = this, q = Math.random(), p = at(o); G.audio.play('scratch', { at: p, g: .9, dur: .45 }); G.fear.noise(o.x, o.z, 6);
+    if (q < .21) G.give('bat'); else if (q < .3) G.give('tape'); else if (q < .4) G.give('heal'); else if (q < .57 && !this.held) this.take(pick(CANS)); else if (q < .7) G.give('note'); else if (q < .79) { G.fear.rat(o.x, o.z); G.audio.play('scream3', { at: p, g: .35, rate: 2.6, dur: .4 }); G.shake(.35); G.panic(.3); } else if (q < .87) { G.say(pick(['Там чьи-то волосы.', 'Зубы. Детские. Много.', 'Мой пропуск. Я его не терял.']), 2.8); G.panic(.15); } else G.say('Пусто.', 1.4);
+  }
+  take(n, o) {
+    const { G } = this; if (this.held) this.drop(); if (o) { o.dead = 1; if (o.o) o.o.visible = false; else for (const [m, i] of o.im) { m.setMatrixAt(i, ZERO); m.instanceMatrix.needsUpdate = true; } }
+    const m = propMesh(n), q = getProp(n), k = Math.min(1, .17 / Math.max(q.size.x, q.size.y, q.size.z)), g = new THREE.Group(); m.scale.setScalar(k); m.position.y = -q.size.y * k / 2; g.add(m); g.position.set(innerWidth < innerHeight ? .12 : .2, innerWidth < innerHeight ? -.2 : -.25, innerWidth < innerHeight ? -.62 : -.6); G.gfx.cam.add(g); this.held = { n, m: g, k }; G.audio.play('click', { dry: 1, g: .9, rate: .8 }); G.say(n === HEAVY ? 'Огнетушитель. Кину, и он отстанет.' : `Кину ${WHAT[n] || 'это'}, и он пойдёт на звук.`, 2.6); G.ui?.();
+  }
+  drop() { this.G.gfx.cam.remove(this.held.m); this.held = null; this.G.ui?.(); }
+  throw() {
+    const { G } = this, h = this.held; if (!h || !G.free || G.p.hide) return false; this.drop(); const c = G.gfx.cam, d = c.getWorldDirection(new THREE.Vector3()), p = c.position.clone().addScaledVector(d, .45), v = d.multiplyScalar(h.n === HEAVY ? 8.5 : 11.5); v.y += 2; h.m.position.copy(p); h.m.scale.setScalar(Math.min(1.6, 1 / h.k)); this.w.root.add(h.m); this.fly.push({ ...h, p, v, t: 0, hits: 0, spin: rnd(4, 11) }); G.audio.hit({ dry: 1, f: 700, type: 'bandpass', d: .16, g: .25 }); return true;
+  }
+  // ---------- шум ----------
+  play(o, kind, t, text) { const { G } = this; if (this.lure?.o === o) { this.lure = null; o.on = 0; G.audio.play('click', { at: at(o), g: 1.4 }); return; } if (this.lure) this.lure.o.on = 0; o.on = 1; this.lure = { o, kind, t, k: 0, i: 0 }; G.audio.play('click', { at: at(o), g: 1.4 }); if (text) G.say(text, 2.8); }
+  knock(o) { const { G } = this; o.wait = 3; for (let i = 0; i < 3; i++) G.audio.play('knock1', { at: at(o), g: 1.2, delay: i * .28, dur: .25, rate: .7 }); G.fear.noise(o.x, o.z, 30); G.haunt.hear(o.x, o.z); if (Math.random() < .4) this.later(2, () => { for (let i = 0; i < 4; i++) G.audio.play('knock1', { at: at(o), g: 1.6, delay: i * .28, dur: .25, rate: .55 }); G.say('Изнутри ответили.', 2.6); G.panic(.25); }); }
+  shove(o, k) { const { G } = this, p = G.p, d = Math.hypot(o.x - p.x, o.z - p.z) || 1; let x = o.x + (o.x - p.x) / d * k, z = o.z + (o.z - p.z) / d * k; if (!this.L.isOpen(Math.floor(x / CS), Math.floor(z / CS))) { x = o.x; z = o.z; } this.mv.push({ o, t: 0, d: .55, a: [o.x, o.z, o.r], b: [x, z, o.r + rnd(-.8, .8)] }); o.wait = 1; G.audio.play('creak2', { at: at(o), g: 1, rate: rnd(.8, 1.2), dur: .5 }); G.audio.play('knock2', { at: at(o), g: .9 }); G.fear.noise(o.x, o.z, 20); G.haunt.hear(o.x, o.z); }
+  turnAway(o) { const { G } = this; o.wait = 1.4; this.mv.push({ o, t: 0, d: .7, a: [o.x, o.z, o.r], b: [o.x, o.z, o.r + Math.PI] }); G.audio.play('scratch', { at: at(o), g: .8, rate: .6, dur: .6 }); if (!o.back) { o.back = 1; G.say('Теперь не смотрит.', 2.2); this.later(14, () => { o.r %= 6.283; this.mv.push({ o, t: 0, d: .12, a: [o.x, o.z, o.r], b: [o.x, o.z, o.r + Math.PI] }); G.audio.play('knock2', { at: at(o), g: 1.8, rate: .6 }); }); } }
+  place(o) { if (o.o) { o.o.position.x = o.x - o.ox; o.o.position.z = o.z - o.oz; o.o.rotation.y = o.r; return; } const M = new THREE.Matrix4().compose(new THREE.Vector3(o.x, o.y, o.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(o.rx || 0, o.r, o.rz || 0, 'YXZ')), new THREE.Vector3().setScalar(o.s)); for (const [m, i] of o.im) { m.setMatrixAt(i, M); m.instanceMatrix.needsUpdate = true; } }
+  under(o) { const { G } = this, p = G.p; p.hide = { ox: p.x, oz: p.z, x: o.x, z: o.z, yaw: Math.atan2(p.x - o.x, p.z - o.z), low: 1 }; p.yaw = p.hide.yaw + Math.PI; p.pitch = .05; G.audio.play('step_carpet', { dry: 1, g: 1, dur: .5, rate: .7 }); }
+  // ---------- каждый кадр ----------
+  tick(dt) {
+    const { G, L } = this; for (const a of this.q) a.t -= dt; const due = this.q.filter(a => a.t <= 0); if (due.length) { this.q = this.q.filter(a => a.t > 0); for (const a of due) a.f(); }
+    for (const a of this.mv) { a.t += dt; const k = Math.min(1, a.t / a.d), e = 1 - (1 - k) ** 3; a.o.x = a.a[0] + (a.b[0] - a.a[0]) * e; a.o.z = a.a[1] + (a.b[1] - a.a[1]) * e; a.o.r = a.a[2] + (a.b[2] - a.a[2]) * e; this.place(a.o); } this.mv = this.mv.filter(a => a.t < a.d);
+    for (const a of this.fly) {
+      if (a.rest) continue; a.t += dt; a.v.y -= 14 * dt; const { p, v } = a; let hit = 0; if (L.clearAt(p.x + v.x * dt, p.z)) p.x += v.x * dt; else { v.x *= -.35; hit = 1; } if (L.clearAt(p.x, p.z + v.z * dt)) p.z += v.z * dt; else { v.z *= -.35; hit = 1; } p.y += v.y * dt; const f = L.floorAt(p.x, p.z) + .1, c = L.ceilAt(p.x, p.z) - .1; if (p.y > c && c > 1) { p.y = c; v.y = -Math.abs(v.y) * .3; hit = 1; } if (p.y < f) { p.y = f; hit = Math.abs(v.y) > 1.2 ? 1 : 0; v.y *= -.38; v.x *= .68; v.z *= .68; if (v.length() < 1) a.rest = 1; }
+      a.m.position.copy(p); a.m.rotation.x += a.spin * dt; a.m.rotation.z += a.spin * .6 * dt; if (hit && a.hits < 5) { a.hits++; const g = 1.8 / a.hits; G.audio.play(a.n === 'bleach_bottle' ? 'glass' : a.n === HEAVY ? 'slam2' : 'knock2', { at: [p.x, p.y, p.z], g, rate: a.n === HEAVY ? .8 : 1.7, dur: .4 }); if (a.n === 'rubber_duck_toy') G.audio.beep(1500 + Math.random() * 500, .12, .16); if (a.hits === 1) { G.fear.noise(p.x, p.z, 36); G.haunt.hear(p.x, p.z); } }
+      if (!a.done) for (const m of G.fear.mobs) if (Math.hypot(m.x - p.x, m.z - p.z) < 1.05 && p.y - L.floorAt(m.x, m.z) < 3.2) { a.done = 1; v.multiplyScalar(-.2); m.stun = a.n === HEAVY ? 5 : 2.4; G.audio.scream([m.x, 2, m.z], .8, 1.1, .8); if (a.n === HEAVY) G.pop(0xffffff, 4, .5); if (m.type === 'locust') G.haunt.bonk(a.n === HEAVY); else { m.st = 'roam'; m.goal = null; } break; }
+    }
+    const l = this.lure; if (l) { l.t -= dt; l.k -= dt; const p = at(l.o); if (l.k < 0) { l.k = l.kind === 'song' ? .36 : .5; const f = l.kind === 'song' ? SONG[l.i++ % SONG.length] : l.kind === 'bell' ? (l.i++ % 2 ? 880 : 660) : 1900; if (f) G.audio.hit({ at: p, g: 0, tone: f, tg: l.kind === 'song' ? .5 : .9, d: l.kind === 'song' ? .7 : .4, slide: .995, wet: .7 }); if (l.i % 3 === 0) { G.fear.noise(l.o.x, l.o.z, 70); G.haunt.hear(l.o.x, l.o.z); } } if (l.t < 0) { l.o.on = 0; l.o.dead = l.kind === 'song' ? 0 : 1; this.lure = null; } }
+  }
+}
+
+// ---------- проводник ----------
+function paint(L) {                       // карта пером: одна клетка на точку
+  const { W, H } = L, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), im = g.createImageData(W, H), d = im.data, set = (i, r, G, b, a = 255) => { d[i * 4] = r; d[i * 4 + 1] = G; d[i * 4 + 2] = b; d[i * 4 + 3] = a; };
+  for (let z = 1; z < H - 1; z++) for (let x = 1; x < W - 1; x++) { const i = L.i(x, z); if (L.open[i]) { if (L.shut[i]) set(i, 122, 70, 40); else if (L.fy[i] < -.2) set(i, 120, 146, 150); else if (L.blk[i]) set(i, 178, 160, 124); else set(i, 222, 209, 172); } else { let e = 0; for (const n of [i - 1, i + 1, i - W, i + W, i - W - 1, i - W + 1, i + W - 1, i + W + 1]) if (L.open[n]) { e = 1; break; } if (e) set(i, 38, 22, 15); else set(i, 150, 134, 102); } }
+  g.putImageData(im, 0, 0); return c;
+}
+let chalk = null; function chalkTex() { if (chalk) return chalk; const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.lineCap = g.lineJoin = 'round'; for (let k = 0; k < 7; k++) { const j = () => (Math.random() - .5) * 12; g.strokeStyle = `rgba(190,28,18,${.3 + Math.random() * .3})`; g.lineWidth = 9 + Math.random() * 9; g.beginPath(); g.moveTo(128 + j(), 226 + j()); g.lineTo(128 + j(), 44 + j()); g.moveTo(66 + j(), 108 + j()); g.lineTo(128 + j(), 38 + j()); g.lineTo(190 + j(), 108 + j()); g.stroke(); } g.globalCompositeOperation = 'destination-out'; for (let k = 0; k < 700; k++) { g.fillStyle = `rgba(0,0,0,${Math.random() * .8})`; g.fillRect(Math.random() * 256, Math.random() * 256, 2 + Math.random() * 3, 2); } chalk = new THREE.CanvasTexture(c); chalk.colorSpace = THREE.SRGBColorSpace; chalk.anisotropy = 8; return chalk; }
+export class Guide {
+  constructor(G, cv, label) { this.G = G; this.cv = cv; this.g = cv.getContext('2d'); this.label = label; this.path = []; this.t = this.t2 = 0; this.cur = null; this.len = 0; }
+  build(world, L) {
+    this.L = L; this.cur = null; this.path = []; this.len = 0; this.t = this.t2 = 0; this.base = paint(L); this.G.fake = null; this.mat ||= patch(new THREE.MeshStandardMaterial({ map: chalkTex(), transparent: true, depthWrite: false, roughness: .95, emissive: 0xff2a18, emissiveMap: chalkTex(), emissiveIntensity: .1, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), { macro: 0, nocau: 1 });
+    const m = this.im = new THREE.InstancedMesh(this.geo ||= new THREE.PlaneGeometry(.62, .62).rotateX(-Math.PI / 2), this.mat, 14); m.count = 0; m.frustumCulled = false; m.receiveShadow = true; m.renderOrder = 2; world.root.add(m); this.route();
+  }
+  goal() {                                 // куда сейчас: ближайшее дело, а если всё сделано, то лифт
+    const { G, L } = this, q = G.quest, p = G.p; let a = q.targets(); if (q.q.kind === 'order') a = a.filter(o => o.goal || o.i === q.done || o === q.piece); if (!a.length) return { x: L.start.gx, z: L.start.gz, lift: 1 }; const c = this.cur && a.find(o => o.x === this.cur.x && o.z === this.cur.z); if (c || a.length < 2) return c || a[0]; const f = this.fp = L.field(p.x, p.z, this.fp?.length === L.W * L.H ? this.fp : null, 30000), far = o => { const i = L.nearWalk(o.ox ?? o.x, o.oz ?? o.z); return i < 0 || f[i] < 0 ? 1e6 : f[i]; }; return a.reduce((b, o) => far(o) < far(b) ? o : b);
+  }
+  route() {
+    const { G, L } = this, p = G.p, o = this.goal(), { W } = L; if (!this.cur || o.x !== this.cur.x || o.z !== this.cur.z) { this.cur = { x: o.x, z: o.z, lift: o.lift }; this.f = L.field(o.x, o.z, this.f?.length === W * L.H ? this.f : null, 30000); }
+    const f = this.f, P = this.path = []; let i = L.nearWalk(p.x, p.z), len = 0; if (i >= 0 && f[i] >= 0) for (let k = 0; k < 1500 && f[i] > 0; k++) { let b = i, s = 1; for (const [a, c] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { const n = i + a + c * W; if (f[n] >= 0 && f[n] < f[b] && f[i + a] >= 0 && f[i + c * W] >= 0) { b = n; s = 1.41; } } if (s === 1) for (const n of [i - 1, i + 1, i - W, i + W]) if (f[n] >= 0 && f[n] < f[b]) b = n; if (b === i) break; i = b; len += s; P.push(i); } this.len = P.length ? len * CS : Math.hypot(o.x - p.x, o.z - p.z);
+    let n = 0; const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), S = new THREE.Vector3(1, 1, 1); for (let k = 4; k < P.length - 2 && n < 14; k++) { if (Math.floor(f[P[k]] / 6) === Math.floor(f[P[k - 1]] / 6)) continue; const a = P[Math.max(0, k - 3)], b = P[Math.min(P.length - 1, k + 3)], x = (P[k] % W + .5) * CS, z = (Math.floor(P[k] / W) + .5) * CS, y = L.floorAt(x, z); if (y < -.25 && L.hasWater) continue; M.compose(new THREE.Vector3(x, y + .018, z), Q.setFromAxisAngle(Y, Math.atan2(-(b % W - a % W), -(Math.floor(b / W) - Math.floor(a / W)))), S); this.im.setMatrixAt(n++, M); } this.im.count = n; this.im.instanceMatrix.needsUpdate = true;
+  }
+  tick(dt) { if ((this.t -= dt) < 0) { this.t = .22; this.route(); } if ((this.t2 -= dt) < 0) { this.t2 = .09; this.draw(); } }
+  draw() {
+    const { G, L, g } = this, p = G.p, S = this.cv.width, R = 46, k = S / 2 / R, W = L.W, cx = S / 2, cy = S * .6, sn = Math.sin(p.yaw), cs = Math.cos(p.yaw), on = (x, z) => { const X = (x - p.x) / CS * k, Z = (z - p.z) / CS * k; return [cx + X * cs - Z * sn, cy + X * sn + Z * cs]; };
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#968666'; g.fillRect(0, 0, S, S); g.save(); g.translate(cx, cy); g.rotate(p.yaw); g.scale(k, k); g.translate(-p.x / CS, -p.z / CS); g.drawImage(this.base, 0, 0); const P = this.path; if (P.length) { g.strokeStyle = '#a3170f'; g.lineWidth = 1.15; g.lineCap = 'round'; g.setLineDash([2.4, 2.6]); g.beginPath(); g.moveTo(p.x / CS, p.z / CS); for (let i = 1; i < P.length && i < 150; i += 2) g.lineTo(P[i] % W + .5, Math.floor(P[i] / W) + .5); g.stroke(); g.setLineDash([]); } g.restore();
+    const edge = ([x, y], m) => { const dx = x - cx, dy = y - cy, q = Math.max((dx > 0 ? dx / (S - m - cx) : -dx / (cx - m)), (dy > 0 ? dy / (S - m - cy) : -dy / (cy - m))); return q > 1 ? [cx + dx / q, cy + dy / q, 1] : [x, y, 0]; }, cross = (x, y, r, c) => { g.strokeStyle = '#f1e4c2'; g.lineCap = 'round'; for (const [w, col] of [[r * .95, '#f1e4c2'], [r * .5, c]]) { g.lineWidth = w; g.strokeStyle = col; g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x + r, y + r); g.moveTo(x + r, y - r); g.lineTo(x - r, y + r); g.stroke(); } };
+    for (const t of G.haunt.tvs) if (t.m < 2 && Math.abs(t.x - p.x) < 22 && Math.abs(t.z - p.z) < 22) { const [x, y] = on(t.x, t.z); g.fillStyle = '#1c100b'; g.fillRect(x - S * .017, y - S * .014, S * .034, S * .028); g.fillStyle = '#dfe6dc'; g.fillRect(x - S * .009, y - S * .008, S * .018, S * .015); }
+    { const [x, y] = edge(on(L.start.x, L.start.z), S * .05); g.fillStyle = '#22396b'; g.fillRect(x - S * .024, y - S * .024, S * .048, S * .048); g.strokeStyle = '#f1e4c2'; g.lineWidth = S * .008; g.strokeRect(x - S * .024, y - S * .024, S * .048, S * .048); g.beginPath(); g.moveTo(x, y - S * .02); g.lineTo(x, y + S * .02); g.stroke(); }
+    for (const o of G.quest.targets()) { if (o.x === this.cur?.x && o.z === this.cur?.z) continue; const q = on(o.x, o.z); if (q[0] > 0 && q[0] < S && q[1] > 0 && q[1] < S) cross(q[0], q[1], S * .02, '#7d130e'); } if (G.fake) { const [x, y] = edge(on(G.fake.x, G.fake.z), S * .06); cross(x, y, S * .032, '#22396b'); }
+    if (this.cur && !this.cur.lift) { const [x, y] = edge(on(this.cur.x, this.cur.z), S * .07); cross(x, y, S * (.036 + .006 * Math.sin(performance.now() / 160)), '#b3170e'); }
+    const m = G.haunt.m; if (m && G.haunt.hunting) { const [x, y] = edge(on(m.x, m.z), S * .05); g.strokeStyle = '#0b0605'; g.lineWidth = S * .013; g.beginPath(); for (let i = 0; i < 16; i++) { const a = i * 2.4 + performance.now() / 300, r = S * .04 * Math.abs(Math.sin(i * 1.7 + performance.now() / 200)); g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.stroke(); }
+    g.fillStyle = '#f1e4c2'; g.beginPath(); g.moveTo(cx, cy - S * .058); g.lineTo(cx + S * .04, cy + S * .042); g.lineTo(cx, cy + S * .018); g.lineTo(cx - S * .04, cy + S * .042); g.closePath(); g.fill(); g.fillStyle = '#22396b'; g.beginPath(); g.moveTo(cx, cy - S * .042); g.lineTo(cx + S * .027, cy + S * .03); g.lineTo(cx, cy + S * .012); g.lineTo(cx - S * .027, cy + S * .03); g.closePath(); g.fill();
+    const s = `${this.cur?.lift ? 'Лифт' : 'Цель'}: ${Math.max(1, Math.round(this.len))} м`; if (s !== this.s) { this.s = s; this.label.textContent = s; }
+  }
+}

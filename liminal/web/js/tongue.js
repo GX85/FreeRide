@@ -1,0 +1,77 @@
+// Саранча уговаривает сдаться: говорит из стен, торгуется, врёт и ждёт ответа. От ответа зависит, что будет дальше.
+const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
+export const TALK = {
+  hi: { t: '{n}, ты меня слышишь? Это я говорю. Из стен.', a: [['Слышу', 'hi1'], ['Кто ты?', 'who'], ['Молчать', 'mute']] },
+  hi1: { t: 'Хорошо. Тогда садись на пол и сдавайся. Так быстрее.', a: [['Нет', 'no'], ['Зачем?', 'why'], ['Сдаюсь', 'give']] },
+  who: { t: 'Я Саранча. Я тут живу. Теперь ты тоже.', a: [['Не живу', 'no'], ['Отпусти меня', 'let'], ['Сдаюсь', 'give']] },
+  let: { t: 'Отпущу. Только сначала сдайся.', a: [['Нет', 'no'], ['Сдаюсь', 'give']] },
+  mute: { t: 'Молчишь. Значит, думаешь.' },
+  no: { t: 'Все сначала говорят нет.', do: 'soon' },
+  why: { t: 'Потому что я вожу. А ты уже проиграл.', do: 'soon' },
+  deal: { t: 'Давай меняться. Ты мне рисунок, я тебе лифт наверх.', a: [['Давай', 'deal1'], ['Не верю', 'deal2']] },
+  deal1: { t: 'Обманул. Обманул. Обманул.', do: 'dark' },
+  deal2: { t: 'Правильно не веришь. Но я обиделся.', do: 'soon' },
+  tired: { t: 'У тебя ноги устали. Я слышу через пол. Сдавайся.', a: [['Отстань', 'tired1'], ['Помоги мне', 'help'], ['Сдаюсь', 'give']] },
+  tired1: { t: 'Ладно. Я подожду за дверью.', do: 'knock' },
+  help: { t: 'Помогу. Иди на синий крест. Там выход.', do: 'fake' },
+  mom: { t: 'Тебе звонили из дома. Я сказал, что ты теперь мой.', a: [['Врёшь', 'mom1'], ['Кто звонил?', 'mom2']] },
+  mom1: { t: 'Вру. Я всегда вру. Кроме одного раза.' },
+  mom2: { t: 'Ты.', do: 'ring' },
+  ten: { t: 'Считаю до десяти. Сдашься, тогда не укушу.', a: [['Считай', 'ten1'], ['Сдаюсь', 'give']] },
+  ten1: { t: 'Один. Два. Десять.', do: 'hunt' },
+  half: { t: 'Зачем тебе этот рисунок? Я нарисую другой. Лучше.', a: [['Мне нужен этот', 'half1'], ['Покажи', 'half2']] },
+  half1: { t: 'Жадина.', do: 'soon' },
+  half2: { t: 'Он у тебя за спиной.', do: 'behind' },
+  hurt: { t: 'Больно? Я нечаянно. Сдайся, и я перестану.', a: [['Нет', 'no2'], ['Сдаюсь', 'give']] },
+  no2: { t: 'Упрямый. Мне такие нравятся. Они дольше играют.' },
+  hide: { t: 'Я знаю, что ты тут. Сдавайся шёпотом. Я никому не скажу.', a: [['Молчать', 'hide1'], ['Уходи!', 'hide2'], ['Сдаюсь', 'give']] },
+  hide1: { t: 'Показалось.', do: 'leave' },
+  hide2: { t: 'Нашёл.', v: 's3', do: 'found' },
+  give: { t: 'Правда? Скажи ещё раз.', a: [['Сдаюсь', 'give1'], ['Я передумал', 'give2']] },
+  give1: { t: 'Молодец. Теперь мы будем играть всегда.', do: 'give' },
+  give2: { t: 'Врунишка.', do: 'hunt' },
+  dark: { t: 'Выключи фонарь. Он мне в глаза светит.', a: [['Выключить', 'dark1'], ['Нет', 'no']] },
+  dark1: { t: 'Спасибо. Теперь ты меня не видишь.', do: 'torch' },
+  near: { t: 'Ты почти нашёл. Давай остановимся. Ничья.', a: [['Ничья', 'near1'], ['Нет', 'no2']] },
+  near1: { t: 'Ничьих не бывает.', do: 'hunt' },
+};
+const BARK = {
+  b1: 'Сдавайся. У меня есть место.', b2: 'Ты ходишь по кругу. Мне сверху видно.', b3: 'Сдаваться не больно.', b4: 'Остальные уже сдались. Теперь они играют со мной.', b5: 'Выход нарисованный. Это я рисовал.', b6: 'Не трогай мои вещи.', b7: 'Эта комната пустая. И следующая. А я в той, что дальше.', b8: 'Сядь и сиди. Я сам приду.', b9: 'Скажи: сдаюсь. И я выключу сирену.', b10: 'Ещё одна дверь, и я обижусь.', b11: 'Ты идёшь не туда. Или туда. Я забыл.', b12: 'Я уже съел одного такого. Он тоже искал.', b13: 'Кинешь в меня банку, я кину в тебя дверь.', b14: 'Хочешь, покажу, где сидят остальные?',
+};
+const ROOM = { ro1: 'Это моя комната. Вытирай ноги.', ro2: 'Под кроватью занято.', ro3: 'В шкаф не лезь. Там я.', ro4: 'Тут кто-то жил. Вкусный.' };
+
+export class Tongue {
+  constructor(G, el) { this.G = G; this.el = el; this.node = null; this.used = []; this.met = 0; el.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (b) { e.preventDefault(); e.stopPropagation(); this.answer(+b.dataset.i); } }); }
+  build() { this.close(); this.pend = null; this.next = this.met ? 24 : 7; this.bark = 36; this.hurt = 0; this.seen = new Set(); this.taps = 0; this.q = []; this.did = {}; this.lb = ''; }
+  at() { const { p } = this.G, a = Math.random() * 6.283; return [p.x + Math.cos(a) * 2.4, 2.7, p.z + Math.sin(a) * 2.4]; }
+  speak(id) { const { G } = this, n = TALK[id]; this.close(); G.haunt.say(n.v || 'v_' + id, this.at(), 1.7, true, n.t.replace('{n}', G.name)); G.haunt.sayT = 10; if (n.do) this[n.do](); if (n.a && G.state === 'play') this.ask(n.a); }
+  ask(a) { this.node = a; this.left = 12; this.el.innerHTML = ''; a.forEach(([t], i) => { const b = document.createElement('button'), k = document.createElement('b'); k.textContent = i + 1; b.dataset.i = i; b.append(k, t); this.el.append(b); }); const bar = document.createElement('i'); this.el.append(bar); this.bar = bar; this.el.classList.add('on'); }
+  close() { this.node = null; this.el.classList.remove('on'); }
+  answer(i) { const a = this.node?.[i]; if (!a) return false; this.close(); this.G.audio.play('click', { dry: 1, g: .8, rate: 1.3 }); this.pend = [a[1], .55]; return true; }
+  later(t, f) { this.q.push({ t, f }); }
+  tick(dt) {
+    const { G } = this, H = G.haunt; for (const a of this.q) a.t -= dt; const due = this.q.filter(a => a.t <= 0); if (due.length) { this.q = this.q.filter(a => a.t > 0); for (const a of due) if (G.free) a.f(); } if (G.fake) this.lie(dt);
+    if (this.pend) { if ((this.pend[1] -= dt) < 0 && G.free) { const id = this.pend[0]; this.pend = null; this.speak(id); } return; }
+    if (this.node) { this.left -= dt; this.bar.style.width = Math.max(0, this.left / 12 * 100) + '%'; if (this.left < 0) { const m = this.node.find(a => a[0] === 'Молчать'); this.close(); this.pend = [m ? m[1] : 'mute', .2]; } else if (H.st === 'hunt' || H.st === 'grab') this.close(); return; }
+    if (H.st !== 'tap') this.taps = 0; else if (!this.taps && H.tt > 1.2) { this.taps = 1; return this.speak('hide'); }
+    if (!G.free || H.hunting || G.fear.busy || G.p.hide || performance.now() < (H.busyT || 0)) return;
+    if (this.hurt > 0 && (this.hurt -= dt) <= 0) { this.next = Math.max(this.next, 30); return this.speak('hurt'); }
+    const p = G.p, R = G.level.side.findIndex(s => p.x > s.x0 && p.x < s.x1 && p.z > s.z0 && p.z < s.z1); if (R >= 0 && !this.seen.has(R)) { this.seen.add(R); if (this.seen.size % 3 === 1) { const k = pick(Object.keys(ROOM)); H.say(k, this.at(), 1.6, true, ROOM[k]); this.bark = Math.max(this.bark, 16); return; } }
+    this.next -= dt; this.bark -= dt; if (this.next < 0) { this.next = rnd(46, 72); return this.speak(this.choose()); }
+    if (this.bark < 0) { this.bark = rnd(19, 32); let k; do k = pick(Object.keys(BARK)); while (k === this.lb); this.lb = k; H.say(k, this.at(), 1.6, true, BARK[k]); }
+  }
+  choose() { const q = this.G.quest; if (!this.met) { this.met = 1; return 'hi'; } if (q.left === 1 && q.n > 1 && !this.did.near) { this.did.near = 1; return 'near'; } if (q.done >= q.n / 2 && !this.did.half) { this.did.half = 1; return 'half'; } let a = ['deal', 'tired', 'mom', 'ten', 'dark'].filter(k => !this.used.includes(k)); if (!a.length) { this.used = []; a = ['deal', 'tired', 'mom', 'ten', 'dark']; } const k = pick(a); this.used.push(k); return k; }
+  // ---------- последствия ----------
+  soon() { this.G.haunt.ev = Math.min(this.G.haunt.ev, 5); }
+  hunt() { this.later(2.4, () => this.G.haunt.force(14, 26)); }
+  dark() { const { G } = this; this.later(1.6, () => { G.lightsOut = 1; G.audio.slam(this.at(), .8); }); this.later(6, () => { G.lightsOut = 0; G.haunt.force(12, 22); }); }
+  knock() { const { G } = this; this.later(4, () => { const a = this.at(); a[1] = 1.4; for (let i = 0; i < 4; i++) G.audio.play('knock1', { at: a, g: 1.8, delay: i * .4, dur: .3, rate: .6 }); G.panic(.25); this.soon(); }); }
+  ring() { const { G } = this; this.later(1.4, () => { const b = G.fear.spotBehind(3); for (let i = 0; i < 44; i++) G.audio.hit({ at: [b[0], 1.1, b[1]], g: 0, tone: i % 2 ? 1320 : 1060, tg: .5, d: .07, slide: 1, delay: i * .052 + (i > 21 ? .7 : 0), wet: .5 }); G.panic(.3); this.soon(); }); }
+  behind() { const { G } = this; this.later(1.6, () => { const b = G.fear.spotBehind(1.4); for (let i = 0; i < 4; i++) G.audio.play('tack', { at: [b[0], 0, b[1]], g: 1.4, delay: i * .16 }); G.panic(.35); G.haunt.ev = 1.5; }); }
+  torch() { const { G } = this; G.gfx.spot.userData.on = false; G.audio.play('click', { dry: 1, g: 1.8 }); G.jam = 9; this.later(2.4, () => { const a = G.fear.spotAhead(7.5, 13); if (a && G.haunt.st === 'away') G.haunt.show(a[0], a[1]); }); }
+  leave() { const H = this.G.haunt; if (H.st === 'tap') { H.loc.reach = null; H.go(); } }
+  found() { const { G } = this, { p } = G, H = G.haunt; this.later(.5, () => { if (!p.hide || !H.m) return; G.audio.slam([p.x, 1.2, p.z], 1.2); p.x = p.hide.ox; p.z = p.hide.oz; p.hide = null; H.loc.reach = null; G.fear.run(H.grab()); }); }
+  give() { this.later(2.6, () => this.G.giveUp()); }
+  fake() { const { G } = this, p = G.p, t = G.haunt.tvs.filter(q => q.m < 2 && Math.hypot(q.x - p.x, q.z - p.z) > 14).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0]; if (t) G.fake = { x: t.x + t.n.x * .8, z: t.z + t.n.z * .8, t: 90, tv: t }; }
+  lie(dt) { const { G } = this, f = G.fake; f.t -= dt; if (f.t < 0 || f.tv.m > 1) { G.fake = null; return; } if (Math.hypot(f.x - G.p.x, f.z - G.p.z) < 3 && G.free && !G.fear.busy && !G.haunt.hunting) { G.fake = null; G.fear.run(G.haunt.burst(f.tv)); } }
+}
