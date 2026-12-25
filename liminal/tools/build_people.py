@@ -96,7 +96,6 @@ CH = {
    face=[('head/head-fat-incr', .8)] + LR('eyes/@-eye-bag-incr', 1.5) + LR('cheek/@-cheek-volume-incr', .7) + [(X + 'mouth-open', .8)]),
  'neighbour': dict(sex='male', body='averagemuscle-averageweight', h=1.8, thin=1., limb=1., fing=1., jaw=0, cloth=['clothes/male_casualsuit06', 'clothes/shoes06'], skin='middleage_caucasian_male', eye='brown', face=[], nohead=1),
  'mannequin': dict(sex='female', body='averagemuscle-averageweight', h=1.78, thin=.97, limb=1.03, fing=1.05, jaw=0, cloth=['clothes/female_elegantsuit01', 'clothes/shoes04'], skin='', eye='', face=[], plastic=1),
- 'bolt': dict(sex='male', body='averagemuscle-averageweight', h=1.79, thin=1., limb=1., fing=1., jaw=0, cloth=['clothes/male_worksuit01', 'clothes/shoes06', 'hair/short02', 'eyebrows/eyebrow001'], skin='young_caucasian_male', eye='brown', face=[('head/head-age-incr', .25)], human=1),
  'arms': dict(sex='male', body='averagemuscle-averageweight', h=1.8, thin=1., limb=1., fing=1.04, jaw=0, cloth=['clothes/male_elegantsuit01'], skin='', eye='', face=[], nohead=1, arms=1),
 }
 def drop_tongue(P, F):                       # язык наружу смешит, а не пугает: оставляем только зубы и дёсны
@@ -182,8 +181,8 @@ def build(name):
     for name2, P, B, Q, U, F in X:
         C = np.ones((len(P), 3))
         if name2 == 'body' and inner:
-            de = np.minimum(np.linalg.norm((P - eyeL) * [1, 1.15, .8], axis=1), np.linalg.norm((P - eyeR) * [1, 1.15, .8], axis=1)); sk = {'measurer': 1., 'giant': 1.15, 'nurse': .8, 'drowned': .5}.get(name, 0); a = ss(.62, .17, de) * 1.05 * sk; C = 1 - np.minimum(a, .97)[:, None] * np.array([.86, .95, .97])
-            dm = np.linalg.norm((P - mouth - [0, -.05, .55]) * [.9, 1, .8], axis=1); b = ss(.95, .1, dm) * {'nurse': .3, 'drowned': .22, 'bolt': 0}.get(name, .5); C *= 1 - b[:, None] * np.array([.62, .82, .84]); inm = ss(.5, .25, np.linalg.norm((P - mouth) * [1, 1.6, .9], axis=1)); C *= 1 - .93 * inm[:, None]; C[sorted(mouth_bag(P, F, mouth))] = [.012, .006, .006]
+            de = np.minimum(np.linalg.norm((P - eyeL) * [1, 1.15, .8], axis=1), np.linalg.norm((P - eyeR) * [1, 1.15, .8], axis=1)); sk = {'measurer': 1., 'giant': 1.15, 'nurse': .8, 'drowned': .5}[name]; a = ss(.62, .17, de) * 1.05 * sk; C = 1 - np.minimum(a, .97)[:, None] * np.array([.86, .95, .97])
+            dm = np.linalg.norm((P - mouth - [0, -.05, .55]) * [.9, 1, .8], axis=1); b = ss(.95, .1, dm) * {'nurse': .3, 'drowned': .22}.get(name, .5); C *= 1 - b[:, None] * np.array([.62, .82, .84]); inm = ss(.5, .25, np.linalg.norm((P - mouth) * [1, 1.6, .9], axis=1)); C *= 1 - .93 * inm[:, None]; C[sorted(mouth_bag(P, F, mouth))] = [.012, .006, .006]
         out[name2] = pack(G(B), Q, U, F, C)
     js = [dict(n=n, p=PAR[n], at=[round(float(x), 5) for x in (G(NJ[n]) - (G(NJ[PAR[n]]) if PAR[n] else 0))]) for n in JN]
     head = dict(h=c['h'], joints=js, parts=[]); buf = b''

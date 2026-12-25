@@ -9,7 +9,7 @@ const SIZE = { wallpaper: [2.4, 2.6], paint: [3.6, 2.9], tile: [3, 3], pooltile:
 const sheets = new Map(), props = new Map();
 async function one(n) {
   const [map, normalMap, roughnessMap] = await Promise.all(['d', 'n', 'r'].map(s => texture(`tex/${n}_${s}.webp`))), size = SIZE[n]; map.colorSpace = THREE.SRGBColorSpace;
-  for (const t of [map, normalMap, roughnessMap]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 12; t.repeat.set(1 / size[0], 1 / size[1]); } return { map, normalMap, roughnessMap, size };
+  for (const t of [map, normalMap, roughnessMap]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; t.repeat.set(1 / size[0], 1 / size[1]); } return { map, normalMap, roughnessMap, size };
 }
 export const loadSheet = n => { if (!sheets.has(n)) { const o = { p: track(one(n)) }; o.p.then(v => o.v = v); sheets.set(n, o); } return sheets.get(n).p; };
 export const sheet = n => sheets.get(n).v;
