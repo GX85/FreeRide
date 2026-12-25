@@ -84,6 +84,7 @@ export class Fear {
   sees(m, D) { const { p } = this.G; if (p.hide) return false; const dx = p.x - m.x, dz = p.z - m.z, d = Math.hypot(dx, dz); if (d > D * (p.crouch ? .55 : 1) * (this.G.torch ? 1.25 : .8)) return false; if (d > 3.5 && (Math.sin(m.yaw) * dx + Math.cos(m.yaw) * dz) / d < .15) return false; return this.level.los(m.x, m.z, p.x, p.z); }
   update(dt) {
     const { G } = this, { p } = G, L = this.level; this.t += dt; this.tick(dt); let near = 99, hunted = false;
+    if (G.set.peace) { for (const m of [...this.mobs]) this.kill(m); U.uDark.value[2].w = 0; this.near = near; this.hunted = false; this.tension = 0; if (G.free) this.border(dt); return; }
     for (const m of [...this.mobs]) {
       if (m.type === 'locust') { near = Math.min(near, Math.hypot(p.x - m.x, p.z - m.z)); hunted = true; continue; } m.t += dt; m.life += dt; const d = Math.hypot(p.x - m.x, p.z - m.z), D = G.diff.see, cap = 1.1 * G.run; near = Math.min(near, d); m.sp *= .9;
       if (m.stun > 0) { m.stun -= dt; if (m.rig) m.rig.root.rotation.z = Math.sin(m.stun * 40) * .04; }
@@ -131,7 +132,7 @@ export class Fear {
   }
   *edgeScare() {
     const { G } = this, L = this.level, p = G.p; G.lock = 1; G.stats.edges++; G.audio.mute(0, .01); G.dark = 1; yield .75; G.audio.mute(1, .005); G.audio.beep(2400, .03, .12); yield .22; const v = this.edgeCount % 5; G.dark = 0;
-    if (v === 0) yield* this.face('giant', 1.35, { d0: 1.05, d1: .5, scale: 2.4 }); else if (v === 1) { yield* this.face('mannequin', .35, { d0: .7, d1: .4 }); yield .5; yield* this.face('giant', 1, { d0: .7, d1: .38 }); } else if (v === 2) { G.audio.whisper(null, .5); yield* this.face('nurse', 1.3, { d0: 1, d1: .36, tilt: 1.57 }); } else if (v === 3) yield* this.face('drowned', 1.4, { d0: .9, d1: .36, tilt: Math.PI }); else { for (const k of ['measurer', 'nurse', 'drowned', 'mannequin']) yield* this.face(k, .24, { d0: .5, d1: .38, quiet: k !== 'measurer' }); yield* this.face('giant', .9, { d0: .6, d1: .4 }); }
+    if (G.set.peace) { /* без лиц, просто вернуть назад */ } else if (v === 0) yield* this.face('giant', 1.35, { d0: 1.05, d1: .5, scale: 2.4 }); else if (v === 1) { yield* this.face('mannequin', .35, { d0: .7, d1: .4 }); yield .5; yield* this.face('giant', 1, { d0: .7, d1: .38 }); } else if (v === 2) { G.audio.whisper(null, .5); yield* this.face('nurse', 1.3, { d0: 1, d1: .36, tilt: 1.57 }); } else if (v === 3) yield* this.face('drowned', 1.4, { d0: .9, d1: .36, tilt: Math.PI }); else { for (const k of ['measurer', 'nurse', 'drowned', 'mannequin']) yield* this.face(k, .24, { d0: .5, d1: .38, quiet: k !== 'measurer' }); yield* this.face('giant', .9, { d0: .6, d1: .4 }); }
     G.dark = 1; let s = null, best = 1e9; const l = L.line, ex = Math.min(Math.max(p.x, l.x0 + 14), l.x1 - 14), ez = Math.min(Math.max(p.z, l.z0 + 14), l.z1 - 14); for (let k = 0; k < 60; k++) { const q = L.randomSpot(ex, ez, 0, 14); if (q && L.edgeDist(...q) > 13) { const e = Math.hypot(q[0] - ex, q[1] - ez); if (e < best) { best = e; s = q; } } } if (s) { const a = p.x, b = p.z; p.x = s[0]; p.z = s[1]; p.yaw = Math.atan2(-(a - s[0]), -(b - s[1])); p.vx = p.vz = 0; } yield 1; G.dark = 0; G.lock = 0; this.busy = false; this.edge = 0; const n = this.edgeCount++; G.say(n ? 'Ещё один шаг, и ты мой.' : 'Там не нарисовано. Не ходи.', 5); if (n) G.hurt('edge'); else G.safe = 4;
   }
 }

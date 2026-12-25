@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>The Liminal Traveller</title>
-<meta name="claude:search" content="The Liminal Traveller: играбельный лиминальный хоррор от первого лица в браузере. Кампания из семи глав и пятидесяти этажей, три слота сохранений, достижения, игра с геймпада. На каждом этаже своё задание. По всем этажам стоят телевизоры с лицом Саранчи: посмотришь слишком долго, включится сирена и он вылезет. Катсцены нарисованы как детские рисунки. Похоже на Backrooms, dreamcore, аналоговый хоррор.">
+<meta name="claude:search" content="The Liminal Traveller: играбельный лиминальный хоррор от первого лица в браузере. Кампания из семи глав и пятидесяти этажей, три слота сохранений, достижения, игра с геймпада. На каждом этаже своё задание. По всем этажам стоят телевизоры с Фокусником: посмотришь слишком долго, включится сирена и он вылезет. Катсцены нарисованы как детские рисунки. Похоже на Backrooms, dreamcore, аналоговый хоррор.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pangolin&display=swap">
 <style>
@@ -153,7 +153,7 @@ body.lite .boil,body.lite #say.him{filter:none}body.lite #wires path{display:non
 <section class="screen" id="fin"><div class="side"><h2>Он стоит у дверей лифта. Взять его с собой?</h2><div class="list"><button data-e="bad">Взять</button><button data-e="good">Закрыть двери</button><button data-e="true" id="b-true" hidden>Дописать самому</button></div></div></section>
 
 <section class="screen" id="sets"><div class="side"><h2>Настройки</h2>
-<p id="gpu"></p><label class="set"><span>Сложность в «Все этажи» (со следующего запуска)</span><select id="s-diff"></select></label><label class="set"><span>Болт отвечает вслух</span><input type="checkbox" id="s-bolt"></label><label class="set"><span>Болт сам заводит разговор (тратит лимит Claude)</span><input type="checkbox" id="s-bself"></label><label class="set"><span>Графика</span><select id="s-q"><option value="fast">Без лагов (телефон)</option><option value="low">Низкая</option><option value="mid">Высокая</option><option value="ultra">Ультра</option><option value="max">Максимум (игровой ПК)</option></select></label>
+<p id="gpu"></p><label class="set"><span>Сложность в «Все этажи» (со следующего запуска)</span><select id="s-diff"></select></label><label class="set"><span>Без монстров<small>Задания и квесты на месте, Фокусника и скримеров нет</small></span><input type="checkbox" id="s-peace"></label><label class="set"><span>Болт отвечает вслух</span><input type="checkbox" id="s-bolt"></label><label class="set"><span>Болт сам заводит разговор (тратит лимит Claude)</span><input type="checkbox" id="s-bself"></label><label class="set"><span>Графика</span><select id="s-q"><option value="fast">Без лагов (телефон)</option><option value="low">Низкая</option><option value="mid">Высокая</option><option value="ultra">Ультра</option><option value="max">Максимум (игровой ПК)</option></select></label>
 <label class="set"><span>Без резких вспышек<small>Лампы не стробят</small></span><input type="checkbox" id="s-flash"></label>
 <label class="set"><span>Потолок громкости<small>Скримеры и сирена тише</small></span><input type="checkbox" id="s-loud"></label>
 <label class="set"><span>Без тряски камеры</span><input type="checkbox" id="s-shake"></label>
@@ -171,7 +171,7 @@ body.lite .boil,body.lite #say.him{filter:none}body.lite #wires path{display:non
 <section class="screen" id="ach"><div class="sheet"><h2 id="ac-t">Достижения</h2><div class="opts many" id="ac"></div><div class="foot"><button class="go" id="ac-back">Назад</button></div></div></section>
 
 <section class="screen" id="credits"><div class="side"><h2>Титры</h2>
-<p><b>The Liminal Traveller</b>. Фан-игра. Персонаж The Locust из серии T.O.E. придуман Doctor Nowhere. Модель, голос, реплики и звуки сделаны для этой игры заново.</p>
+<p><b>The Liminal Traveller</b>. Фокусник, его модель, реплики и звуки сделаны для этой игры.</p>
 <p>Предметы: Poly Haven. Поверхности: Poly Haven и ambientCG. Люди: MakeHuman. Звуки: Freesound. Всё под CC0.</p>
 <p>Движок: three.js. Голос: Piper. Шрифт: Pangolin.</p>
 <p>Спасибо, что доехали.</p><div class="foot"><button class="go" id="cr-back">В меню</button></div></div></section>

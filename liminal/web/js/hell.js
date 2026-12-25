@@ -6,7 +6,7 @@ const FAKE = ['Обернись, я сзади.', 'Стой. Повернись 
 
 export class Hell {
   constructor(G) { this.G = G; this.rage = 0; }
-  get on() { return this.G.diff?.id === 'hell'; }
+  get on() { return this.G.diff?.id === 'hell' && !this.G.set.peace; }
   get blind() { return this.on && this.G.buddy.mode !== 'lead'; }   // карта и стрелки работают, только пока ведёт Болт
   build() {
     this.t = 16; this.age = 0; this.come = 75; this.warn = 0; this.rage = 0; this.last = ''; $('mini').style.opacity = ''; if (!this.on) return;
