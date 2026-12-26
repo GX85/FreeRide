@@ -41,6 +41,8 @@ export const USE = {
   Television_01: once('Включить телевизор', (T, o, G) => G.haunt.say(G.haunt.line(), at(o), 1.4)), television_02: once('Включить телевизор', (T, o, G) => G.haunt.say(G.haunt.line(), at(o), 1.4)),
   Barrel_01: many('Постучать', (T, o, G) => T.knock(o)), barrel_03: many('Постучать', (T, o, G) => T.knock(o)), modular_industrial_pipes_01: many('Постучать по трубе', (T, o, G) => T.knock(o)),
 };
+// всё, у чего нет своего действия, можно хотя бы потрогать
+const TOUCH = many('Потрогать', (T, o, G) => { o.wait = 9; G.audio.play('knock2', { at: at(o), g: .7, rate: rnd(.8, 1.5), dur: .25 }); if (Math.random() < .12) { G.say(pick(['Тёплое. Не должно быть.', 'Оно чуть подалось, как живое.', 'Кто-то трогал это перед тобой.']), 2.6); G.panic(.12); } else G.say(pick(['Настоящее. Наверное.', 'Пыльно.', 'Холодное.', 'Стоит крепко.', 'Ничего особенного.']), 1.8); });
 const SONG = [659, 523, 587, 392, 440, 523, 392, 0, 659, 523, 587, 392, 349, 330, 262, 0];
 
 export class Toys {
@@ -49,8 +51,8 @@ export class Toys {
   size(n) { if (!this.rad.has(n)) { const q = getProp(n)?.size; this.rad.set(n, q ? Math.min(q.x, q.z) / 2 : .25); } return this.rad.get(n); }
   near(p) {
     let b = null, bd = 1.5; const fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw), t = performance.now() / 1000;
-    for (const o of this.w.stuff) { const dx = o.x - p.x, dz = o.z - p.z; if (dx > 2.2 || dx < -2.2 || dz > 2.2 || dz < -2.2 || o.dead || o.wait > t) continue; const u = USE[o.n]; if (!u || (u.hall && o.o) || o.y - p.y > 2.2 || o.y < p.y - 1.2) continue; const d = Math.hypot(dx, dz), f = d < .4 ? 1 : (dx * fx + dz * fz) / d; if (f < .6) continue; const q = Math.max(0, d - this.size(o.n) * (o.s || 1)), v = q + (1 - f) * 1.5 + Math.abs(o.y + .3 - (p.eye + p.y + Math.tan(p.pitch) * d)) * .14; if (q < 1.25 && v < bd) { bd = v; b = o; } }
-    if (!b) return null; const u = USE[b.n]; return { t: typeof u.t === 'function' ? u.t(b) : u.t, o: b, f: () => { u.f(this, b); if (b.wait) b.wait += performance.now() / 1000; } };
+    for (const o of this.w.stuff) { const dx = o.x - p.x, dz = o.z - p.z; if (dx > 2.2 || dx < -2.2 || dz > 2.2 || dz < -2.2 || o.dead || o.wait > t) continue; const u = USE[o.n] || TOUCH; if ( (u.hall && o.o) || o.y - p.y > 2.2 || o.y < p.y - 1.2) continue; const d = Math.hypot(dx, dz), f = d < .4 ? 1 : (dx * fx + dz * fz) / d; if (f < .6) continue; const q = Math.max(0, d - this.size(o.n) * (o.s || 1)), v = q + (1 - f) * 1.5 + Math.abs(o.y + .3 - (p.eye + p.y + Math.tan(p.pitch) * d)) * .14; if (q < 1.25 && v < bd) { bd = v; b = o; } }
+    if (!b) return null; const u = USE[b.n] || TOUCH; return { t: typeof u.t === 'function' ? u.t(b) : u.t, o: b, f: () => { u.f(this, b); if (b.wait) b.wait += performance.now() / 1000; } };
   }
   later(t, f) { this.q.push({ t, f }); }
   // ---------- находки ----------
