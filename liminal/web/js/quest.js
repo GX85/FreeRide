@@ -37,7 +37,7 @@ export const QUESTS = [
   { t: 'Найти отличия', kind: 'use', n: 6, item: ['rubber_boots', 'wooden_bucket_01', 'vintage_electric_kettle', 'vintage_crutches_01', 'throw_pillows_01', 'boombox', 'desk_lamp_arm_01'], hold: 1.5, verb: 'Держите, чтобы убрать лишнее', what: 'Лишние вещи', end: 'Осталось одно отличие. Ты.' },
   ...QUESTS2,
 ];
-export const questFor = n => QUESTS[n % QUESTS.length], prize = n => n < PIECES ? 'кусок рисунка' : 'страницу дневника';
+export const questFor = n => QUESTS[n % QUESTS.length], prize = n => n >= 1000 ? 'кассету' : n < PIECES ? 'кусок рисунка' : 'страницу дневника';
 const MODELS = {
   '#fuse': () => new Mesher().cyl(.028, .028, .15, '#cfc7b4', 0, .03, 0, 0, 0, Math.PI / 2, 14).cyl(.031, .031, .03, '#a5843c', -.07, .03, 0, 0, 0, Math.PI / 2, 14).cyl(.031, .031, .03, '#a5843c', .07, .03, 0, 0, 0, Math.PI / 2, 14).geo(),
   '#valve': () => { const m = new Mesher().cyl(.06, .07, .3, '#4b443b', 0, 0, .1, Math.PI / 2, 0, 0, 16).cyl(.075, .075, 2.6, '#5c5247', .0, .1, .02, 0, 0, 0, 14).cyl(.11, .11, .1, '#403a33', 0, .1, .02, 0, 0, 0, 14); return m.geo(); },
@@ -59,7 +59,7 @@ export function tileCanvas(code, i) {    // один кусок общего р�
 export class Quest {
   constructor(G) { this.G = G; this.pts = []; }
   build(world, L, keep) {
-    const { G } = this, q = this.q = questFor(L.def.n), r = rng(G.seed * 31 + 5), rooms = [...L.rooms].sort((a, b) => r() - .5); this.w = world; this.L = L; this.pts = []; this.piece = null; this.done = 0; this.got = new Set(); if (L.def.lim) { this.q = { t: 'Лиминал', kind: 'lim', what: '', hold: 1 }; this.w = world; this.L = L; this.pts = []; this.piece = null; this.goal = null; this.n = this.done = 0; this.over = 1; this.got = new Set(); this.extra = []; G.havePiece = 1; return; } this.digits = Array.from({ length: q.n }, () => Math.floor(r() * 10)); this.ring = 1; this.hint = 0; this.over = 0; this.extra = [];
+    const { G } = this, q = this.q = questFor(L.def.n), r = rng(G.seed * 31 + 5), rooms = [...L.rooms].sort((a, b) => r() - .5); this.w = world; this.L = L; this.pts = []; this.piece = null; this.done = 0; this.got = new Set(); this.digits = Array.from({ length: q.n }, () => Math.floor(r() * 10)); this.ring = 1; this.hint = 0; this.over = 0; this.extra = [];
     const tvs = q.kind === 'tvs', last = tvs ? null : rooms.pop(), n = Math.min(q.n, rooms.length); if (last && ['bring', 'code'].includes(q.kind)) this.goal = this.at(last, { goal: 1 }); else { this.goal = null; if (last) rooms.push(last); } this.n = tvs ? q.n : n; if (tvs) return; { const fd = L.field(L.start.gx, L.start.gz, null, 30000), far = o => { const i = L.nearWalk(o.ox, o.oz); return i < 0 || fd[i] < 0 ? 1e6 : fd[i]; }; rooms.sort((a, b) => far(a) - far(b)); const c = this.close(fd); if (c) rooms.unshift(c); }   // первое дело рядом с лифтом, дальше всё дальше
     for (let i = 0; i < n; i++) this.pts.push(this.at(rooms[i], { i })); if (keep) for (const i of keep) { const o = this.pts[i]; if (o) this.finish(o, 1); }
   }
@@ -74,7 +74,7 @@ export class Quest {
   sign(s, sub) { const c = document.createElement('canvas'); c.width = c.height = 384; const g = c.getContext('2d'); g.textAlign = 'center'; g.textBaseline = 'middle'; for (const [o, a] of [[0, 1], [4, .5], [-3, .4]]) { g.globalAlpha = a; g.fillStyle = '#7e130e'; g.font = `${s.length > 2 ? 190 : 270}px Pangolin, cursive`; g.fillText(s, 192 + o, 176 + o); g.fillStyle = '#120d0b'; g.font = '58px Pangolin, cursive'; g.fillText(sub, 192 + o * .4, 342); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.Mesh(new THREE.PlaneGeometry(.95, .95), patch(new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: .95, polygonOffset: true, polygonOffsetFactor: -3 }), { macro: 0, nocau: 1 })); }
   get left() { return this.n - this.done; }
   get saved() { return this.pts.filter(o => o.done).map(o => o.i); }
-  text() { const { q } = this; if (q.kind === 'lim') return ['Гуляй и трогай всё. Не попадись. Лифт везёт дальше', '']; return this.over ? [this.G.havePiece ? 'К лифту. Бегом.' : 'Забрать ' + prize(this.L.def.n), ''] : this.left > 0 ? [q.what, `${this.done} из ${this.n}`] : [q.put || q.what, '']; }
+  text() { const { q } = this; return this.over ? [this.G.havePiece ? 'К лифту. Бегом.' : 'Забрать ' + prize(this.L.def.n), ''] : this.left > 0 ? [q.what, `${this.done} из ${this.n}`] : [q.put || q.what, '']; }
   targets() { if (this.piece) return [this.piece]; if (this.over) return []; if (this.q.kind === 'tvs') return this.G.haunt.tvs.filter(t => t.m < 2).map(t => ({ x: t.x, z: t.z, ox: t.x, oz: t.z, t })); if (this.left > 0) { const a = this.pts.filter(o => !o.done); return ['find', 'phone'].includes(this.q.kind) ? a.slice(0, 1) : a; } return this.goal ? [this.goal] : []; }
   near(p) {
     if (this.piece && Math.hypot(this.piece.x - p.x, this.piece.z - p.z) < 1.7) return { t: 'Взять ' + prize(this.L.def.n), f: () => this.take() }; if (this.over) return null; const { q } = this;
