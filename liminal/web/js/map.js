@@ -44,10 +44,20 @@ export const DEFS = [
   ...DEFS2,
 ];
 
+// Режим «Лиминал»: дома и поляны без конца. Номера с LIM и выше, за лифтом всегда следующая местность.
+export const LIM = 1000;
+const LD = (name, dream, hill, homes, line) => ({ name, act: 1, gen: 'dream', dream, hill, homes, lim: 1, w: 320, h: 300, ch: 3, wall: 'siding', floor: dream === 'suburb' ? 'asphalt' : 'path', ceil: null, lamp: 'dome', col: [1, .8, .55], every: 9, dead: 0, fog: .006, rooms: 3, scatter: {}, line });
+export const LIMINAL = [
+  LD('Улица без конца', 'suburb', 0, 99, 'Все дома одинаковые. В каждом горит свет, и никого нет.'),
+  LD('Поляны', 'house', 2.6, 24, 'Четыре часа дня. Дома стоят на траве и ждут, когда ты отвернёшься.'),
+  LD('Дальние дворы', 'suburb', 1.1, 99, 'Здесь ты уже был. Только качели тогда не качались.'),
+  LD('Тихий холм', 'house', 4, 18, 'Двери открыты. Чайник тёплый. Хозяев не было много лет.'),
+];
 // Карты больше: стороны растут, мебель и дома добавляются по площади.
 const BIG = { lattice: 1.75, halls: 1.7, park: 1.6, open: 1.7, blocks: 1.6, dream: 1.5, maze: 1.5, nest: 1.6, train: 1.5, cells: 1.6, caves: 1.6, bridge: 1.6 };
-for (const d of DEFS) { const k = Math.min(BIG[d.gen], 720 / Math.max(d.w, d.h)); d.w = Math.round(d.w * k); d.h = Math.round(d.h * k); d.rooms += 3; if (d.gen !== 'dream') d.dead = Math.min(.66, d.dead + .14); for (const s in d.scatter) d.scatter[s] = Math.round(d.scatter[s] * k * k); if (d.homes && d.homes < 90) d.homes = Math.round(d.homes * k * k); }
+for (const d of [...DEFS, ...LIMINAL]) { const k = Math.min(BIG[d.gen], 720 / Math.max(d.w, d.h)); d.w = Math.round(d.w * k); d.h = Math.round(d.h * k); d.rooms += 3; if (d.gen !== 'dream') d.dead = Math.min(.66, d.dead + .14); for (const s in d.scatter) d.scatter[s] = Math.round(d.scatter[s] * k * k); if (d.homes && d.homes < 90) d.homes = Math.round(d.homes * k * k); }
 export function defFor(n) {            // после последней карты спуск не кончается
+  if (n >= LIM) { const k = n - LIM; return { ...LIMINAL[k % LIMINAL.length], n, name: LIMINAL[k % LIMINAL.length].name + (k >= LIMINAL.length ? `, ${Math.floor(k / LIMINAL.length) + 1}` : '') }; }
   const N = DEFS.length, base = DEFS[n % N], loop = Math.floor(n / N);
   if (!loop) return { ...base, n };
   let skin = DEFS[(n * 7 + 3) % N]; if (base.gen === 'dream' || skin.gen === 'dream') skin = base;
@@ -205,6 +215,10 @@ export class Level {
     const spot = (k, n = 400, pad = 8) => { for (; n--;) { const x = r.int(M + pad, this.W - M - pad) * CS, z = r.int(M + pad, this.H - M - pad) * CS; if (free(x, z, k) && Math.hypot(x - this.start.x, z - this.start.z) > 9) return [x, z]; } };
     const lone = ({ house: ['ArmChair_01', 'vintage_grandfather_clock_01', 'Television_01', 'GothicBed_01', 'Rockingchair_01', '#bath', 'chinese_console_table', 'ornate_mirror_01'], suburb: ['plastic_monobloc_chair_01', 'Television_01', 'painted_wooden_bench', 'vintage_suitcase'], moon: ['GothicBed_01', 'vintage_day_bed', 'old_bed_frame', 'painted_wooden_nightstand', 'desk_lamp_arm_01', 'GothicBed_01'], snow: ['painted_wooden_bench', 'wheelchair_01', 'painted_wooden_chair_01', 'vintage_suitcase', 'rubber_boots', 'wooden_ladder'], red: ['marble_bust_01', 'painted_wooden_chair_01', 'bull_head', 'ornate_mirror_01', 'vintage_grandfather_clock_01', '#bath'], planet: ['SchoolDesk_01', 'SchoolChair_01', 'Television_01', 'vintage_day_bed', 'wheelchair_01', 'standing_chalkboard_01'], door: ['painted_wooden_chair_01', 'wall_clock', 'ArmChair_01'] })[d.dream];
     for (let k = 0; k < (d.dream === 'door' ? 16 : 44); k++) { const a = spot(3); if (!a) continue; const m = r.pick(lone); this.props.push({ p: m[0] === '#' ? m : 'one:' + m, x: a[0], z: a[1], r: r() * 6.28 }); this.block(a[0], a[1], /Bed|bed/.test(m) ? .9 : .35); }
+    if (d.lim) {                              // всё это можно потрогать
+      const touch = ['ArmChair_01', 'sofa_02', 'painted_wooden_bench', 'boombox', 'Television_01', 'cardboard_box_01', 'vintage_suitcase', 'metal_trash_can', 'wooden_bucket_01', 'rubber_duck_toy', 'pot_enamel_01', 'Rockingchair_01', 'plastic_monobloc_chair_01', 'vintage_grandfather_clock_01', 'ornate_mirror_01', 'standing_chalkboard_01', 'desk_lamp_arm_01', 'GothicBed_01', '#bath', 'fire_alarm'];
+      for (let k = 0; k < 150; k++) { const a = spot(2); if (!a) continue; const m = touch[k % touch.length]; this.props.push({ p: m[0] === '#' ? m : 'one:' + m, x: a[0], z: a[1], r: r() * 6.28 }); this.block(a[0], a[1], /Bed/.test(m) ? .9 : .35); }
+    }
     if (d.dream === 'door') { for (let k = 0; k < 26; k++) { const a = spot(5); if (a && this.mono.every(m => Math.hypot(m.x - a[0], m.z - a[1]) > 14)) this.mono.push({ x: a[0], z: a[1], r: r() * 6.28 }); } }
     if (d.dream === 'house' || d.dream === 'red') { for (let k = 0; k < 9; k++) { const a = spot(1, 400, -8); if (a) this.floats.push({ x: a[0], z: a[1], y: 15 + r() * 17, r: r() * 6, s: .8 + r() * .5 }); } for (let k = 0; k < 3; k++) { const a = spot(6); if (a) { this.swings.push({ x: a[0], z: a[1], r: r() * 3 }); this.flat.push([a[0], a[1], 3]); } } }
     if (d.dream === 'planet' || d.dream === 'snow') for (const [c, v] of [[.22, 0], [.66, 1]]) for (let t = 24, q = []; t < (v ? this.H : this.W); t += 78) { let x = (v ? c * this.W : t) * CS, z = (v ? t : c * this.H) * CS; for (let k = 0; k < 12 && !free(x, z, 6); k++) v ? x += 3 : z += 3; if (!free(x, z, 6)) continue; q.push(this.pylons.push({ x, z, v, prev: q.at(-1) }) - 1); for (const a of [-2.4, 2.4]) for (const b of [-2.4, 2.4]) this.block(x + a, z + b, .3); }
