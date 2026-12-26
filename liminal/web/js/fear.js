@@ -4,6 +4,7 @@ import { walk } from './models.js';
 import { person, getPerson, curl } from './people.js';
 import { propMesh, getProp } from './assets.js';
 import { U, patch } from './gfx.js';
+import { Faceless } from './faceless.js';
 export const PHOB = [['tight', 'Теснота'], ['dark', 'Темнота'], ['water', 'Глубокая вода'], ['bugs', 'Насекомые'], ['dolls', 'Манекены'], ['height', 'Высота'], ['alone', 'Одиночество'], ['hosp', 'Больницы'], ['loud', 'Громкие звуки']];
 export const MONS = [['measurer', 'Обмерщик'], ['doll', 'Инвентарь'], ['gap', 'Проём'], ['nurse', 'Дежурная'], ['drowned', 'Утопленник'], ['neighbour', 'Сосед']];
 const PAIR = { water: 'drowned', dolls: 'doll', tight: 'gap', alone: 'neighbour', hosp: 'nurse' }, RV = Object.fromEntries(Object.entries(PAIR).map(([a, b]) => [b, a]));
@@ -16,24 +17,29 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z), rnd = (a, b) => a + Math.rand
 export class Fear {
   constructor(G) { this.G = G; this.rigs = {}; this.mobs = []; this.tasks = []; this.cool = 60; this.last = ''; this.busy = false; this.tension = 0; this.edge = 0; this.edgeCount = 0; this.temp = []; this.hinted = 0; }
   rig(kind, slot = 0) { const k = kind + slot; if (!this.rigs[k]) { let hp; if (kind === 'neighbour') { hp = propMesh('vintage_video_camera'); hp.scale.setScalar(2.1); hp.position.set(0, .0, 0); const h = new THREE.Group(); h.add(hp); const e = new THREE.Mesh(new THREE.SphereGeometry(.006, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(6, .1, .05) })); e.position.set(.05, .24, .14); h.add(e); hp = h; } const r = person(getPerson(kind), { headProp: hp }); r.root.visible = false; r.root.traverse(o => o.frustumCulled = false); this.G.gfx.scene.add(r.root); this.rigs[k] = r; } return this.rigs[k]; }
+  hideGuys() { for (const r of Object.values(this.rigs)) r.root.traverse(o => o.layers.set(31)); }
   warm() {                                // собрать всех заранее, чтобы скример не споткнулся о компиляцию
     for (const k of ['measurer', 'mannequin', 'nurse', 'drowned', 'neighbour', 'giant']) for (const s of k === 'giant' ? ['f'] : ['f', 'm', 's']) this.rig(k, s); for (let i = 0; i < 9; i++) this.rig('mannequin', 'd' + i);
     const c = this.G.gfx.cam; for (const r of Object.values(this.rigs)) { r.root.visible = true; r.root.position.set(c.position.x, 0, c.position.z); } this.warmed = [new THREE.InstancedMesh(bugGeo(), bugMat(), 1), gapMesh(), propMesh('old_bed_frame'), new THREE.Mesh(bodyGeo(), sheetMat())].map(o => { o.frustumCulled = false; o.position.copy(c.position); return this.add(o); });
   }
   cold() { for (const r of Object.values(this.rigs)) r.root.visible = false; if (this.warmed) { this.clearTemp(); this.warmed = null; } }
-  run(gen) { const t = { g: gen, w: 0 }; this.tasks.push(t); return t; }
+  run(gen) { this.hideGuys(); const t = { g: gen, w: 0 }; this.tasks.push(t); return t; }
   tick(dt) { for (const t of [...this.tasks]) { t.w -= dt; let n = 0; while (t.w <= 0 && n++ < 4) { const r = t.g.next(dt); if (r.done) { this.tasks.splice(this.tasks.indexOf(t), 1); break; } if (!r.value) { t.w = 0; break; } t.w = Math.max(t.w, -.05) + r.value; } } }
   reset(level) { this.tasks = []; for (const r of Object.values(this.rigs)) { r.root.visible = false; if (r.root.parent !== this.G.gfx.scene) { this.G.gfx.scene.add(r.root); r.root.scale.setScalar(1); } } this.clearTemp(); this.tasks = []; this.busy = false; this.mobs = []; this.level = level; this.cool = this.G.mapsDone ? 35 : 55; this.t = 0; this.edge = 0; this.spawnT = this.G.mapsDone ? 12 : 26; for (const d of U.uDark.value) d.set(0, 0, 1, 0); U.uSqA.value = 0; U.uPit.value.w = 0; this.G.audio.loop('insects', 0, .2); this.G.fx.drop = 0; this.G.fx.warp.set(0, 0, 0, 0); this.f = null; }
   clearTemp() { for (const o of this.temp) { o.parent?.remove(o); if (o.isInstancedMesh) o.dispose(); } this.temp = []; }
   add(o) { this.G.gfx.scene.add(o); this.temp.push(o); return o; }
 
   // ---------- общие приёмы ----------
-  *face(kind, dur, { d0 = 1.1, d1 = .42, scale = 1, tilt = 0, quiet, dy = 0 } = {}) {      // лицо в объектив
-    const { G } = this, r = this.rig(kind, 'f'), cam = G.gfx.cam; cam.add(r.root); r.root.visible = true; walk(r, 0, 0, 'hunt'); r.root.scale.setScalar(scale); r.pose({ armL: [-1.5, 0, .25], armR: [-1.45, 0, -.25], foreL: [-.5, 0, 0], foreR: [-.45, 0, 0] });
-    r.j.hips.position.y = r.base; r.j.spine.rotation.set(0, 0, 0); r.j.chest.rotation.set(0, 0, 0); r.j.neck.rotation.set(0, 0, 0); r.root.position.set(0, 0, 0); r.root.rotation.set(0, 0, 0); r.root.updateWorldMatrix(true, true); const inv = new THREE.Matrix4().copy(cam.matrixWorld).invert(), hp = r.j.head.getWorldPosition(V()).applyMatrix4(inv);
-    if (!quiet) { G.audio.sting(1); G.audio.scream(null, 1, kind === 'nurse' || kind === 'drowned' ? 1.35 : .8, Math.min(1.5, dur)); } G.shake(1); G.fx.hit = 1; G.pop(kind === 'drowned' ? 0x9fc4bc : 0xffe6cc, 2.1, dur); let t = 0; const old = G.spotK, fo = G.fx.fov; G.spotK = 0; G.fx.fov = -30;
-    while (t < dur) { const dt = yield; t += dt; const k = Math.min(1, t / .16), e = 1 - (1 - k) ** 3; r.root.position.set(Math.sin(t * 43) * .012 * scale, -hp.y - (kind === 'measurer' ? .01 : .035) * scale + dy + Math.sin(t * 57) * .01 * scale, -(d0 + (d1 - d0) * e) * scale - .1 * scale); if (r.j.jaw) r.j.jaw.rotation.x = .12 * k + Math.sin(t * 61) * .06; r.j.head.rotation.set(Math.sin(t * 39) * .09, Math.sin(t * 31) * .1, tilt + Math.sin(t * 47) * .13); G.fx.drop = t > dur - .2 ? .7 : t < .12 ? .25 : .015; }
-    r.root.visible = false; r.root.scale.setScalar(1); r.j.head.rotation.set(0, 0, 0); G.gfx.scene.add(r.root); G.fx.drop = 0; G.fx.fov = fo; G.spotK = old; G.blackout(.35);
+  *face(kind, dur) {                      // Фокусник бросается в объектив, лицо раскрывается в темноту
+    const { G } = this, c = G.gfx.cam, H = this.guy ||= new Faceless(G.gfx.scene); H.dress(-1); H.visible = true; H.ceil = 9; H.shake = 1.8; H.reach = [V(), V()]; H.headAt = V(); H.headK = 1;
+    G.audio.sting(1.2); G.audio.scream(null, 1.3, .7, Math.min(1.6, dur + .3)); G.shake(1.6); G.fx.hit = 1; G.pop(0xffe6cc, 2.4, dur); const fo = G.fx.fov; G.fx.fov = -30;
+    const fw = V(), side = V(); let t = 0;
+    while (t < dur) { const dt = yield; t += dt; const k = 1 - (1 - Math.min(1, t / .14)) ** 3, d = 1.7 - 1.25 * k;
+      c.getWorldDirection(fw); side.crossVectors(fw, V(0, 1, 0)).normalize(); H.headAt.copy(c.position).addScaledVector(fw, d); H.headAt.y += Math.sin(t * 57) * .012;
+      H.yaw = Math.atan2(-fw.x, -fw.z); H.pos.set(H.headAt.x + fw.x * .12, H.headAt.y - 1.95, H.headAt.z + fw.z * .12); H.look.copy(c.position);
+      for (const [i, e] of [[0, 1], [1, -1]]) H.reach[i].copy(H.headAt).addScaledVector(side, e * .34).addScaledVector(fw, -.12).add(V(0, -.16, 0));
+      H.open = t > .12 ? 1 : 0; H.rip = t > .3 ? 1 : 0; H.tilt = Math.sin(t * 33) * .35; G.fx.drop = t > dur - .2 ? .7 : 0; H.update(dt); }
+    H.rip = 0; H.rp = 0; H.visible = false; H.reach = null; H.headAt = null; G.fx.drop = 0; G.fx.fov = fo; G.blackout(.35);
   }
   spotAhead(min, max) { const { p } = this.G, L = this.level, fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw), t = L.ray(p.x, p.z, fx, fz, max); if (t < min) return null; const d = Math.max(min, t - .6); return [p.x + fx * d, p.z + fz * d, d]; }
   spotBehind(d) { const { p } = this.G, L = this.level, fx = Math.sin(p.yaw), fz = Math.cos(p.yaw), t = L.ray(p.x, p.z, fx, fz, d + .4) - .4; return [p.x + fx * Math.max(.6, Math.min(d, t)), p.z + fz * Math.max(.6, Math.min(d, t)), t]; }
@@ -63,6 +69,7 @@ export class Fear {
 
   // ---------- монстры ----------
   spawn(type) {
+    if (type !== 'gap') return;           // бродячие «люди» убраны: охотится только Фокусник
     const { G } = this, L = this.level; if (type === 'drowned' && !L.hasWater) { if (Math.random() < .5) type = 'walker'; else return this.scare('water'); }
     const s = L.randomSpot(G.p.x, G.p.z, type === 'doll' ? 12 : 20, type === 'doll' ? 24 : 38); if (!s || this.mobs.some(m => m.type === type)) return;
     const m = { type, x: s[0], z: s[1], yaw: 0, ph: 0, st: 'roam', t: 0, life: 0, sp: 0, tgt: null, stun: 0, key: 0 };
