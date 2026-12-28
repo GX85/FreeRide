@@ -155,7 +155,7 @@ export class Gfx {
 #endif
 
        vec3 bl=texture2D(uB,uv).rgb; c=c+bl*.085; if(uDream>0.){ vec2 o1=vec2(2.6,0.)/uRes, o2=vec2(0.,2.6)/uRes; vec3 sf=(texture2D(uS,uv+o1).rgb+texture2D(uS,uv-o1).rgb+texture2D(uS,uv+o2).rgb+texture2D(uS,uv-o2).rgb)*.25; float ly=dot(c,vec3(.3,.59,.11)); vec3 smr=(texture2D(uS,uv+o1*3.).rgb+texture2D(uS,uv+o1*6.).rgb+sf)/3.; smr*=ly/max(dot(smr,vec3(.3,.59,.11)),1e-3); c=mix(c,smr,.45*uDream); c=mix(c,sf,.4*uDream)+bl*.10*uDream; } c*=uExp; c*=mix(1.,.42,smoothstep(.42,1.1,r)); c=aces(c*uTint);
-       float l=dot(c,vec3(.299,.587,.114)); c=mix(vec3(l),c,uSatu*(.8+.2*smoothstep(0.,.3,l))); c=mix(c,c*c*(3.-2.*c),.6); c+=(vec3(.0015,.0035,.0045)-c*vec3(.0,.012,.03))*(1.-smoothstep(0.,.5,l)); c=mix(c,l*vec3(.62,1.15,.72)*1.25,uNight);
+       float l=dot(c,vec3(.299,.587,.114)); c=mix(vec3(l),c,uSatu*(.8+.2*smoothstep(0.,.3,l))); c=mix(c,c*c*(3.-2.*c),.6); c*=mix(vec3(.9,1.02,1.1),vec3(1.12,1.01,.88),smoothstep(.04,.55,l)); c+=(vec3(.0015,.0035,.0045)-c*vec3(.0,.012,.03))*(1.-smoothstep(0.,.5,l)); c=mix(c,l*vec3(.62,1.15,.72)*1.25,uNight);
        if(uMad>0.){ // холодная гниль в тенях, красное остаётся красным, по краям шевелится темнота
         float m=uMad, L2=dot(c,vec3(.299,.587,.114)), red=smoothstep(.08,.4,c.r-max(c.g,c.b)); vec3 cold=L2*mix(vec3(.82,1.02,.93),vec3(1.12,.98,.8),smoothstep(.15,.8,L2)); c=mix(c,cold,(.5+.35*m)*(1.-red)); c=pow(max(c,0.),vec3(1.+.3*m))*(1.-.12*m);
         float ed=r+ (nz-.5)*(.28+.3*m)+uBeat*.05; c*=mix(1.,.015,smoothstep(1.02-.34*m,1.16-.12*m,ed)*(.75+.25*m)); c+=vec3(.05,.0,.0)*uBeat*m*smoothstep(.4,1.,r);
@@ -163,7 +163,7 @@ export class Gfx {
         float sc=step(.9985-.0015*m,hs(vec2(floor(vU.x*uRes.x*.5),floor(uT*12.)))); c+=sc*.035*m; }
        vec2 gp=floor(vU*uRes); float g1=hs(gp+fract(uT)*991.)-.5, g2=hs(gp*.5+fract(uT)*577.)-.5; float ga=uGr*mix(1.7,.55,smoothstep(0.,.5,l)); vec3 grn=vec3(g1*.8+g2*.5)*ga+vec3(g2,-g2*.4,g1)*ga*.12; 
        if(uDrop>0.){ vec2 bk=floor(vU*vec2(60.,34.)); float h=hs(bk+floor(uT*9.)); float hb=hs(vec2(floor(bk.y/2.),floor(uT*7.))); if(h<uDrop*.8||hb<uDrop*.5){ vec2 of=vec2(hs(bk)-.5,0.)*.14; c=mix(texture2D(uOld,(bk+.5)/vec2(60.,34.)+of*.4).rgb, texture2D(uOld,vU+of).rgb,.6)*1.1; } }
-       c=mix(c,vec3(1.,.97,.9),uFlashW); c=pow(max(c,0.),vec3(1./2.2))+grn; gl_FragColor=vec4(c,1.); }`, { uS: T(null), uB: T(null), uOld: T(null), uRes: T(new THREE.Vector2()), uT: T(0), uExp: T(1), uFish: T(.3), uFov: T(1.4), uCA: T(.0022), uGr: T(.05), uDrop: T(0), uBand: T(1), uSatu: T(.86), uFlashW: T(0), uHit: T(0), uNight: T(0), uDream: T(0), uMad: T(0), uBeat: T(0), uSoft: T(0), uWarp: T(new THREE.Vector4()), uTint: T(V(1, 1, 1)) });
+       c=mix(c,vec3(1.,.97,.9),uFlashW); c=pow(max(c,0.),vec3(1./2.2))+grn; gl_FragColor=vec4(c,1.); }`, { uS: T(null), uB: T(null), uOld: T(null), uRes: T(new THREE.Vector2()), uT: T(0), uExp: T(1), uFish: T(.3), uFov: T(1.4), uCA: T(.0007), uGr: T(.014), uDrop: T(0), uBand: T(1), uSatu: T(.86), uFlashW: T(0), uHit: T(0), uNight: T(0), uDream: T(0), uMad: T(0), uBeat: T(0), uSoft: T(0), uWarp: T(new THREE.Vector4()), uTint: T(V(1, 1, 1)) });
     this.copy = pass(`uniform sampler2D uS; void main(){ gl_FragColor=texture2D(uS,vU); }`, { uS: T(null) });
     this.rcam = new THREE.PerspectiveCamera(); this.hideInRefl = [];
   }
