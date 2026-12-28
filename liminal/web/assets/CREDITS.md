@@ -49,6 +49,15 @@ ambientCG (ambientcg.com): Carpet013, Fabric026, Fabric030, OfficeCeiling001, Wa
 - sting1: №578382, «Shock Stab 12»
 - sting2: №578370, «Spooky Sting»
 - sting3: №440481, «Morph transforms sound effect 31.wav»
+- siren: №769552, «Fire Hall Siren - Annapolis Royal, NS»
+- tack: №273416, «wood_09d_highheels_onoff.wav»
+- rattle: №785117, «Wood - Rattle»
+- thud: №616295, «Dull_Thud_01.flac»
+- metalhit: №334679, «Metal Impact 2»
+- tick: №556632, «Push Toggle Switch 3»
+- beep: №842282, «Roger_beep_rus»
+- whoosh: №830856, «whoosh low»
+- heart: №701100, «Heartbeat Loop 73/146 BPM.wav»
 - step_wood: №764473, «Footsteps on wood»
 - step_metal: №698697, «Footsteps on Metal»
 - step_snow: №261615, «snow.wav»

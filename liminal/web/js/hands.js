@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { propMesh } from './assets.js';
 const held = g => g.traverse(m => { if (m.isMesh) { m.castShadow = false; if (m.material.isMeshStandardMaterial) m.material.userData.held = 1; } });
+const NEAR = .55;                       // тот же вид, но вдвое ближе к глазу: не протыкает стены
 export const POSE = {
   meter: { s: 1.1, k: .62, at: [-.2, -.235, -.46], rot: [-.28, .3, .05] },
   gun: { s: 1.7, k: .62, at: [.17, -.15, -.46], rot: [.02, .06, 0] },
@@ -9,7 +10,7 @@ export const POSE = {
 export function makeHands(lcdT) {
   const out = {};
   for (const [k, prop] of [['meter', 'retro_multimeter'], ['gun', 'service_pistol']]) {
-    const P = POSE[k], m = new THREE.Group(), b = propMesh(prop); held(b); b.scale.setScalar(P.s); m.add(b); m.position.set(...P.at); m.rotation.set(...P.rot); m.scale.setScalar(P.k); m.userData.P = P; out[k] = m;
+    const P = POSE[k], m = new THREE.Group(), b = propMesh(prop); held(b); b.scale.setScalar(P.s); m.add(b); m.position.set(...P.at); m.rotation.set(...P.rot); m.scale.setScalar(P.k * NEAR); m.userData.P = P; out[k] = m;
     if (k === 'gun') b.rotation.y = Math.PI / 2; else { const scr = new THREE.Mesh(new THREE.PlaneGeometry(.112 * P.s, .055 * P.s), new THREE.MeshBasicMaterial({ map: lcdT, color: 0xb8b8b8 })); scr.position.set(0, .185 * P.s, .0302 * P.s); m.add(scr); }
   }
   return out;
@@ -24,6 +25,6 @@ export class Float {                      // одна пружина на каж
     for (let i = 0; i < n; i++) { spring(s.yaw, o.dx, 150, 15, h); spring(s.pit, o.dy, 150, 15, h); spring(s.side, o.side, 70, 11, h); spring(s.run, o.run, 60, 13, h); spring(s.kick, 0, 260, 19, h); spring(s.up, 0, 210, 17, h); spring(s.twist, 0, 190, 15, h); spring(s.show, o.hide ? 1 : 0, 85, 14, h); }
     const a = o.calm ? .35 : 1, e = P.at[0] < 0 ? -1 : 1, b = o.bob * a, w = Math.sin(o.ph), w2 = Math.abs(Math.cos(o.ph)), r = s.run.x;
     m.position.set(P.at[0] * o.fit + s.yaw.x * .09 + s.side.x * -.016 + w * .013 * b - e * r * .035, P.at[1] + s.pit.x * .08 - w2 * .017 * b + Math.sin(t * 1.25 + e) * .0045 * a - r * .045 + s.up.x * .008 - s.show.x * .4, P.at[2] + s.kick.x * .055 + Math.sin(t * .9) * .002 * a);
-    m.rotation.set(P.rot[0] + s.pit.x * .55 + s.up.x * .085 - r * .32 - s.show.x * .9 + w2 * .02 * b, P.rot[1] + s.yaw.x * .7 + e * r * .42 + Math.sin(t * .7 + e) * .012 * a, P.rot[2] + s.yaw.x * .5 - s.side.x * .05 + s.twist.x * .03 + w * .03 * b + e * r * .12); m.visible = s.show.x < .97;
+    m.position.multiplyScalar(NEAR); m.rotation.set(P.rot[0] + s.pit.x * .55 + s.up.x * .085 - r * .32 - s.show.x * .9 + w2 * .02 * b, P.rot[1] + s.yaw.x * .7 + e * r * .42 + Math.sin(t * .7 + e) * .012 * a, P.rot[2] + s.yaw.x * .5 - s.side.x * .05 + s.twist.x * .03 + w * .03 * b + e * r * .12); m.visible = s.show.x < .97;
   }
 }

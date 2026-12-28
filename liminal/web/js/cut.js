@@ -4,7 +4,7 @@ export const SCENES = {
   intro: () => [
     P('Обычный вечер. Ты просто лёг спать.', 'st1', 'bed', 5),
     P('В три часа ночи погас свет.', 'st2', 'dark', 4),
-    P('Проснулся ты не дома.', 'st3', 'wake', 4.6),
+    P('Кровать провалилась. И ты вместе с ней.', 'st28', 'fall', 5.6), P('Проснулся ты не дома.', 'st3', 'wake', 4.6),
     P('Лифт шёл вниз. Рядом стоял робот. Он тоже не помнил, как сюда попал.', 'st4', 'ride', 6),
     P('Это сон. Только выхода из него нет.', 'st5', 'hall', 5),
     P('Снимок твоей комнаты я порвал. Двадцать четыре обрывка, на них код.', 'st6', 'him', 6),
@@ -37,7 +37,7 @@ export class Cut {
       const end = () => { snd?.stop?.(); v.pause(); this.on = null; this.cap.textContent = ''; flash ? flash(done) : done(); };
       const next = now => {
         if (++i >= pages.length || me.skip > 1) return end(); const q = pages[i]; t0 = now; me.skip = 0; v.loop = true;
-        if (v.dataset.c !== q.clip) { v.dataset.c = q.clip; v.onerror = () => { if (v.dataset.f !== q.clip) { v.dataset.f = q.clip; v.src = src('ride'); Promise.resolve(v.play()).catch(() => {}); } }; v.src = src(q.clip); } v.currentTime = 0; Promise.resolve(v.play()).catch(() => {}); if (!this.set.shake) v.animate([{ opacity: 0, transform: 'scale(1.05)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 700, easing: 'cubic-bezier(.16,1,.3,1)' });
+        if (v.dataset.c !== q.clip) { v.dataset.c = q.clip; v.onerror = () => { if (v.dataset.f !== q.clip) { v.dataset.f = q.clip; v.src = src('ride'); Promise.resolve(v.play()).catch(() => {}); } }; v.src = src(q.clip); } v.currentTime = 0; Promise.resolve(v.play()).catch(() => {}); { const X = { bed: ['breath', .5], dark: ['click', 1.6], fall: ['creak1', 2.2], wake: ['gasp1', 1.4], guest: ['rattle', .8], face: ['ceramic', .8], him: ['tack', 1] }[q.clip], A = this.a; if (X && this.last !== q) { this.last = q; A.play(X[0], { dry: 1, g: X[1], dur: 4 }); if (q.clip === 'fall') { A.play('slam2', { dry: 1, g: 1.8, delay: 1.7, rate: .6 }); A.play('gasp2', { dry: 1, g: 1.4, delay: 2 }); A.play('wind', { dry: 1, g: 2.2, delay: 2.4, dur: 3, rate: 1.7 }); A.play('roar3', { dry: 1, g: .5, delay: 2.4, rate: .45, dur: 3 }); } } } if (!this.set.shake) v.animate([{ opacity: 0, transform: 'scale(1.05)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 700, easing: 'cubic-bezier(.16,1,.3,1)' });
         this.cap.textContent = q.t; this.cap.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 600, easing: 'ease-out' }); snd?.stop?.(); snd = this.a.play('l_' + q.v, { dry: 1, g: 1.1, wet: .25, delay: .45 });
         const n = new Image(); void n; if (pages[i + 1] && pages[i + 1].clip !== q.clip) fetch(src(pages[i + 1].clip)).catch(() => {});
       };
