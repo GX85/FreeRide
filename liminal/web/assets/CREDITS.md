@@ -49,6 +49,28 @@ ambientCG (ambientcg.com): Carpet013, Fabric026, Fabric030, OfficeCeiling001, Wa
 - sting1: №578382, «Shock Stab 12»
 - sting2: №578370, «Spooky Sting»
 - sting3: №440481, «Morph transforms sound effect 31.wav»
+- step_wood: №764473, «Footsteps on wood»
+- step_metal: №698697, «Footsteps on Metal»
+- step_snow: №261615, «snow.wav»
+- step_gravel: №509253, «walking_in_gravel.wav»
+- gun2: №402789, «Small pistol gunshot indoors»
+- dry: №881271, «Empty Weapon Dry Fire»
+- drawer: №486081, «Foley_Furniture_Drawer_Wood_Open.wav»
+- servo: №740246, «Servo 8»
+- metro: №398862, «170719_StockholmMetro_Aspudden_EXarrive_F.wav»
+- pop: №266981, «Balloon pop»
+- dive: №875512, «Ambient Deep Bubbly Rumble Loop»
+- swim: №637957, «water movements swimming around small splashes random.flac»
+- ceramic: №565642, «Plate Break 1.wav»
+- flesh: №762900, «Gore_Physical tear»
+- static: №717474, «Shortwave radio FX001»
+- wind: №524287, «Ambience: Forest Lake at Night»
+- pool: №702392, «Swimming pool - calm atmosphere»
+- hall: №411914, «Laundry Room Ambience»
+- pick: №493505, «Clothes Rustling Movement 13_22»
+- sit: №654189, «sitting on a squeaky chair.mp3»
+- pant: №788056, «Masked_Breathing_Loop»
+- shell: №620929, «empty shotgun shells/casings hitting ground bouncing»
 - drone1: №452999, «Postapocalyptic Drone»
 - drone2: №560618, «Dark Ghost House»
 - scratch: №655451, «Scratching sfx.mp3»

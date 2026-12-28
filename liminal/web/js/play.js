@@ -9,14 +9,15 @@ export const TOYPROPS = [...CANS, HEAVY];
 const WHAT = { russian_food_cans_01: 'банку', pot_enamel_01: 'кастрюлю', bleach_bottle: 'бутылку', rubber_duck_toy: 'уточку', wooden_bucket_01: 'ведро', [HEAVY]: 'огнетушитель' };
 const once = (t, f, o) => ({ t, f: (T, a) => { a.dead = 1; f(T, a, T.G); }, ...o }), many = (t, f, o) => ({ t, f: (T, a) => f(T, a, T.G), ...o });
 const SEARCH = once('Порыться', (T, o) => T.loot(o)), HALL = { ...SEARCH, hall: 1 }, TAKE = many(o => 'Взять ' + WHAT[o.n], (T, o) => T.take(o.n, o)), SHOVE = many('Толкнуть', (T, o) => T.shove(o, .7)), BED = many('Залезть под кровать', (T, o) => T.under(o));
+const UNDER = many('Спрятаться под стол', (T, o) => T.under(o)), BEHIND = many('Спрятаться внутри', (T, o) => T.under(o));
 const REST = many('Сесть', (T, o) => T.sit(o));
 const SEAT = { ArmChair_01: .42, sofa_02: .42, painted_wooden_sofa: .44, painted_wooden_bench: .44, Rockingchair_01: .42, plastic_monobloc_chair_01: .42, SchoolChair_01: .42, painted_wooden_chair_01: .44, wheelchair_01: .48 }, SOFT = ['Мягко. Пахнет чужим.', 'Сиденье тёплое.', 'Минуту. Одну минуту.', 'Отсюда видно дверь. Хорошо.'];
 const PHOTO = once('Перевернуть фото', (T, o, G) => { G.audio.play('knock2', { at: at(o), g: .5, rate: 1.8, dur: .2 }); G.panic(.1); G.say(pick([`На фото ${G.name}. Снято со спины.`, 'На фото моя кухня. Меня на ней нет.', 'Лица выцарапаны. Одно оставили.', 'Семья. Пятеро. У шестого длинные руки.', `На обороте: «${G.name}, не ходи дальше».`, 'Фото этого коридора. Дверь за мной открыта.']), 4); });
 const BOOK = once('Достать книгу', (T, o, G) => { G.audio.play('step_grass', { at: at(o), g: .7, rate: 1.4, dur: .3 }); G.say(pick(['Сказка без конца. Последний лист вырван.', 'Дневник. «Сегодня он опять стоял у кровати».', 'Раскраска. Закрашены только окна.', 'Азбука. На каждой букве одно и то же слово: сдавайся.', 'Телефонный справочник. Во всём городе один номер.']), 4.4); if (Math.random() < .3) T.loot(o); });
 const TAP = many(o => o.on ? 'Закрыть кран' : 'Открыть кран', (T, o, G) => { o.on = !o.on; G.audio.play(o.on ? 'splash' : 'creak2', { at: at(o), g: .8, dur: o.on ? 1.4 : .3, rate: 1.2 }); if (o.on) { G.fear.noise(o.x, o.z, 14); if (!o.said) { o.said = 1; G.say(pick(['Вода бурая. Потом прозрачная. Потом тёплая.', 'Из крана идут волосы.', 'В трубе кто-то считает.']), 3.4); G.panic(.12); } } });
 export const USE = {
-  metal_trash_can: SEARCH, cardboard_box_01: SEARCH, vintage_suitcase: SEARCH, trashbag: SEARCH, metal_tool_chest: SEARCH, tool_cart: SEARCH, industrial_storage_cart: SEARCH, steel_frame_shelves_03: SEARCH, worn_metal_rack: SEARCH, SchoolDesk_01: SEARCH, '#lockers': SEARCH, '#boiler': SEARCH, potted_plant_01: { ...SEARCH, t: 'Порыться в земле' }, potted_plant_02: { ...SEARCH, t: 'Порыться в земле' }, covered_car: { ...SEARCH, t: 'Заглянуть под чехол' }, rubber_boots: { ...SEARCH, t: 'Заглянуть в сапоги' },
-  drawer_cabinet: HALL, GothicCommode_01: HALL, vintage_wooden_drawer_01: HALL, painted_wooden_cabinet: HALL, painted_wooden_cabinet_02: HALL, painted_wooden_nightstand: HALL, metal_office_desk: HALL, GothicCabinet_01: HALL, vintage_cabinet_01: HALL,
+  metal_trash_can: SEARCH, cardboard_box_01: SEARCH, vintage_suitcase: SEARCH, trashbag: SEARCH, metal_tool_chest: SEARCH, tool_cart: SEARCH, industrial_storage_cart: SEARCH, steel_frame_shelves_03: SEARCH, worn_metal_rack: SEARCH, '#lockers': SEARCH, '#boiler': SEARCH, potted_plant_01: { ...SEARCH, t: 'Порыться в земле' }, potted_plant_02: { ...SEARCH, t: 'Порыться в земле' }, rubber_boots: { ...SEARCH, t: 'Заглянуть в сапоги' },
+  drawer_cabinet: HALL, GothicCommode_01: HALL, vintage_wooden_drawer_01: HALL, painted_wooden_cabinet: HALL, painted_wooden_cabinet_02: HALL, painted_wooden_nightstand: HALL, SchoolDesk_01: UNDER, metal_office_desk: UNDER, dining_table: UNDER, WoodenTable_01: UNDER, round_wooden_table_01: UNDER, chinese_console_table: UNDER, GothicCabinet_01: BEHIND, vintage_cabinet_01: BEHIND, covered_car: { ...UNDER, t: 'Залезть под машину' },
   russian_food_cans_01: TAKE, pot_enamel_01: TAKE, bleach_bottle: TAKE, rubber_duck_toy: TAKE, wooden_bucket_01: TAKE, [HEAVY]: TAKE,
   GothicBed_01: BED, vintage_day_bed: BED, old_bed_frame: BED,
   wheelchair_01: REST, Rockingchair_01: REST, plastic_monobloc_chair_01: REST, SchoolChair_01: REST, painted_wooden_chair_01: REST, WetFloorSign_01: { ...SHOVE, t: 'Пнуть' }, old_military_compressor: { ...SHOVE, t: 'Пнуть' },
@@ -56,7 +57,7 @@ export class Toys {
     if (!b) { const v = new THREE.Vector3(); for (const q of this.w.dream?.balls || []) if (!q.dead && this.ballAt(q, v) && Math.hypot(v.x - p.x, v.z - p.z) < 1.5) return { t: 'Лопнуть шарик', f: () => this.pop(q) }; return null; } const u = USE[b.n] || TOUCH; return { t: typeof u.t === 'function' ? u.t(b) : u.t, o: b, f: () => { u.f(this, b); if (b.wait) b.wait += performance.now() / 1000; } };
   }
   // сесть: камера плавно опускается на сиденье и смотрит туда же, куда спинка
-  sit(o) {
+  sit(o) { this.G.audio.play('sit', { dry: 1, g: .5, dur: 1.6 });
     const { G, L } = this, p = G.p; let fx = Math.sin(o.r), fz = Math.cos(o.r); if ((p.x - o.x) * fx + (p.z - o.z) * fz < 0 && !L.hit(p.x, p.z, .2) && L.hit(o.x + fx * .8, o.z + fz * .8, .2)) { fx = -fx; fz = -fz; }
     p.sit = { o, x: o.x + fx * .06, z: o.z + fz * .06, y: o.y + SEAT[o.n], yaw: Math.atan2(-fx, -fz), bx: p.x, bz: p.z, t: 0 }; p.crouch = false; p.vx = p.vz = 0; G.audio.play('step_carpet', { dry: 1, g: 1.4, rate: .6 }); if (/chair|bench|sofa/i.test(o.n)) G.audio.creak([o.x, .5, o.z], .8, .25); if (Math.random() < .5) G.say(pick(SOFT), 2.4);
   }
@@ -64,7 +65,7 @@ export class Toys {
   // ---------- шарики ----------
   ballAt(b, v = new THREE.Vector3()) { return v.copy(b.at).applyMatrix4(b.m.matrixWorld); }
   pop(b) {
-    if (b.dead) return; b.dead = 1; const { G } = this, q = this.ballAt(b), a = q.toArray(); b.m.visible = false; G.audio.hit({ at: a, f: 2600, type: 'bandpass', q: .5, d: .07, g: 2.6, tone: 210, tg: 1.4, slide: .3, atk: .0005, wet: .9 }); G.fear.noise(q.x, q.z, 34); G.haunt.hear(q.x, q.z);
+    if (b.dead) return; b.dead = 1; const { G } = this, q = this.ballAt(b), a = q.toArray(); b.m.visible = false; G.audio.play('pop', { at: a, g: 2, rate: .85 + Math.random() * .3, wet: .9, ref: 4 }); G.fear.noise(q.x, q.z, 34); G.haunt.hear(q.x, q.z);
     for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(this.rag ||= new THREE.CircleGeometry(.07, 5), new THREE.MeshStandardMaterial({ color: b.c, side: 2, roughness: .4 })); m.position.copy(q); m.scale.set(rnd(.4, 1.2), rnd(.4, 1.2), 1); this.w.root.add(m); (this.bits ||= []).push({ m, t: 0, v: new THREE.Vector3(rnd(-3, 3), rnd(-.5, 3.4), rnd(-3, 3)), w: [rnd(-14, 14), rnd(-14, 14)] }); }
     if (Math.random() < .2) G.say(pick(['Хлопок слышали все.', 'Внутри был чей-то вдох.', 'Он обернулся. Где-то там.']), 2.6);
   }
@@ -72,8 +73,8 @@ export class Toys {
   later(t, f) { this.q.push({ t, f }); }
   // ---------- находки ----------
   loot(o) {
-    const { G } = this, q = Math.random(), p = at(o); G.audio.play('scratch', { at: p, g: .9, dur: .45 }); G.fear.noise(o.x, o.z, 6);
-    if (q < .21) G.give('bat'); else if (q < .3) G.give('tape'); else if (q < .4) G.give('heal'); else if (q < .57 && !this.held) this.take(pick(CANS)); else if (q < .7) G.give('note'); else if (q < .79) { G.fear.rat(o.x, o.z); G.audio.play('scream3', { at: p, g: .35, rate: 2.6, dur: .4 }); G.shake(.35); G.panic(.3); } else if (q < .87) { G.say(pick(['Там чьи-то волосы.', 'Зубы. Детские. Много.', 'Мой пропуск. Я его не терял.']), 2.8); G.panic(.15); } else G.say('Пусто.', 1.4);
+    const { G } = this, q = Math.random(), p = at(o); G.audio.play(/cabinet|Cabinet|Commode|drawer|night|desk/.test(o.n) ? 'drawer' : 'pick', { at: p, g: 1 }); G.audio.play('scratch', { at: p, g: .5, dur: .45 }); G.fear.noise(o.x, o.z, 6);
+    if (o.n !== '#sink' && Math.random() < .3) G.give('ammo'); else if (q < .21) G.give('bat'); else if (q < .3) G.give('tape'); else if (q < .4) G.give('heal'); else if (q < .57 && !this.held) this.take(pick(CANS)); else if (q < .7) G.give('note'); else if (q < .79) { G.fear.rat(o.x, o.z); G.audio.play('scream3', { at: p, g: .35, rate: 2.6, dur: .4 }); G.shake(.35); G.panic(.3); } else if (q < .87) { G.say(pick(['Там чьи-то волосы.', 'Зубы. Детские. Много.', 'Мой пропуск. Я его не терял.']), 2.8); G.panic(.15); } else G.say('Пусто.', 1.4);
   }
   take(n, o) {
     const { G } = this; if (this.held) this.drop(); if (o) { o.dead = 1; if (o.o) o.o.visible = false; else for (const [m, i] of o.im) { m.setMatrixAt(i, ZERO); m.instanceMatrix.needsUpdate = true; } }
@@ -81,7 +82,7 @@ export class Toys {
   }
   drop() { this.G.gfx.cam.remove(this.held.m); this.held = null; this.G.ui?.(); }
   throw() {
-    const { G } = this, h = this.held; if (!h || !G.free || G.p.hide) return false; this.drop(); const c = G.gfx.cam, d = c.getWorldDirection(new THREE.Vector3()), p = c.position.clone().addScaledVector(d, .45), v = d.multiplyScalar(h.n === HEAVY ? 8.5 : 11.5); v.y += 2; h.m.position.copy(p); h.m.scale.setScalar(Math.min(1.6, 1 / h.k)); h.m.traverse(a => a.material?.color.multiplyScalar(3.3)); this.w.root.add(h.m); this.fly.push({ ...h, p, v, t: 0, hits: 0, spin: rnd(4, 11) }); G.audio.hit({ dry: 1, f: 700, type: 'bandpass', d: .16, g: .25 }); return true;
+    const { G } = this, h = this.held; if (!h || !G.free || G.p.hide) return false; this.drop(); const c = G.gfx.cam, d = c.getWorldDirection(new THREE.Vector3()), p = c.position.clone().addScaledVector(d, .45), v = d.multiplyScalar(h.n === HEAVY ? 8.5 : 11.5); v.y += 2; h.m.position.copy(p); h.m.scale.setScalar(Math.min(1.6, 1 / h.k)); h.m.traverse(a => a.material?.color.multiplyScalar(3.3)); this.w.root.add(h.m); this.fly.push({ ...h, p, v, t: 0, hits: 0, spin: rnd(4, 11) }); G.audio.play('pick', { dry: 1, g: .8 }); return true;
   }
   // ---------- шум ----------
   play(o, kind, t, text) { const { G } = this; if (this.lure?.o === o) { this.lure = null; o.on = 0; G.audio.play('click', { at: at(o), g: 1.4 }); return; } if (this.lure) this.lure.o.on = 0; o.on = 1; this.lure = { o, kind, t, k: 0, i: 0 }; G.audio.play('click', { at: at(o), g: 1.4 }); if (text) G.say(text, 2.8); }

@@ -38,7 +38,7 @@ export class Fear {
       c.getWorldDirection(fw); side.crossVectors(fw, V(0, 1, 0)).normalize(); H.headAt.copy(c.position).addScaledVector(fw, d); H.headAt.y += Math.sin(t * 57) * .012;
       H.yaw = Math.atan2(-fw.x, -fw.z); H.pos.set(H.headAt.x + fw.x * .12, H.headAt.y - 1.95, H.headAt.z + fw.z * .12); H.look.copy(c.position);
       for (const [i, e] of [[0, 1], [1, -1]]) H.reach[i].copy(c.position).addScaledVector(side, e * -(.36 - .135 * k)).addScaledVector(fw, .36).add(V(0, -.5 + .35 * k + e * .02, 0));
-      H.open = t > .12 ? 1 : 0; if (t > .3 && !H.rip) H.crackle(22, c.position); H.rip = t > .3 ? 1 : 0; H.gy = G.p.y; H.grip = Math.min(1, t * 2); G.dark = 1; if (G.buddy.m) G.buddy.m.visible = false; H.tilt = Math.sin(Math.floor(t * 12) * 7) * .2; H.update(dt); }
+      H.open = t > .12 ? 1 : 0; if (t > .3 && !H.rip) { H.crackle(22, c.position); G.audio.play('ceramic', { dry: 1, g: 1.1, rate: .75 }); G.audio.play('flesh', { dry: 1, g: 1.2, rate: .8 }); } H.rip = t > .3 ? 1 : 0; H.gy = G.p.y; H.grip = Math.min(1, t * 2); G.dark = 1; if (G.buddy.m) G.buddy.m.visible = false; H.tilt = Math.sin(Math.floor(t * 12) * 7) * .2; H.update(dt); }
     H.rip = 0; H.rp = 0; H.visible = false; H.reach = null; H.headAt = null; H.glue = 0; G.popLow = 0; G.dark = 0; if (G.buddy.m) G.buddy.m.visible = true; G.fx.drop = 0; G.fx.fov = fo; G.blackout(.35);
   }
   spotAhead(min, max) { const { p } = this.G, L = this.level, fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw), t = L.ray(p.x, p.z, fx, fz, max); if (t < min) return null; const d = Math.max(min, t - .6); return [p.x + fx * d, p.z + fz * d, d]; }

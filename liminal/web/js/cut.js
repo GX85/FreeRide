@@ -37,7 +37,7 @@ export class Cut {
       const end = () => { snd?.stop?.(); v.pause(); this.on = null; this.cap.textContent = ''; flash ? flash(done) : done(); };
       const next = now => {
         if (++i >= pages.length || me.skip > 1) return end(); const q = pages[i]; t0 = now; me.skip = 0; v.loop = true;
-        if (v.dataset.c !== q.clip) { v.dataset.c = q.clip; v.src = src(q.clip); } v.currentTime = 0; Promise.resolve(v.play()).catch(() => {}); if (!this.set.shake) v.animate([{ opacity: 0, transform: 'scale(1.05)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 700, easing: 'cubic-bezier(.16,1,.3,1)' });
+        if (v.dataset.c !== q.clip) { v.dataset.c = q.clip; v.onerror = () => { if (v.dataset.f !== q.clip) { v.dataset.f = q.clip; v.src = src('ride'); Promise.resolve(v.play()).catch(() => {}); } }; v.src = src(q.clip); } v.currentTime = 0; Promise.resolve(v.play()).catch(() => {}); if (!this.set.shake) v.animate([{ opacity: 0, transform: 'scale(1.05)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 700, easing: 'cubic-bezier(.16,1,.3,1)' });
         this.cap.textContent = q.t; this.cap.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 600, easing: 'ease-out' }); snd?.stop?.(); snd = this.a.play('l_' + q.v, { dry: 1, g: 1.1, wet: .25, delay: .45 });
         const n = new Image(); void n; if (pages[i + 1] && pages[i + 1].clip !== q.clip) fetch(src(pages[i + 1].clip)).catch(() => {});
       };
