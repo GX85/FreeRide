@@ -1,0 +1,7 @@
+(event `self.Zone.OnComponentBeginOverlap`
+  (params (OverlappedComponent) (OtherActor) (OtherComp) (OtherBodyIndex) (bFromSweep) (SweepResult))
+  (bind (_pawn _ok) (cast `Pawn` OtherActor :!pure true))
+  (if (and _ok (`Actor.HasAuthority`))
+    (`Actor.K2_DestroyActor`)))
+(event `self.ReceiveDestroyed`
+  (`KismetSystemLibrary.PrintString` :`InString` "Кусок рисунка найден. Все в лифт." :`Duration` 5.0))

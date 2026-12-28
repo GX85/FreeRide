@@ -1,0 +1,18 @@
+(event `self.Zone.OnComponentBeginOverlap`
+  (params (OverlappedComponent) (OtherActor) (OtherComp) (OtherBodyIndex) (bFromSweep) (SweepResult))
+  (bind (_pawn _ok) (cast `Pawn` OtherActor :!pure true))
+  (if (and _ok (and (`Actor.HasAuthority`) (not (`self.Busy`))))
+    (bind _left (`GameplayStatics.GetAllActorsOfClass` :`ActorClass` "/Game/Liminal/Blueprints/BP_Piece.BP_Piece_C"))
+    (if (> (`KismetArrayLibrary.Array_Length` _left) 0)
+      (`KismetSystemLibrary.PrintString` :`InString` "Лифт не поедет, пока вы не нашли кусок рисунка." :`Duration` 4.0)
+      (else
+        (bind _in (`PrimitiveComponent.GetOverlappingActors` :`self` (`self.Zone`) :`ClassFilter` "/Script/Engine.Pawn"))
+        (if (< (`KismetArrayLibrary.Array_Length` _in) (`GameplayStatics.GetNumPlayerStates`))
+          (`KismetSystemLibrary.PrintString` :`InString` "Ждём остальных. Лифт едет, когда внутри все." :`Duration` 4.0)
+          (else
+            (set `self.Busy` true)
+            (`KismetSystemLibrary.Delay` :`Duration` 2.5)
+            (if (`KismetSystemLibrary.IsStandalone`)
+              (`GameplayStatics.OpenLevel` :`LevelName` (`self.NextLevel`))
+              (else
+                (`KismetSystemLibrary.ExecuteConsoleCommand` :`Command` (`KismetStringLibrary.Concat_StrStr` "servertravel /Game/Liminal/Maps/" (`KismetStringLibrary.Conv_NameToString` (`self.NextLevel`))))))))))))
