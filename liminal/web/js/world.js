@@ -112,6 +112,8 @@ export class World {
   shell() {
     const L = this.l, d = L.def, W = L.W, H = L.H, gl = GLOSS[FL(d)] || 0, base = { wallpaper: 'wood', paint: 'wood', plaster: 'white', panel: 'panel', marble: 'marble', concrete: 'concrete', drape: 'wood' };
     const zs = { 0: [d.wall, FL(d), d.ceil], 1: ['wallpaper', 'carpet', 'plaster'], 2: [d.wall, 'grass', null], 3: ['panel', 'lino', 'panel'], 10: [d.wall, 'concretef', null], ...ZONE }, dr = d.gen === 'dream';
+    // комнаты отделаны как сам этаж: отдельных жёлтых коробок посреди школы или бассейна нет. 9 это белая комната по сюжету
+    if (!dr) for (const k of [1, 3, 4, 5, 6, 7, 8]) zs[k] = [zs[0][0], zs[0][1], zs[0][2] ?? 'plaster'];
     for (let cz = 0; cz < H; cz += CH) for (let cx = 0; cx < W; cx += CH) {
       const B = {}, put = (n, k, q, u, nx, ny, nz) => { const b = B[n + '|' + k] ||= { p: [], u: [], n: [], i: [], c: [] }, s = b.p.length / 3; if (n === 'siding') { const c = L.tint(q[0], q[2]); b.c.push(...c, ...c, ...c, ...c); } b.p.push(...q); b.u.push(...u); for (let a = 0; a < 4; a++) b.n.push(nx, ny, nz); b.i.push(s, s + 1, s + 2, s, s + 2, s + 3); };
       const x1 = Math.min(W, cx + CH), z1 = Math.min(H, cz + CH);
