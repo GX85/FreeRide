@@ -5,11 +5,11 @@
 <title>The Liminal Traveller</title>
 <meta name="claude:search" content="The Liminal Traveller: играбельный лиминальный хоррор от первого лица в браузере. Кампания из семи глав и пятидесяти этажей, три слота сохранений, достижения, игра с геймпада. На каждом этаже своё задание. По всем этажам стоят телевизоры с Фокусником: посмотришь слишком долго, включится сирена и он вылезет. Катсцены нарисованы как детские рисунки. Похоже на Backrooms, dreamcore, аналоговый хоррор.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pangolin&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Oswald:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light;--ink:#170d09;--soft:#3e2c20;--red:#7d130e;--blue:#223a66;--sheet:#b8ab8b;--bone:#e9dfc6;--paper:none}
+:root{color-scheme:dark;--ink:#ece7dd;--soft:#a59d90;--red:#b3261b;--hot:#ff6a55;--blue:#8fb4e6;--sheet:rgba(11,11,12,.86);--bone:#f0ebe1;--paper:none;--line:rgba(236,231,221,.16);--h:Oswald,'Arial Narrow',sans-serif}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0;background:#040302;color:var(--ink);font:19px/1.35 Pangolin,"Comic Sans MS",cursive;overflow:hidden;-webkit-font-smoothing:antialiased}
+html,body{height:100%;margin:0;background:#040302;color:var(--ink);font:17px/1.45 "Golos Text",system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
 canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 button,input,select{font:inherit;color:inherit;background:none;border:0;border-radius:0;padding:0;margin:0}
 button{cursor:pointer;text-align:left}
@@ -128,6 +128,30 @@ body.lite .boil,body.lite #say.him{filter:none}body.lite #wires path{display:non
 #side{margin-top:9px;font-size:16px;line-height:1.3;color:#f4e8c8;text-shadow:0 0 6px #000,0 1px 3px #000;max-width:300px}#side .ok{opacity:.55}#osd.touch #side{font-size:13px;margin-top:5px}#bh{margin-top:9px;font-size:15px;color:#f4e8c8;opacity:.75;text-shadow:0 0 6px #000,0 1px 3px #000}#bh b{font-weight:400;padding:0 6px;border:1px solid currentColor;border-radius:4px}#osd.touch #bh,body.pad #bh{display:none}#gpu{font-size:15px;opacity:.8;margin:0}
 #bolt{position:fixed;inset:0;z-index:30;display:none;place-items:center;padding:14px;background:rgba(5,4,3,.62)}#bolt.on{display:grid}#b-w{width:min(620px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:18px 22px;color:var(--ink);background:var(--sheet) var(--paper) center/cover;box-shadow:0 12px 50px #000;font-size:18px;line-height:1.3}#b-w h2{margin:0;color:var(--red);font-weight:400;font-size:28px;line-height:1}#b-w p{margin:0}#b-l{flex:1 1 auto;min-height:70px;max-height:36vh;overflow:auto}#b-l p{margin:0 0 6px;overflow-wrap:anywhere}#b-l b{color:var(--red);font-weight:400}#b-s,#b-h{font-size:16px;opacity:.85}#b-s:empty,#b-h:empty{display:none}#b-q,#b-f{display:flex;flex-wrap:wrap;gap:8px}#b-i{flex:1 1 180px;min-width:0;font:inherit;padding:9px 12px;color:var(--ink);background:rgba(255,250,232,.6);border:2px solid var(--ink)}#b-w button{font:inherit;padding:8px 13px;min-height:42px;color:var(--ink);background:rgba(255,250,232,.4);border:2px solid var(--ink);cursor:pointer}#b-w button:hover{background:rgba(255,250,232,.8)}#b-w button[hidden]{display:none}#b-x{text-align:center}#b-m.rec{background:#a3201a!important;color:#fff6df}#t-b{right:calc(var(--r) + 120px);top:calc(var(--t) + 158px)}
 @media(max-height:460px){#b-w{padding:10px 16px;gap:6px;font-size:16px}#b-h,#b-w h2{display:none}#b-l{min-height:44px}}
+/* вид: тёмное стекло, тонкие линии, никаких рисунков */
+.boil,#say.him{filter:none}h1,h2,#lt,#br-n,#d-t,#edge,#todo b,#cp{font-family:var(--h);font-weight:500;letter-spacing:.01em}
+#menu h1{text-transform:uppercase;font-weight:600;line-height:1;letter-spacing:.03em}#menu h1 span+span{margin-left:0;color:var(--hot)}
+.side,.sheet,#q{transform:none;border-radius:4px;box-shadow:0 30px 90px rgba(0,0,0,.7),inset 0 0 0 1px var(--line);backdrop-filter:blur(14px)}.side{transform:translateY(-50%)}.sheet{transform:translate(-50%,-50%)}
+.btn,.list button,.go,.back,#cs,.opts button,.floors button,#pd button,#osk button,#ask button,#act{border:1px solid var(--line);border-radius:3px;background:rgba(255,255,255,.05);color:var(--ink);font-size:18px;font-weight:500;transition:background .18s,border-color .18s,transform .22s cubic-bezier(.2,.9,.3,1),padding .22s cubic-bezier(.2,.9,.3,1)}
+.list button:first-child,.go{background:var(--red);border-color:transparent;color:#fff}.list button:first-child:hover,.go:hover{background:#d03427}
+.btn:hover,.list button:hover,.back:hover,#cs:hover,.list button:focus-visible,.floors button:hover,.floors button:focus-visible,#pd button:hover{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.4)}.list button:hover{padding-left:26px}.list button:first-child:focus-visible{background:#d03427}
+.opts button:hover,.opts button:focus-visible{background:rgba(255,255,255,.12)}.opts button[aria-pressed=true]{background:var(--red);color:#fff;border-color:transparent}.opts button[aria-pressed=true] small{color:#ffe1da}
+.opts.many button::before,.set input{border:2px solid currentColor;border-radius:3px}.set{border-bottom:1px solid var(--line);font-size:18px;min-height:54px}.set select{color:var(--ink);font-size:17px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:3px;padding:0 10px}.set option{background:#141416;color:var(--ink)}.set small{font-size:14px}
+#q-i{color:#fff;border-bottom:2px solid var(--ink);caret-color:var(--hot)}#q-i::placeholder{color:rgba(236,231,221,.4)}
+.floors b,#br-t,#pd-v,#d-t,#credits b{color:var(--hot)}.floors b{font-family:var(--h)}.floors .has{background:rgba(143,180,230,.16)}.floors .here{border:1px solid var(--blue)}.floors small{font-size:14px}
+#brc,#mm{border:1px solid rgba(255,255,255,.28);border-radius:4px}#pz button,#pz i{background-color:rgba(255,255,255,.05)}#pz i{border:1px dashed var(--line)}#pd-v{border-bottom:2px solid var(--ink)}#pd button{font-size:26px}
+#load{background:#000}#load video,#cut video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#load::after,#cut::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 55%,rgba(0,0,0,.8)),radial-gradient(transparent 55%,rgba(0,0,0,.55))}
+#lt,#ll,#lh,#cp,#cs,#lb{z-index:1}#lt{text-align:left;left:clamp(20px,5vw,80px);top:auto;bottom:clamp(120px,21vh,210px);font-size:clamp(34px,5vw,72px);color:#fff}#lt small{display:block;font:500 16px "Golos Text",sans-serif;letter-spacing:.02em;color:var(--hot);margin-bottom:8px}
+#lh{position:absolute;left:clamp(20px,5vw,80px);bottom:clamp(58px,9vh,110px);max-width:min(620px,86vw);min-height:3em;font-size:18px;color:#e6e0d5;transition:opacity .45s,transform .45s}#lh.off{opacity:0;transform:translateY(8px)}
+#lb{position:absolute;left:clamp(20px,5vw,80px);right:clamp(20px,5vw,80px);bottom:clamp(28px,4.5vh,50px);height:2px;background:rgba(255,255,255,.18)}#lb i{display:block;height:100%;width:100%;background:var(--hot);transform-origin:0 50%;transform:scaleX(0);transition:transform .5s cubic-bezier(.2,.8,.3,1)}#ll{display:none}
+#cp{color:#fff;font-size:clamp(20px,2.3vw,34px);font-weight:400;text-shadow:0 2px 14px #000,0 0 3px #000;transition:opacity .4s}#cs{background:rgba(0,0,0,.45)}
+#todo{transform:none;border-radius:3px;padding:12px 16px;border-left:3px solid var(--hot);box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:16px}#todo b{color:#fff;font-size:21px}#todo.new{animation:slide .55s cubic-bezier(.2,.9,.3,1)}@keyframes slide{from{opacity:0;transform:translateX(-34px)}}
+#mini{transform:none}#mm-l{border-radius:3px;font-size:15px}#say.him{font-family:var(--h)}#prompt{border-radius:3px;font-size:18px;transition:opacity .18s,transform .25s cubic-bezier(.2,.9,.3,1)}#prompt b{border:1px solid currentColor;border-radius:3px;font-weight:600}#prompt i{height:3px;background:var(--hot)}
+#plan{transform:translate(-50%,-50%)}#touch .ic,#stick,#stick i{border-radius:50%;border-width:1px}#ask b{color:var(--hot)}#toast{border:1px solid var(--line);border-radius:4px;border-left:3px solid var(--hot)}
+.screen.on{animation:fade .35s ease-out}.screen.on .side{animation:in-l .5s cubic-bezier(.16,1,.3,1)}.screen.on .sheet{animation:in-c .42s cubic-bezier(.16,1,.3,1)}@keyframes fade{from{opacity:0}}@keyframes in-l{from{opacity:0;transform:translate(-46px,-50%)}}@keyframes in-c{from{opacity:0;transform:translate(-50%,-47%) scale(.975)}}
+@media (max-width:820px) and (orientation:portrait){.side,#q{transform:none}@keyframes in-l{from{opacity:0;transform:translateY(30px)}}}@media (max-height:520px){.side{transform:none}@keyframes in-l{from{opacity:0;transform:translateX(-30px)}}}
+#wake{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#000;color:#cfc8ba;font:400 clamp(20px,2.4vw,34px) var(--h);letter-spacing:.02em;opacity:0;pointer-events:none;transition:opacity .15s}#wake.on{opacity:1;transition:opacity 2s}
 </style>
 </head>
 <body>
@@ -173,17 +197,17 @@ body.lite .boil,body.lite #say.him{filter:none}body.lite #wires path{display:non
 <section class="screen" id="credits"><div class="side"><h2>Титры</h2>
 <p><b>The Liminal Traveller</b>. Фокусник, его модель, реплики и звуки сделаны для этой игры.</p>
 <p>Предметы: Poly Haven. Поверхности: Poly Haven и ambientCG. Люди: MakeHuman. Звуки: Freesound. Всё под CC0.</p>
-<p>Движок: three.js. Голос: Piper. Шрифт: Pangolin.</p>
+<p>Движок: three.js. Голос: Piper. Шрифты: Golos Text и Oswald.</p>
 <p>Спасибо, что доехали.</p><div class="foot"><button class="go" id="cr-back">В меню</button></div></div></section>
 
 <section class="screen" id="pause"><div class="side"><h2>Он ждёт</h2><div class="list"><button id="b-resume">Вернуться</button><button id="b-bolt">Поболтать с Болтом</button><button id="b-tp">Телепорт на любой этаж</button><button id="b-puz">Рисунок с кодом</button><button id="b-sets">Настройки</button><button id="b-quit">Выйти в меню</button></div>
 <p id="keys">Идти: WASD, бежать: Shift. E: взять, открыть, спрятаться. Левая кнопка мыши или G: кинуть. 1, 2, 3: ответить ему. T: телепорт. Tab: карта. F: фонарь. C: присесть. Q: приём роли. R: дальномер. H: написать Болту. V: сказать ему голосом.</p></div></section>
 
-<section class="screen" id="load"><canvas id="lc"></canvas><div id="lt"></div><div id="ll"></div></section>
+<section class="screen" id="load"><video id="lc" muted loop playsinline preload="auto" src="assets/vid/ride.mp4"></video><div id="lt"></div><p id="lh"></p><div id="lb"><i></i></div><div id="ll"></div></section>
 
 <section class="screen" id="dead"><div class="side"><div id="d-t">Попался</div><p id="d-s"></p><div class="list"><button id="b-tape">Перемотать кассету</button><button id="b-again">Ещё раз с этого этажа</button><button id="b-new">В меню</button></div></div></section>
 
-<section class="screen" id="cut"><canvas id="cc"></canvas><div id="cp"></div><button id="cs">Пропустить</button></section>
+<section class="screen" id="cut"><video id="cc" muted playsinline preload="auto"></video><div id="cp"></div><button id="cs">Пропустить</button></section>
 
 <div id="toast" role="status"></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>

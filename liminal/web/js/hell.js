@@ -21,12 +21,12 @@ export class Hell {
     if (this.warn > 0) { this.warn -= dt; if ((this.tk = (this.tk || 0) - dt) < 0) { this.tk = Math.max(.22, this.warn / 7); G.audio.hit({ dry: 1, g: 0, tone: 58, tg: .8, slide: .6, d: .14 }); } if (this.warn <= 0) { this.come = rnd(80, 110) * (1 - .35 * this.rage); haunt.force(14, 24); if (haunt.st === 'away') this.come = 8; } return; }
     if (!this.night && (this.come -= dt) < 0 && calm) { this.warn = 6; this.tk = 0; G.audio.play('laugh', { dry: 1, g: .35, rate: .6, dur: 2 }); G.buddy.mode === 'stay' ? G.say(one(['Сирена. Он идёт.', 'Пол дрожит. Он идёт.']), 4) : G.buddy.talk(one(WARN), 4.5); return; }
     if ((this.t -= dt) > 0 || !calm || fear.hunted || p.hide || G.safe > 0 || G.busyHands) return;
-    this.t = (this.night ? rnd(8, 15) : rnd(17, 30)) * (1 - .4 * this.rage); const E = ['turn', 'mimic', 'closer', 'closer', 'dark', 'crawl'].filter(k => k !== this.last && (k !== 'mimic' || G.buddy.mode !== 'stay')), k = this.last = one(E), self = this; fear.busy = true; G.stats.scares++; fear.run((function* () { yield* self[k](); G.lightsOut = G.dark = 0; G.spotK = 1; G.audio.mute(1, .1); fear.busy = false; })());
+    this.t = (this.night ? rnd(18, 32) : rnd(17, 30)) * (1 - .4 * this.rage); const E = ['turn', 'mimic', 'closer', 'closer', 'dark', 'crawl'].filter(k => k !== this.last && (k !== 'mimic' || G.buddy.mode !== 'stay')), k = this.last = one(E), self = this; fear.busy = true; G.stats.scares++; fear.run((function* () { yield* self[k](); G.lightsOut = G.dark = 0; G.spotK = 1; G.audio.mute(1, .1); fear.busy = false; })());
   }
   // фон Кошмара: сердце, дыхание за спиной, шёпот по имени
   dread(dt) {
     const { G } = this, m = G.haunt.m, d = m ? Math.hypot(m.x - G.p.x, m.z - G.p.z) : 40; if (!G.free) return;
-    if ((this.hb = (this.hb || 0) - dt) < 0) { this.hb = Math.max(.32, Math.min(1.15, d / 24)); G.audio.hit({ dry: 1, g: 0, tone: 52, tg: .7, slide: .7, d: .12 }); G.audio.hit({ dry: 1, g: 0, tone: 46, tg: .5, slide: .7, d: .1, delay: .14 }); }
+    if ((this.hb = (this.hb || 0) - dt) < 0) { this.hb = Math.max(.32, Math.min(1.15, d / 24)); G.psyche.beat = Math.max(G.psyche.beat, d < 20 ? 1 : .45); G.audio.hit({ dry: 1, g: 0, tone: 52, tg: .7, slide: .7, d: .12 }); G.audio.hit({ dry: 1, g: 0, tone: 46, tg: .5, slide: .7, d: .1, delay: .14 }); }
     if ((this.br = (this.br ?? 12) - dt) < 0) { this.br = rnd(11, 22); G.audio.play('breath', { at: this.behind(.9), g: 1.8, dur: 2.6 }); if (Math.random() < .45) { G.audio.whisper(this.behind(.7), 1.6, 1); G.say(one([`${G.name}…`, `${G.name}, я за тобой.`, `Не прячься, ${G.name}.`]), 2.2, 1); } }
   }
   behind(d) { const b = this.G.fear.spotBehind(d); return [b[0], 1.7, b[1]]; }
@@ -51,5 +51,5 @@ export class Hell {
   // ползёт по потолку над головой
   *crawl() { const { G } = this, { p } = G; G.say('Над головой.', 2.2); for (let i = 0; i < 14; i++) { const a = i * .9; G.audio.play('tack', { at: [p.x + Math.cos(a) * 1.6, 3, p.z + Math.sin(a) * 1.6], g: 1.3, rate: rnd(.8, 1.1), wet: .6 }); if (i % 4 === 0) G.shake(.12); yield .2; } G.audio.mute(.08, .05); yield rnd(1.5, 3); if (Math.random() < .5) return yield* this.jump(); G.audio.mute(1, .05); G.audio.slam([p.x, 3, p.z], 1); G.shake(.6); G.panic(.3); }
   // бросок в лицо без урона: одна жизнь тратится только на настоящую погоню
-  *jump() { const { G } = this; G.lightsOut = G.dark = 0; G.audio.mute(1, .005); if (G.haunt.st !== 'away') return; yield* G.haunt.grab(0); G.fear.busy = true; G.safe = Math.max(G.safe, 3); G.say(one(['Показалось?', 'Он просто пугал. Пока.', 'Сердце. Дыши.']), 3); }
+  *jump() { const { G } = this; if (this.night) return yield* G.psyche.scare(); G.lightsOut = G.dark = 0; G.audio.mute(1, .005); if (G.haunt.st !== 'away') return; yield* G.haunt.grab(0); G.fear.busy = true; G.safe = Math.max(G.safe, 3); G.say(one(['Показалось?', 'Он просто пугал. Пока.', 'Сердце. Дыши.']), 3); }
 }
