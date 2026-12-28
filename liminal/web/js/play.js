@@ -9,7 +9,8 @@ export const TOYPROPS = [...CANS, HEAVY];
 const WHAT = { russian_food_cans_01: 'банку', pot_enamel_01: 'кастрюлю', bleach_bottle: 'бутылку', rubber_duck_toy: 'уточку', wooden_bucket_01: 'ведро', [HEAVY]: 'огнетушитель' };
 const once = (t, f, o) => ({ t, f: (T, a) => { a.dead = 1; f(T, a, T.G); }, ...o }), many = (t, f, o) => ({ t, f: (T, a) => f(T, a, T.G), ...o });
 const SEARCH = once('Порыться', (T, o) => T.loot(o)), HALL = { ...SEARCH, hall: 1 }, TAKE = many(o => 'Взять ' + WHAT[o.n], (T, o) => T.take(o.n, o)), SHOVE = many('Толкнуть', (T, o) => T.shove(o, .7)), BED = many('Залезть под кровать', (T, o) => T.under(o));
-const REST = many('Отдышаться', (T, o, G) => { G.p.st = 1; G.p.winded = false; G.panic(-.4); o.wait = 14; G.audio.play('gasp1', { dry: 1, g: .7 }); G.say(pick(['Мягко. Пахнет чужим.', 'Сиденье тёплое.', 'Минуту. Одну минуту.']), 2.4); });
+const REST = many('Сесть', (T, o) => T.sit(o));
+const SEAT = { ArmChair_01: .42, sofa_02: .42, painted_wooden_sofa: .44, painted_wooden_bench: .44, Rockingchair_01: .42, plastic_monobloc_chair_01: .42, SchoolChair_01: .42, painted_wooden_chair_01: .44, wheelchair_01: .48 }, SOFT = ['Мягко. Пахнет чужим.', 'Сиденье тёплое.', 'Минуту. Одну минуту.', 'Отсюда видно дверь. Хорошо.'];
 const PHOTO = once('Перевернуть фото', (T, o, G) => { G.audio.play('knock2', { at: at(o), g: .5, rate: 1.8, dur: .2 }); G.panic(.1); G.say(pick([`На фото ${G.name}. Снято со спины.`, 'На фото моя кухня. Меня на ней нет.', 'Лица выцарапаны. Одно оставили.', 'Семья. Пятеро. У шестого длинные руки.', `На обороте: «${G.name}, не ходи дальше».`, 'Фото этого коридора. Дверь за мной открыта.']), 4); });
 const BOOK = once('Достать книгу', (T, o, G) => { G.audio.play('step_grass', { at: at(o), g: .7, rate: 1.4, dur: .3 }); G.say(pick(['Сказка без конца. Последний лист вырван.', 'Дневник. «Сегодня он опять стоял у кровати».', 'Раскраска. Закрашены только окна.', 'Азбука. На каждой букве одно и то же слово: сдавайся.', 'Телефонный справочник. Во всём городе один номер.']), 4.4); if (Math.random() < .3) T.loot(o); });
 const TAP = many(o => o.on ? 'Закрыть кран' : 'Открыть кран', (T, o, G) => { o.on = !o.on; G.audio.play(o.on ? 'splash' : 'creak2', { at: at(o), g: .8, dur: o.on ? 1.4 : .3, rate: 1.2 }); if (o.on) { G.fear.noise(o.x, o.z, 14); if (!o.said) { o.said = 1; G.say(pick(['Вода бурая. Потом прозрачная. Потом тёплая.', 'Из крана идут волосы.', 'В трубе кто-то считает.']), 3.4); G.panic(.12); } } });
@@ -18,7 +19,7 @@ export const USE = {
   drawer_cabinet: HALL, GothicCommode_01: HALL, vintage_wooden_drawer_01: HALL, painted_wooden_cabinet: HALL, painted_wooden_cabinet_02: HALL, painted_wooden_nightstand: HALL, metal_office_desk: HALL, GothicCabinet_01: HALL, vintage_cabinet_01: HALL,
   russian_food_cans_01: TAKE, pot_enamel_01: TAKE, bleach_bottle: TAKE, rubber_duck_toy: TAKE, wooden_bucket_01: TAKE, [HEAVY]: TAKE,
   GothicBed_01: BED, vintage_day_bed: BED, old_bed_frame: BED,
-  wheelchair_01: SHOVE, Rockingchair_01: SHOVE, plastic_monobloc_chair_01: SHOVE, SchoolChair_01: SHOVE, painted_wooden_chair_01: SHOVE, WetFloorSign_01: { ...SHOVE, t: 'Пнуть' }, old_military_compressor: { ...SHOVE, t: 'Пнуть' },
+  wheelchair_01: REST, Rockingchair_01: REST, plastic_monobloc_chair_01: REST, SchoolChair_01: REST, painted_wooden_chair_01: REST, WetFloorSign_01: { ...SHOVE, t: 'Пнуть' }, old_military_compressor: { ...SHOVE, t: 'Пнуть' },
   ArmChair_01: REST, sofa_02: REST, painted_wooden_sofa: REST, painted_wooden_bench: REST,
   standing_picture_frame_01: PHOTO, hanging_picture_frame_01: PHOTO, hanging_picture_frame_02: PHOTO, fancy_picture_frame_01: PHOTO, fancy_picture_frame_02: PHOTO,
   wooden_bookshelf_worn: BOOK, '#books': BOOK, '#sink': TAP, '#bath': TAP, '#toilet': { ...TAP, t: 'Смыть' },
@@ -52,8 +53,22 @@ export class Toys {
   near(p) {
     let b = null, bd = 1.5; const fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw), t = performance.now() / 1000;
     for (const o of this.w.stuff) { const dx = o.x - p.x, dz = o.z - p.z; if (dx > 2.2 || dx < -2.2 || dz > 2.2 || dz < -2.2 || o.dead || o.wait > t) continue; const u = USE[o.n] || TOUCH; if ( (u.hall && o.o) || o.y - p.y > 2.2 || o.y < p.y - 1.2) continue; const d = Math.hypot(dx, dz), f = d < .4 ? 1 : (dx * fx + dz * fz) / d; if (f < .6) continue; const q = Math.max(0, d - this.size(o.n) * (o.s || 1)), v = q + (1 - f) * 1.5 + Math.abs(o.y + .3 - (p.eye + p.y + Math.tan(p.pitch) * d)) * .14; if (q < 1.25 && v < bd) { bd = v; b = o; } }
-    if (!b) return null; const u = USE[b.n] || TOUCH; return { t: typeof u.t === 'function' ? u.t(b) : u.t, o: b, f: () => { u.f(this, b); if (b.wait) b.wait += performance.now() / 1000; } };
+    if (!b) { const v = new THREE.Vector3(); for (const q of this.w.dream?.balls || []) if (!q.dead && this.ballAt(q, v) && Math.hypot(v.x - p.x, v.z - p.z) < 1.5) return { t: 'Лопнуть шарик', f: () => this.pop(q) }; return null; } const u = USE[b.n] || TOUCH; return { t: typeof u.t === 'function' ? u.t(b) : u.t, o: b, f: () => { u.f(this, b); if (b.wait) b.wait += performance.now() / 1000; } };
   }
+  // сесть: камера плавно опускается на сиденье и смотрит туда же, куда спинка
+  sit(o) {
+    const { G, L } = this, p = G.p; let fx = Math.sin(o.r), fz = Math.cos(o.r); if ((p.x - o.x) * fx + (p.z - o.z) * fz < 0 && !L.hit(p.x, p.z, .2) && L.hit(o.x + fx * .8, o.z + fz * .8, .2)) { fx = -fx; fz = -fz; }
+    p.sit = { o, x: o.x + fx * .06, z: o.z + fz * .06, y: o.y + SEAT[o.n], yaw: Math.atan2(-fx, -fz), bx: p.x, bz: p.z, t: 0 }; p.crouch = false; p.vx = p.vz = 0; G.audio.play('step_carpet', { dry: 1, g: 1.4, rate: .6 }); if (/chair|bench|sofa/i.test(o.n)) G.audio.creak([o.x, .5, o.z], .8, .25); if (Math.random() < .5) G.say(pick(SOFT), 2.4);
+  }
+  stand() { const p = this.G.p, s = p.sit; if (!s) return; p.sit = null; p.x = s.bx; p.z = s.bz; this.G.audio.creak([p.x, .5, p.z], .6, .2); }
+  // ---------- шарики ----------
+  ballAt(b, v = new THREE.Vector3()) { return v.copy(b.at).applyMatrix4(b.m.matrixWorld); }
+  pop(b) {
+    if (b.dead) return; b.dead = 1; const { G } = this, q = this.ballAt(b), a = q.toArray(); b.m.visible = false; G.audio.hit({ at: a, f: 2600, type: 'bandpass', q: .5, d: .07, g: 2.6, tone: 210, tg: 1.4, slide: .3, atk: .0005, wet: .9 }); G.fear.noise(q.x, q.z, 34); G.haunt.hear(q.x, q.z);
+    for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(this.rag ||= new THREE.CircleGeometry(.07, 5), new THREE.MeshStandardMaterial({ color: b.c, side: 2, roughness: .4 })); m.position.copy(q); m.scale.set(rnd(.4, 1.2), rnd(.4, 1.2), 1); this.w.root.add(m); (this.bits ||= []).push({ m, t: 0, v: new THREE.Vector3(rnd(-3, 3), rnd(-.5, 3.4), rnd(-3, 3)), w: [rnd(-14, 14), rnd(-14, 14)] }); }
+    if (Math.random() < .2) G.say(pick(['Хлопок слышали все.', 'Внутри был чей-то вдох.', 'Он обернулся. Где-то там.']), 2.6);
+  }
+  shot(o, d) { let n = 0; const v = new THREE.Vector3(); for (const b of this.w.dream?.balls || []) { if (b.dead) continue; this.ballAt(b, v).sub(o); const t = v.dot(d); if (t < 0 || t > 60) continue; if (Math.sqrt(Math.max(0, v.lengthSq() - t * t)) < .33) { this.pop(b); n++; } } return n; }
   later(t, f) { this.q.push({ t, f }); }
   // ---------- находки ----------
   loot(o) {
@@ -82,8 +97,10 @@ export class Toys {
     for (const a of this.fly) {
       if (a.rest) continue; a.t += dt; a.v.y -= 14 * dt; const { p, v } = a; let hit = 0; if (L.clearAt(p.x + v.x * dt, p.z)) p.x += v.x * dt; else { v.x *= -.35; hit = 1; } if (L.clearAt(p.x, p.z + v.z * dt)) p.z += v.z * dt; else { v.z *= -.35; hit = 1; } p.y += v.y * dt; const f = L.floorAt(p.x, p.z) + .1, c = L.ceilAt(p.x, p.z) - .1; if (p.y > c && c > 1) { p.y = c; v.y = -Math.abs(v.y) * .3; hit = 1; } if (p.y < f) { p.y = f; hit = Math.abs(v.y) > 1.2 ? 1 : 0; v.y *= -.38; v.x *= .68; v.z *= .68; if (v.length() < 1) a.rest = 1; }
       a.m.position.copy(p); a.m.rotation.x += a.spin * dt; a.m.rotation.z += a.spin * .6 * dt; if (hit && a.hits < 5) { a.hits++; const g = 1.8 / a.hits; G.audio.play(a.n === 'bleach_bottle' ? 'glass' : a.n === HEAVY ? 'slam2' : 'knock2', { at: [p.x, p.y, p.z], g, rate: a.n === HEAVY ? .8 : 1.7, dur: .4 }); if (a.n === 'rubber_duck_toy') G.audio.beep(1500 + Math.random() * 500, .12, .16); if (a.hits === 1) { G.fear.noise(p.x, p.z, 36); G.haunt.hear(p.x, p.z); } }
+      for (const b of this.w.dream?.balls || []) if (!b.dead && Math.abs(b.m.parent.position.x - p.x) < 3 && this.ballAt(b).distanceTo(p) < .42) this.pop(b);
       if (!a.done) for (const m of G.fear.mobs) if (Math.hypot(m.x - p.x, m.z - p.z) < 1.05 && p.y - L.floorAt(m.x, m.z) < 3.2) { a.done = 1; v.multiplyScalar(-.2); m.stun = a.n === HEAVY ? 5 : 2.4; G.audio.scream([m.x, 2, m.z], .8, 1.1, .8); if (a.n === HEAVY) G.pop(0xffffff, 4, .5); if (m.type === 'locust') G.haunt.bonk(a.n === HEAVY); else { m.st = 'roam'; m.goal = null; } break; }
     }
+    if (this.bits?.length) this.bits = this.bits.filter(b => { b.t += dt; b.v.y -= 9 * dt; b.v.multiplyScalar(1 - 1.8 * dt); b.m.position.addScaledVector(b.v, dt); const f = L.floorAt(b.m.position.x, b.m.position.z) + .02; if (b.m.position.y < f) { b.m.position.y = f; b.v.set(0, 0, 0); b.w = [0, 0]; b.m.rotation.set(-Math.PI / 2, 0, b.t); } b.m.rotation.x += b.w[0] * dt; b.m.rotation.y += b.w[1] * dt; if (b.t > 9) { b.m.removeFromParent(); b.m.material.dispose(); return false; } return true; });
     const l = this.lure; if (l) { l.t -= dt; l.k -= dt; const p = at(l.o); if (l.k < 0) { l.k = l.kind === 'song' ? .36 : .5; const f = l.kind === 'song' ? SONG[l.i++ % SONG.length] : l.kind === 'bell' ? (l.i++ % 2 ? 880 : 660) : 1900; if (f) G.audio.hit({ at: p, g: 0, tone: f, tg: l.kind === 'song' ? .5 : .9, d: l.kind === 'song' ? .7 : .4, slide: .995, wet: .7 }); if (l.i % 3 === 0) { G.fear.noise(l.o.x, l.o.z, 70); G.haunt.hear(l.o.x, l.o.z); } } if (l.t < 0) { l.o.on = 0; l.o.dead = l.kind === 'song' ? 0 : 1; this.lure = null; } }
   }
 }
@@ -111,7 +128,7 @@ export class Guide {
   }
   tick(dt) { if ((this.t -= dt) < 0) { this.t = .22; this.route(); } if ((this.t2 -= dt) < 0) { this.t2 = .09; this.draw(); } }
   draw() {
-    const { G, L, g } = this, p = G.p, S = this.cv.width, R = 46, k = S / 2 / R, W = L.W, cx = S / 2, cy = S * .6, sn = Math.sin(p.yaw), cs = Math.cos(p.yaw), on = (x, z) => { const X = (x - p.x) / CS * k, Z = (z - p.z) / CS * k; return [cx + X * cs - Z * sn, cy + X * sn + Z * cs]; };
+    const { G, L, g } = this, p = G.p, S = this.cv.width, R = 60, k = S / 2 / R, W = L.W, cx = S / 2, cy = S * .6, sn = Math.sin(p.yaw), cs = Math.cos(p.yaw), on = (x, z) => { const X = (x - p.x) / CS * k, Z = (z - p.z) / CS * k; return [cx + X * cs - Z * sn, cy + X * sn + Z * cs]; };
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#968666'; g.fillRect(0, 0, S, S); g.save(); g.translate(cx, cy); g.rotate(p.yaw); g.scale(k, k); g.translate(-p.x / CS, -p.z / CS); g.drawImage(this.base, 0, 0); const P = this.path; if (P.length) { g.strokeStyle = '#a3170f'; g.lineWidth = 1.15; g.lineCap = 'round'; g.setLineDash([2.4, 2.6]); g.beginPath(); g.moveTo(p.x / CS, p.z / CS); for (let i = 1; i < P.length && i < 150; i += 2) g.lineTo(P[i] % W + .5, Math.floor(P[i] / W) + .5); g.stroke(); g.setLineDash([]); } g.restore();
     const edge = ([x, y], m) => { const dx = x - cx, dy = y - cy, q = Math.max((dx > 0 ? dx / (S - m - cx) : -dx / (cx - m)), (dy > 0 ? dy / (S - m - cy) : -dy / (cy - m))); return q > 1 ? [cx + dx / q, cy + dy / q, 1] : [x, y, 0]; }, cross = (x, y, r, c) => { g.strokeStyle = '#f1e4c2'; g.lineCap = 'round'; for (const [w, col] of [[r * .95, '#f1e4c2'], [r * .5, c]]) { g.lineWidth = w; g.strokeStyle = col; g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x + r, y + r); g.moveTo(x + r, y - r); g.lineTo(x - r, y + r); g.stroke(); } };
     for (const t of G.haunt.tvs) if (t.m < 2 && Math.abs(t.x - p.x) < 22 && Math.abs(t.z - p.z) < 22) { const [x, y] = on(t.x, t.z); g.fillStyle = '#1c100b'; g.fillRect(x - S * .017, y - S * .014, S * .034, S * .028); g.fillStyle = '#dfe6dc'; g.fillRect(x - S * .009, y - S * .008, S * .018, S * .015); }

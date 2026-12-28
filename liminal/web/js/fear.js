@@ -31,15 +31,15 @@ export class Fear {
 
   // ---------- общие приёмы ----------
   *face(kind, dur) {                      // Фокусник бросается в объектив, лицо раскрывается в темноту
-    const { G } = this, c = G.gfx.cam, H = this.guy ||= new Faceless(G.gfx.scene); H.dress(-1); H.visible = true; H.ceil = 9; H.shake = 1.8; H.reach = [V(), V()]; H.headAt = V(); H.headK = 1;
+    const { G } = this, c = G.gfx.cam, H = this.guy ||= new Faceless(G.gfx.scene); H.dress(-1); H.visible = true; H.ceil = 9; H.shake = 1.8; H.reach = [V(), V()]; H.headAt = V(); H.headK = 1; H.first = 1; H.glue = 1; H.low = H.k = .2; H.lean = .3; H.op = H.rp = 0; H.shake = .4; G.popLow = 1;
     G.audio.sting(1.2); G.audio.scream(null, 1.3, .7, Math.min(1.6, dur + .3)); G.shake(1.6); G.fx.hit = 1; G.pop(0xffe6cc, 2.4, dur); const fo = G.fx.fov; G.fx.fov = -30;
     const fw = V(), side = V(); let t = 0;
-    while (t < dur) { const dt = yield; t += dt; const k = 1 - (1 - Math.min(1, t / .14)) ** 3, d = 1.7 - 1.25 * k;
+    while (t < dur) { const dt = yield; t += dt; const k = 1 - (1 - Math.min(1, t / .14)) ** 3, d = 1.6 - 1.08 * k;
       c.getWorldDirection(fw); side.crossVectors(fw, V(0, 1, 0)).normalize(); H.headAt.copy(c.position).addScaledVector(fw, d); H.headAt.y += Math.sin(t * 57) * .012;
       H.yaw = Math.atan2(-fw.x, -fw.z); H.pos.set(H.headAt.x + fw.x * .12, H.headAt.y - 1.95, H.headAt.z + fw.z * .12); H.look.copy(c.position);
-      for (const [i, e] of [[0, 1], [1, -1]]) H.reach[i].copy(H.headAt).addScaledVector(side, e * .34).addScaledVector(fw, -.12).add(V(0, -.16, 0));
-      H.open = t > .12 ? 1 : 0; H.rip = t > .3 ? 1 : 0; H.tilt = Math.sin(t * 33) * .35; G.fx.drop = t > dur - .2 ? .7 : 0; H.update(dt); }
-    H.rip = 0; H.rp = 0; H.visible = false; H.reach = null; H.headAt = null; G.fx.drop = 0; G.fx.fov = fo; G.blackout(.35);
+      for (const [i, e] of [[0, 1], [1, -1]]) H.reach[i].copy(c.position).addScaledVector(side, e * -(.36 - .135 * k)).addScaledVector(fw, .36).add(V(0, -.5 + .35 * k + e * .02, 0));
+      H.open = t > .12 ? 1 : 0; if (t > .3 && !H.rip) H.crackle(22, c.position); H.rip = t > .3 ? 1 : 0; H.gy = G.p.y; H.grip = Math.min(1, t * 2); G.dark = 1; if (G.buddy.m) G.buddy.m.visible = false; H.tilt = Math.sin(Math.floor(t * 12) * 7) * .2; H.update(dt); }
+    H.rip = 0; H.rp = 0; H.visible = false; H.reach = null; H.headAt = null; H.glue = 0; G.popLow = 0; G.dark = 0; if (G.buddy.m) G.buddy.m.visible = true; G.fx.drop = 0; G.fx.fov = fo; G.blackout(.35);
   }
   spotAhead(min, max) { const { p } = this.G, L = this.level, fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw), t = L.ray(p.x, p.z, fx, fz, max); if (t < min) return null; const d = Math.max(min, t - .6); return [p.x + fx * d, p.z + fz * d, d]; }
   spotBehind(d) { const { p } = this.G, L = this.level, fx = Math.sin(p.yaw), fz = Math.cos(p.yaw), t = L.ray(p.x, p.z, fx, fz, d + .4) - .4; return [p.x + fx * Math.max(.6, Math.min(d, t)), p.z + fz * Math.max(.6, Math.min(d, t)), t]; }

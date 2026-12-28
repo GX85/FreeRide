@@ -1,6 +1,7 @@
 // Карты: описания первых 24 уровней (остальные в floors2.js), генерация по сетке 0.5 м, запечка света, навигация.
 import { furnish, kindsFor, KIND, box } from './rooms.js';
 import { DEFS2 } from './floors2.js';
+import { MOB } from './env.js';
 export const CS = 0.5;               // размер клетки, м
 export const LT = 2;                 // текселей карты света на клетку
 const M = 36;                        // поле вокруг карты, клеток
@@ -62,8 +63,8 @@ export const LIMINAL = [
   LD('Последняя деревня', 'house', 1.2, 36, 'Здесь горят все окна. Ни одно не твоё.'),
 ];
 // Карты больше: стороны растут, мебель и дома добавляются по площади.
-const BIG = { lattice: 1.75, halls: 1.7, park: 1.6, open: 1.7, blocks: 1.6, dream: 1.5, maze: 1.5, nest: 1.6, train: 1.5, cells: 1.6, caves: 1.6, bridge: 1.6 };
-for (const d of [...DEFS, ...LIMINAL]) { const k = Math.min(BIG[d.gen], 720 / Math.max(d.w, d.h)); d.w = Math.round(d.w * k); d.h = Math.round(d.h * k); d.rooms += 3; if (d.gen !== 'dream') d.dead = Math.min(.66, d.dead + .14); for (const s in d.scatter) d.scatter[s] = Math.round(d.scatter[s] * k * k); if (d.homes && d.homes < 90) d.homes = Math.round(d.homes * k * k); }
+const BIG = { lattice: 2.4, halls: 2.35, park: 2.3, open: 2.35, blocks: 2.2, dream: 2.3, maze: 1.9, nest: 2.1, train: 2.1, cells: 2.1, caves: 2.2, bridge: 2.1 };
+for (const d of [...DEFS, ...LIMINAL]) { const k = Math.min(BIG[d.gen], (MOB ? 720 : 960) / Math.max(d.w, d.h)); d.w = Math.round(d.w * k); d.h = Math.round(d.h * k); d.rooms += 3; if (d.gen !== 'dream') d.dead = Math.min(.66, d.dead + .14); for (const s in d.scatter) d.scatter[s] = Math.round(d.scatter[s] * k * k); if (d.homes && d.homes < 90) d.homes = Math.round(d.homes * k * k); }
 export function defFor(n) {            // после последней карты спуск не кончается
   if (n >= LIM) { const k = n - LIM; return { ...LIMINAL[k % LIMINAL.length], n, name: LIMINAL[k % LIMINAL.length].name + (k >= LIMINAL.length ? `, ${Math.floor(k / LIMINAL.length) + 1}` : '') }; }
   const N = DEFS.length, base = DEFS[n % N], loop = Math.floor(n / N);
@@ -188,7 +189,7 @@ export class Level {
   }
   basin(l) {
     const m = 6; this.hasWater = true; l.kind = 'water';
-    for (let z = l.z0 + m; z <= l.z1 - m; z++) for (let x = l.x0 + m; x <= l.x1 - m; x++) { const i = this.i(x, z), s = Math.min(x - l.x0 - m, 5); this.fy[i] = -.25 - s * .17; }
+    for (let z = l.z0 + m; z <= l.z1 - m; z++) for (let x = l.x0 + m; x <= l.x1 - m; x++) { const i = this.i(x, z), s = Math.min(x - l.x0 - m, l.x1 - m - x, z - l.z0 - m, l.z1 - m - z), q = Math.min(x - l.x0 - m, 14); this.fy[i] = -.25 - Math.min(q, s < 1 ? 5 : 14) * .17; }
   }
   pit(l) {
     const m = 8; l.kind = 'pit';
