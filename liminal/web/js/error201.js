@@ -1,4 +1,4 @@
-// ERROR 201: модель игрока (assets/char/error201.glb) на скелете Faceless.
+// ERROR 201: модель игрока (assets/char/error201.bin) на скелете Faceless.
 // Движения считает Faceless, а кости этой модели просто едут за его частями.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -7,7 +7,8 @@ import { MOB } from './env.js';
 const S = 3.1, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), g = (x, y, z) => V(x * S, y * S, z * S), UP = V(0, 1, 0), M4 = () => new THREE.Matrix4();
 export const DIM = { UA: .482, FA: .543, TH: .502, SH: .679, HIP: .13, SHO: V(.263, .302, -.068), pelvis: 1.465, belly: .06, chest: .12, foot: .232, head: .165, headLow: .15, hang: .985 };
 let src = null, wait = null;
-export const loadError = () => wait ||= new GLTFLoader().loadAsync(new URL('../assets/char/error201.glb', import.meta.url).href).then(q => { q.scene.traverse(o => { if (o.isMesh) src = o; }); for (const k of ['map', 'normalMap', 'roughnessMap']) if (src.material[k]) src.material[k].anisotropy = 8; return src; }).catch(e => { console.warn('error201', e); });
+const at = n => new URL('../assets/char/error201' + n, import.meta.url).href, tex = async (n, srgb) => { const t = await new THREE.TextureLoader().loadAsync(at(n)); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+export const loadError = () => wait ||= (async () => { const [b, map, normalMap, roughnessMap] = await Promise.all([fetch(at('.bin')).then(r => r.arrayBuffer()), tex('_d.webp', 1), tex('_n.webp'), tex('_r.webp')]), q = await new GLTFLoader().parseAsync(b, ''); let m; q.scene.traverse(o => { if (o.isMesh) m = o; }); Object.assign(m.material, { map, normalMap, roughnessMap }); return src = m; })().catch(e => { console.warn('error201', e); });
 export const hasError = () => !!src;
 // поза покоя каждой кости в осях игры: начало, ось Y вдоль кости, ось Z
 const frame = (p, y, z, s) => { y = y.clone().normalize(); z = z.clone().addScaledVector(y, -z.dot(y)).normalize(); const m = M4().makeBasis(V().crossVectors(y, z), y, z).setPosition(p); return s ? m.scale(s) : m; };
@@ -29,7 +30,7 @@ function throatGeo() {                    // мокрая складчатая �
 }
 class Maw {
   constructor(f, lit) {
-    this.f = f; let sd = 201; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647, L = this.list = [], wet = o => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, ...o }); return lit ? patch(m, { macro: 0, nocau: 1 }) : m; };
+    this.f = f; let sd = 201; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647, L = this.list = [], wet = o => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, color: new THREE.Color(1.9, 1.75, 1.6), ...o }); return lit ? patch(m, { macro: 0, nocau: 1 }) : m; };
     const RN = MOB ? 5 : 9; for (let q = 0; q < RN; q++) { const d = q / RN, n = Math.round((MOB ? 20 : 36) * (1 - d * .62)); for (let k = 0; k < n; k++) L.push({ h: 0, ring: q, d, a: (k + (r() - .5) * .5) / n * 6.2832, len: Math.min((.03 + r() ** 2 * .04) * (1 - d * .45), .086 * (1 - .8 * d ** .8) * .72), w: .1 + r() * .07, s: r(), out: .25 + r() * .5 }); }
     for (const h of [1, 2]) { const e = h === 1 ? 1 : -1;
       const EN = MOB ? 16 : 34; for (let row = 0; row < 2; row++) for (let k = 0; k < EN; k++) { const th = .22 + (k + r() * .6) / EN * 1.85, big = Math.sin((th - .1) / 2.4 * Math.PI); L.push({ h, p: V(e * (.004 + row * .012), Math.cos(th) * .142, Math.sin(th) * .1 + .1 - row * .01), v: V(-e * (.7 + r() * .5), (r() - .5) * .5, .2 + r() * .9 - row * .7).normalize(), len: (.022 + r() ** 1.6 * .06 * big) * (row ? .8 : 1.15), w: .07 + r() * .06, s: r() }); }
