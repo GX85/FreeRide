@@ -110,17 +110,18 @@ export class Director {
 
   // ========== 2. он тут ==========
   // угол, из-за которого можно выглянуть: тело спрятано, голова на виду
+  front(x, z, k) { const { p } = this.G, dx = x - p.x, dz = z - p.z; return (-Math.sin(p.yaw) * dx - Math.cos(p.yaw) * dz) / (Math.hypot(dx, dz) || 1) > k && this.G.level.los(p.x, p.z, x, z); }
   nook(a, b) {
     const { G } = this, { p } = G, L = G.level, F = G.fear; for (let k = 0; k < 220; k++) {
       const s = L.randomSpot(p.x, p.z, a, b); if (!s || L.hit(s[0], s[1], .22) || Math.abs(L.floorAt(...s) - p.y) > .2 || L.los(p.x, p.z, s[0], s[1])) continue; const vx = s[0] - p.x, vz = s[1] - p.z, d = Math.hypot(vx, vz);
-      for (const e of [1, -1]) { const nx = -vz / d * e, nz = vx / d * e; for (const w of [.42, .54, .66]) { const x = s[0] + nx * w, z = s[1] + nz * w; if (!L.clearAt(x, z) || L.wallAt(x, z, .1) || !L.los(p.x, p.z, x, z) || !L.los(s[0], s[1], x, z) || !F.seen(x, z)) continue; return { x: s[0], z: s[1], hx: x, hz: z, e, nx, nz, d }; } }
+      for (const e of [1, -1]) { const nx = -vz / d * e, nz = vx / d * e; for (const w of [.42, .54, .66]) { const x = s[0] + nx * w, z = s[1] + nz * w; if (!L.clearAt(x, z) || L.wallAt(x, z, .1) || !L.los(p.x, p.z, x, z) || !L.los(s[0], s[1], x, z) || !this.front(x, z, .82)) continue; return { x: s[0], z: s[1], hx: x, hz: z, e, nx, nz, d }; } }
     } return null;
   }
   peek() {
     const { G } = this, { p } = G, H = G.haunt, A = G.audio, L = G.level, self = this, q = this.nook(2.4, 5) || this.nook(4.5, 8); if (!q) return null;
     return (function* () {
       const y = L.floorAt(q.x, q.z), at = [q.hx, y + 1.6, q.hz]; A.mute(.35, .5); for (let i = 0; i < 3; i++) { A.play('tack', { at, g: 1.5, rate: .8, ref: 3 }); yield .13; } A.play('scratch', { at, g: .9, rate: .55, dur: 1 }); yield .35; if (self.cut()) return;
-      const m = H.stage(q.x, q.z, Math.atan2(p.x - q.x, p.z - q.z), { tilt: 0, glint: 1, lean: .1, pale: .8 }), o = H.loc, S = V(q.x, y + 1.95, q.z), E = V(q.hx + q.nx * .16, y + 1.72, q.hz + q.nz * .16), hand = V(q.hx - q.nx * .2, y + 1.22, q.hz - q.nz * .2); o.headAt = S.clone(); o.headK = 1; let look = 0, k = 0;
+      const m = H.stage(q.x, q.z, Math.atan2(p.x - q.x, p.z - q.z), { tilt: 0, glint: 1, lean: .1, pale: .8, scale: 1.2 }), o = H.loc, S = V(q.x, y + 1.95, q.z), E = V(q.hx + q.nx * .3, y + 1.72, q.hz + q.nz * .3), hand = V(q.hx - q.nx * .2, y + 1.22, q.hz - q.nz * .2); o.headAt = S.clone(); o.headK = 1; let look = 0, k = 0;
       H.emp ||= V(); const lamp = v => { H.emp.set(q.hx + (p.x - q.hx) / q.d * .7, y + 2.15, q.hz + (p.z - q.hz) / q.d * .7); H.eml = v; };
       for (let t = 0; t < 10;) { const dt = yield; t += dt; if (self.cut(1)) break; k = ease(t / 1.9); m.yaw = Math.atan2(p.x - m.x, p.z - m.z); o.headAt.lerpVectors(S, E, k); o.tilt = -q.e * 1.15 * k; const g = o.reach = [null, null]; g[q.e > 0 ? 0 : 1] = hand; lamp(1.1 * k); if (t > 1.9 && self.lit(o.headAt, .34)) look += dt; if (look > .8 || self.dist(m) < 3.2) break; }
       if (!H.struck && H.st !== 'stage') return; const f = o.headAt.clone(); for (let t = 0; t < .16;) { t += yield; if (H.st !== 'stage') return; o.headAt.lerpVectors(f, S, ease(t / .15)); lamp(1.1 * (1 - t / .16)); } H.hide(); G.panic(.3); A.sting(.3); for (let i = 0; i < 9; i++) A.play('tack', { at: [q.x + (q.x - p.x) * i * .06, .1, q.z + (q.z - p.z) * i * .06], g: 1.8 - i * .14, delay: i * .075, ref: 3 }); A.mute(1, .8); yield 1.6;
@@ -139,7 +140,7 @@ export class Director {
   }
   // дверь приоткрывается сама. Он стоит за ней и смотрит в щель
   door() {
-    const { G } = this, { p } = G, H = G.haunt, A = G.audio, L = G.level, F = G.fear, self = this, C = []; for (const d of L.swing) { if (d.dbl || d.to > .5 || d.open > .02 || d.fake || d.lock > 0) continue; const r = this.dist(d); if (r < 2.6 || r > 11) continue; const nd = ((p.x - d.x) * d.a + (p.z - d.z) * d.b) / r, s = Math.sign(nd) || 1; if (Math.abs(nd) < .4) continue; const x = d.x - s * d.a * .95, z = d.z - s * d.b * .95; if (!L.isOpen(Math.floor(x / .5), Math.floor(z / .5)) || L.hit(x, z, .16) || !F.seen(d.x + s * d.a * .5, d.z + s * d.b * .5)) continue; C.push([d, s, x, z]); } if (!C.length) return null; const [d, s, x, z] = one(C);
+    const { G } = this, { p } = G, H = G.haunt, A = G.audio, L = G.level, F = G.fear, self = this, C = []; for (const d of L.swing) { if (d.dbl || d.to > .5 || d.open > .02 || d.fake || d.lock > 0) continue; const r = this.dist(d); if (r < 2.6 || r > 11) continue; const nd = ((p.x - d.x) * d.a + (p.z - d.z) * d.b) / r, s = Math.sign(nd) || 1; if (Math.abs(nd) < .4) continue; const x = d.x - s * d.a * .95, z = d.z - s * d.b * .95; if (!L.isOpen(Math.floor(x / .5), Math.floor(z / .5)) || L.hit(x, z, .16) || !this.front(d.x + s * d.a * .5, d.z + s * d.b * .5, .76)) continue; C.push([d, s, x, z]); } if (!C.length) return null; const [d, s, x, z] = one(C);
     return (function* () {
       const y = L.floorAt(x, z), at = [d.x, 1.1, d.z], m = H.stage(x, z, Math.atan2(s * d.a, s * d.b), { tilt: .75, glint: 1, lean: .16, pale: .6 }), o = H.loc; A.mute(.25, .5); yield .7; G.openDoor(d, .3, .4); let seen = 0;
       for (let t = 0; t < 9;) { const dt = yield; t += dt; if (self.cut(1)) break; o.tilt = .75 + Math.sin(t * .8) * .12; if (t > 1 && self.lit(null, .45)) seen += dt; if (seen > .85 || self.dist(d) < 2.4) break; } if (H.st !== 'stage' && !H.struck) return;
