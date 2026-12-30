@@ -1415,5 +1415,10 @@ export default {
 "укол":"injection",
 "щиток":"breaker box",
 "микрофон":"microphone",
-"{} из {} с":"{} of {} s"
+"{} из {} с":"{} of {} s",
+"Записано: {}":"Written down: {}",
+"Ещё одна пуля, и он отступит!":"One more bullet and it will back off!",
+"Он выдыхается. Продержись ещё немного!":"It is wearing out. Hold on a little longer!",
+"Свети ему в лицо или стреляй. Он сдастся, и лифт поедет!":"Shine in its face or shoot. It will give up and the lift will move!",
+"Лифт не едет, пока он на сцене. Свети ему в лицо или стреляй!":"The lift won't move while it is here. Shine in its face or shoot!"
 };

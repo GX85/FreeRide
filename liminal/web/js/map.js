@@ -469,6 +469,14 @@ export class Level {
     this.q = new Int32Array(W * H);
     if (this.tight) { const f = this.field(this.start.gx, this.start.gz, null, 32000); this.rooms = this.rooms.filter(o => { const k = this.nearWalk(o.wx - o.dx * 1.5, o.wz - o.dz * 1.5); return k >= 0 && f[k] >= 0; }); }   // номер, до которого не дойти, в задание не попадёт
   }
+  // мебель попадает в карту дорог: стрелки, Болт и ERROR 201 обходят шкафы, а не идут сквозь них
+  furnish() {
+    if (!this.obb) return 0; const { W, H, start: s } = this, was = this.walk = this.walk0 ||= this.walk, old = this.field(s.gx, s.gz, null, 30000), w = this.walk = was.slice(); let n = 0;
+    for (let z = 1; z < H - 1; z++) for (let x = 1; x < W - 1; x++) { const i = z * W + x; if (!w[i]) continue; const X = (x + .5) * CS, Z = (z + .5) * CS; if (this.obb.has(Math.floor(X / 2) + ',' + Math.floor(Z / 2)) && this.push(X, Z, .33, this.floorAt(X, Z))) { w[i] = 0; n++; } }
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const i = this.i(Math.floor(s.gx / CS) + a, Math.floor(s.gz / CS) + b); if (was[i]) w[i] = 1; }
+    const f = this.field(s.gx, s.gz, null, 30000); for (let i = 0; i < w.length; i++) if (w[i] && f[i] < 0 && old[i] >= 0) w[i] = 0;    // карманы за мебелью никому не нужны
+    return n;
+  }
   field(tx, tz, out, max = 400) {          // расстояние до цели для всех клеток рядом
     const { W, walk, q } = this; out ||= new Int16Array(W * this.H); out.fill(-1);
     const s = this.nearWalk(tx, tz); if (s < 0) return out; let a = 0, b = 0; q[b++] = s; out[s] = 0;
