@@ -76,7 +76,7 @@ export class Haunt {
   line() { const { G } = this; if (!this.met) { this.met = 1; return 't1'; } const q = ['r_' + G.profile.role, ...G.pool.phobias.map(f => 'p_' + f)], r = Math.random(); let k; do k = r < .28 ? pick(q) : 't' + (2 + (Math.random() * 17 | 0)); while (k === this.last && r >= .28); return this.last = k; }
   // ---------- каждый кадр ----------
   look(P, r) { const c = this.G.gfx.cam, f = c.getWorldDirection(V()), v = P.clone().sub(c.position), d = v.length(); return f.dot(v) / d > Math.cos(Math.atan(r / d) + .035); }
-  near() { const { p } = this.G; for (const t of this.tvs) if (t.m < 2 && Math.abs(t.x - p.x) < 2.4 && Math.abs(t.z - p.z) < 2.4 && Math.hypot(t.P.x - p.x, t.P.z - p.z) < 2.3 && this.look(t.P, 1.1)) return { t: 'Выключить', f: () => this.turnOff(t) }; return null; }
+  near() { const { p } = this.G; for (const t of this.tvs) if (t.m < 2 && Math.abs(t.x - p.x) < 3 && Math.abs(t.z - p.z) < 3 && Math.hypot(t.P.x - p.x, t.P.z - p.z) < 2.9 && this.L.los(p.x, p.z, t.P.x, t.P.z) && this.look(t.P, 1.1)) return { t: 'Выключить', f: () => this.turnOff(t) }; return null; }
   turnOff(t) { const { G } = this; G.audio.play('click', { at: [t.x, t.y, t.z], g: 2.2, rate: .5 }); if (t.m === 1 && Math.random() < .25) this.say('off', [t.P.x, t.P.y, t.P.z], 1); t.m = 2; t.k = 1; t.off = Math.random() < (t.job ? 0 : .3) ? rnd(6, 16) : 1e9; this.gaze = 0; if (this.cur === t) this.cur = null; this.onOff?.(t); }
   get hunting() { return ['bang', 'hunt', 'tap', 'clutch', 'grab'].includes(this.st); }
   update(dt) {

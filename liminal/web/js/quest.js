@@ -83,6 +83,7 @@ export class Quest {
   build2() {
     const { L } = this, all = this.q.kind === 'tvs' ? this.G.haunt.tvs.map(t => [t.x + t.n.x * .9, t.z + t.n.z * .9]) : [...this.pts, this.goal].filter(Boolean).map(o => [o.x, o.z]); this.fixed = 0;
     for (let r = 0; r < 3; r++) { const bad = all.filter(([x, z]) => !this.spot(x, z)); if (!bad.length) break; for (const [x, z] of bad) for (let a = -4; a <= 4; a++) for (let b = -4; b <= 4; b++) if (L.los(x, z, x + a * .4, z + b * .4)) this.fixed += L.unblock(x + a * .4, z + b * .4, .3); L.furnish(); }
+    if (this.q.kind === 'tvs') { const T = this.G.haunt.tvs; let ok = 0; T.forEach((t, i) => { const c = L.nearWalk(...all[i]); t.no = c < 0 || !(this.fd[c] >= 0) || !this.spot(...all[i]) ? 1 : 0; ok += 1 - t.no; }); if (ok) this.n = Math.min(this.n, ok); else T.forEach(t => { t.no = 0; }); }   // экран, к которому не подойти, целью не бывает
   }
   close(fd, lo = 24, hi = 150, near = []) { const { L } = this, a = L.start, wide = lo > 24; for (let k = 0; k < (wide ? 60 : 14); k++) { const q = wallSpot(L, a.gx, a.gz, wide ? 20 : 12, wide ? 120 : 34, 30); if (q && near.some(o => o && Math.hypot(o.wx - q.x, o.wz - q.z) < 14)) continue; if (!q || this.G.haunt.tvs.some(t => Math.hypot(t.x - q.x, t.z - q.z) < 3)) continue; const i = L.nearWalk(q.x - q.dx, q.z - q.dz); if (i < 0 || fd[i] < lo || fd[i] > hi) continue; return { wx: q.x, wz: q.z, dx: q.dx, dz: q.dz, ox: q.x - q.dx * 1.2, oz: q.z - q.dz * 1.2, x: q.x - q.dx, z: q.z - q.dz }; } return null; }
   at(R, o) {                              // вещь у дальней стены комнаты
@@ -96,7 +97,7 @@ export class Quest {
   get left() { return this.n - this.done; }
   get saved() { return this.pts.filter(o => o.done).map(o => o.i); }
   text() { const { q } = this; return this.over ? [this.G.havePiece ? 'К лифту. Бегом.' : 'Забрать ' + prize(this.L.def.n), ''] : this.left > 0 ? [q.what, `${this.done} из ${this.n}`] : [q.put || q.what, '']; }
-  targets() { if (this.piece) return [this.piece]; if (this.over) return []; if (this.q.kind === 'tvs') return this.G.haunt.tvs.filter(t => t.m < 2).map(t => ({ x: t.x, z: t.z, ox: t.x, oz: t.z, t })); if (this.left > 0) { const a = this.pts.filter(o => !o.done); return ['find', 'phone'].includes(this.q.kind) ? a.slice(0, 1) : a; } return this.goal ? [this.goal] : []; }
+  targets() { if (this.piece) return [this.piece]; if (this.over) return []; if (this.q.kind === 'tvs') return this.G.haunt.tvs.filter(t => t.m < 2 && !t.no).map(t => ({ x: t.x, z: t.z, ox: t.x, oz: t.z, t })); if (this.left > 0) { const a = this.pts.filter(o => !o.done); return ['find', 'phone'].includes(this.q.kind) ? a.slice(0, 1) : a; } return this.goal ? [this.goal] : []; }
   near(p) {
     if (this.piece && Math.hypot(this.piece.x - p.x, this.piece.z - p.z) < REACH && this.L.los(p.x, p.z, this.piece.x, this.piece.z)) return { t: 'Взять ' + prize(this.L.def.n), f: () => this.take() }; if (this.over) return null; const { q } = this;
     const L = this.L, fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw); let o = null, bd = 9;    // ближайшая цель перед глазами: дотянуться можно и через мебель, но не через стену
