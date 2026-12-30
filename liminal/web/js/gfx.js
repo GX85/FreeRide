@@ -47,12 +47,12 @@ vec3 shaft(vec3 ro, vec3 rd, vec2 c, float r){ // пол исчез, внизу 
  diffuseColor.rgb *= mix(1., .7+mc*.6, uPT.w);
  float grime = uPT.w*smoothstep(.45,.78,mg)*(abs(wN0.y)>.5?.35:.25+.4*smoothstep(1.,0.,vWp.y)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(.42,.36,.27), grime);
  if(uMad>.02 && uPT.w>0.){ float vn=abs(texture2D(uNoise,mp*.085+vec2(0.,uTime*.0035)).r-.5)*2., v2=abs(texture2D(uNoise,mp*.23+.41).g-.5)*2., br=.5+.5*sin(uTime*1.1+mc*9.), rt=smoothstep(.16*uMad+.03*br*uMad,.0,vn*.8+v2*.2), st=smoothstep(1.-uMad*.75,1.,mg+.22*(1.-clamp(vWp.y/2.6,0.,1.))); diffuseColor.rgb*=mix(vec3(1.),vec3(.1,.035,.03),max(rt*.95,st*.7)*smoothstep(0.,.25,uMad)); }
- float nd = ${o.skin || mat.userData.held ? '0.' : 'smoothstep(6.5,1.2,distance(cameraPosition,vWp))'}; vec2 dgr=vec2(0.);
+ float nd = ${o.skin || o.steel || mat.userData.held ? '0.' : 'smoothstep(6.5,1.2,distance(cameraPosition,vWp))'}; vec2 dgr=vec2(0.);
  if(nd>0.){ vec2 q=mp*1.35; vec4 t0=texture2D(uNoise,q); float hx=texture2D(uNoise,q+vec2(.0022,0.)).b, hy=texture2D(uNoise,q+vec2(0.,.0022)).b, fi=texture2D(uNoise,mp*4.7+.37).b; dgr=vec2(t0.b-hx,t0.b-hy)*nd; diffuseColor.rgb*=1.+((t0.b-.5)*.75+(fi-.5)*.55)*nd*.8; diffuseColor.rgb*=1.-nd*.35*smoothstep(.035,.0,abs(texture2D(uNoise,mp*.31+.6).g-.52))*uPT.w; }
- float wet = 0.; if(uCau>0.) wet = smoothstep(.62,.5,mc)*step(.5,wN0.y);`)
-      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>${mat.userData.held ? '\n reflectedLight.directDiffuse /= 1.+reflectedLight.directDiffuse*22.; reflectedLight.directSpecular /= 1.+reflectedLight.directSpecular*14.;' : '\n reflectedLight.directDiffuse /= 1.+max(reflectedLight.directDiffuse-.3,0.)*1.7; reflectedLight.directSpecular /= 1.+reflectedLight.directSpecular*.8;'}`)
+ ${o.steel ? 'float br=texture2D(uNoise,vec2(mp.x*3.1,mp.y*.03)).b*.6+texture2D(uNoise,vec2(mp.x*.9,mp.y*.015)).r*.4; diffuseColor.rgb*=.72+br*.5; diffuseColor.rgb*=1.-.45*smoothstep(.35,0.,vWp.y)*mc; ' : ''}float wet = 0.; if(uCau>0.) wet = smoothstep(.62,.5,mc)*step(.5,wN0.y);`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>${mat.userData.held ? '\n reflectedLight.directDiffuse /= 1.+reflectedLight.directDiffuse*22.; reflectedLight.directSpecular /= 1.+reflectedLight.directSpecular*14.;' : '\n reflectedLight.directDiffuse /= 1.+max(reflectedLight.directDiffuse-.3,0.)*2.8; reflectedLight.directSpecular /= 1.+reflectedLight.directSpecular*.8;'}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
- if(nd>0.){ vec3 Tn=abs(wN0.y)>.5?vec3(1.,0.,0.):vec3(-wN0.z,0.,wN0.x), Bn=abs(wN0.y)>.5?vec3(0.,0.,1.):vec3(0.,1.,0.); normal=normalize(normal+(viewMatrix*vec4((Tn*dgr.x+Bn*dgr.y)*1.5,0.)).xyz); }
+ if(nd>0.){ vec3 Tn=abs(wN0.y)>.5?vec3(1.,0.,0.):vec3(-wN0.z,0.,wN0.x), Bn=abs(wN0.y)>.5?vec3(0.,0.,1.):vec3(0.,1.,0.); normal=normalize(normal+(viewMatrix*vec4((Tn*dgr.x+Bn*dgr.y)*.75,0.)).xyz); }
  { vec3 dn=fwidth(normal); roughnessFactor=min(1.,sqrt(roughnessFactor*roughnessFactor+min(.5,dot(dn,dn)*1.4))); }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
  roughnessFactor = clamp(mix(roughnessFactor+grime*.25, .05, wet*.85), .04, 1.);`)
