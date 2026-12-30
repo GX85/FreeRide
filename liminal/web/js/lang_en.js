@@ -1459,5 +1459,6 @@ export default {
 "Патронов на пять больше, чем у других. Останавливает, но не убивает":"Five more rounds than the others. Stops him, does not kill",
 "Он схватил? Жми E изо всех сил, вырвешься. Выстрел в упор освободит сразу.":"He grabbed you? Hammer E and you will break free. A point-blank shot frees you at once.",
 "Свети ему прямо в лицо: он застынет, и ты успеешь уйти.":"Shine right into his face: he freezes and you can get away.",
-"В погоне держись поворотов и дверей. Потеряет из виду и отстанет.":"When chased, use corners and doors. Once he loses sight of you, he gives up."
+"В погоне держись поворотов и дверей. Потеряет из виду и отстанет.":"When chased, use corners and doors. Once he loses sight of you, he gives up.",
+"{}: {} с":"{}: {} s"
 };
