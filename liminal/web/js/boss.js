@@ -22,13 +22,13 @@ export class Boss {
   tick(dt) {
     const { G } = this, H = G.haunt; if (this.on) this.horror(dt); else this.calm(); if (G.set.peace) { if (this.on) { this.on = false; this.done = true; this.el.style.display = 'none'; } return; }
     if (!this.on) { if (this.done || !G.havePiece || !G.free) return; const i = CHAPTERS.findIndex(c => c.to === G.mapN); if (i < 0) return; this.ch = i; return this.start(); }
-    this.el.style.display = G.state === 'play' ? 'block' : 'none'; if (!G.free) return; if ((this.tire -= dt) < 0) { this.tire = 40; if (H.m) return this.hit(); this.left--; this.draw(); if (this.left <= 0) return this.win(); G.say('Он выдыхается. Продержись ещё немного!', 2.6); }
+    this.el.style.display = G.state === 'play' ? 'block' : 'none'; if (!G.free) return; if ((this.tire -= dt) < 0) { this.tire = { soft: 20, norm: 28, hard: 35 }[G.diff.id] ?? 40; if (H.m) return this.hit(); this.left--; this.draw(); if (this.left <= 0) return this.win(); G.say('Он выдыхается. Продержись ещё немного!', 2.6); }
     const a = this.act; if (!a.clones) H.ct = 9; if (!a.dark) H.snap = 9; if (!a.locks) H.lockT = 9; else H.lockT = Math.min(H.lockT ?? 9, 9);
     if (H.st === 'leave' || H.st === 'statue' || H.st === 'mimic') H.hide(); if (H.st === 'away' && !G.fear.busy) { if ((this.back -= dt) < 0) { this.back = 2.5; H.force(10, 20); } } else this.back = 2.5;
   }
-  start() { const { G } = this; this.on = true; this.left = this.act.hp; this.tire = 45; this.back = 3; G.refill(); this.draw(); G.audio.sting(1.3); G.shake(1.4); G.blackout(.8); G.fear.run(G.fear.face('boss', 1.1)); G.haunt.hide(); G.haunt.blind = 0; G.haunt.snap = 5; G.say(this.act.say, 4, 1); setTimeout(() => { if (this.on) G.say('Свети ему в лицо или стреляй. Он сдастся, и лифт поедет!', 4); }, 4200); G.buddy.note('начался бой с боссом, ERROR 201 не пускает к лифту, его бьют фонарём в лицо'); }
+  start() { const { G } = this; this.on = true; this.left = this.act.hp; this.tire = { soft: 22, norm: 30, hard: 38 }[G.diff.id] ?? 45; this.back = 3; G.refill(); this.draw(); G.audio.sting(1.3); G.shake(1.4); G.blackout(.8); G.fear.run(G.fear.face('boss', 1.1)); G.haunt.hide(); G.haunt.blind = 0; G.haunt.snap = 5; G.say(this.act.say, 4, 1); setTimeout(() => { if (this.on) G.say('Свети ему в лицо или стреляй. Он сдастся, и лифт поедет!', 4); }, 4200); G.buddy.note('начался бой с боссом, ERROR 201 не пускает к лифту, его бьют фонарём в лицо'); }
   hit() {                                 // свет попал: он исчезает и выходит в другом месте, уже злее
-    const { G } = this, H = G.haunt, m = H.m; if (!this.on || !m) return; this.left--; this.tire = 40; this.draw(); G.audio.scream([m.x, 2, m.z], 1, 1.1, 1.2); G.pop(0xfff0d0, 6, .35); G.shake(.6); G.refill(); H.hide(); H.dropCopies(); H.blind = 0; this.back = 3.5;
+    const { G } = this, H = G.haunt, m = H.m; if (!this.on || !m) return; this.left--; this.tire = { soft: 20, norm: 28, hard: 35 }[G.diff.id] ?? 40; this.draw(); G.audio.scream([m.x, 2, m.z], 1, 1.1, 1.2); G.pop(0xfff0d0, 6, .35); G.shake(.6); G.refill(); H.hide(); H.dropCopies(); H.blind = 0; this.back = 3.5;
     if (this.left > 0) return G.say(['Ещё раз, ещё!', 'Он отступил. Жди его.', 'Больно? Мне тоже было.'][this.left % 3], 2.6);
     this.win();
   }

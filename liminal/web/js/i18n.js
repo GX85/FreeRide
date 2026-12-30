@@ -16,7 +16,7 @@ function find(s) {
 }
 function piece(s) {
   if (!RU.test(s)) return s;
-  const a = /^(\s*)([\s\S]*?)(\s*)$/.exec(s), body = norm(a[2]);
+  const a = /^((?:[✓✔•●○\s]*))([\s\S]*?)(\s*)$/.exec(s), body = norm(a[2]);
   let out = find(body);
   if (out === null) { const e = /^([\s\S]*[^\s])\s*([:;,.!?…]+)$/.exec(body); if (e) { const v = find(e[1]); if (v !== null) out = v + e[2]; } }
   if (out === null) { const parts = body.split(/(?<=[.!?…:])\s+|(\s+[·|]\s+|,\s+)/).filter(Boolean); out = parts.length > 1 ? parts.map(piece).join(' ').replace(/ ([,·|])/g, '$1') : body; }

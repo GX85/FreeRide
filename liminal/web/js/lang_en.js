@@ -1449,5 +1449,15 @@ export default {
 "Твои родители тоже просили ещё одну попытку.":"Your parents begged for one more chance too.",
 "Открой, это мама.":"Open the door. It is mum.",
 "Почему ты не идёшь домой?":"Why are you not coming home?",
-"Мне холодно. Подойди ко мне.":"I am cold. Come here to me."
+"Мне холодно. Подойди ко мне.":"I am cold. Come here to me.",
+"Вырывайся!":"Break free!",
+"Жми на экран, вырывайся!":"Tap the screen, break free!",
+"Выстрел в упор освободит сразу":"A point-blank shot frees you at once",
+"Вырвался! Беги!":"You broke free! Run!",
+"Вырвался! Второй раз он не отпустит. Беги!":"You broke free! He will not let go a second time. Run!",
+"Патроны, четыре штуки. Всего {}.":"Ammo, four rounds. {} in total.",
+"Патронов на пять больше, чем у других. Останавливает, но не убивает":"Five more rounds than the others. Stops him, does not kill",
+"Он схватил? Жми E изо всех сил, вырвешься. Выстрел в упор освободит сразу.":"He grabbed you? Hammer E and you will break free. A point-blank shot frees you at once.",
+"Свети ему прямо в лицо: он застынет, и ты успеешь уйти.":"Shine right into his face: he freezes and you can get away.",
+"В погоне держись поворотов и дверей. Потеряет из виду и отстанет.":"When chased, use corners and doors. Once he loses sight of you, he gives up."
 };
