@@ -104,7 +104,7 @@ export class Level {
   lamp(x, z, o = {}) {
     const d = this.def, r = this.r;
     const h = o.h ?? (d.lamp === 'post' ? 3.6 : d.lamp === 'bulb' ? Math.min(d.ch - .5, 4.2) : Math.min(d.ch, 9));
-    let g = r() < d.dead ? -1 : r() < .2 ? 1 + (r() < .5 ? 0 : 1) : 0; if (o.g !== undefined) g = o.g;
+    const dim = d.gen !== 'dream' && !d.lim, dead = dim ? Math.min(.88, Math.max(.8, d.dead + .4)) : d.dead; let g = r() < dead ? -1 : r() < (dim ? .55 : .2) ? 1 + (r() < .5 ? 0 : 1) : 0; if (o.g !== undefined) g = o.g;
     this.lamps.push({ x: x * CS, z: z * CS, h, g, rot: o.rot || 0, kind: o.kind || d.lamp, pw: (o.pw || 1) * (d.ch > 3.5 && d.lamp !== 'post' ? Math.min(4.5, d.ch / 2.6) : 1) * (d.lamp === 'post' ? 2.6 : 1) });
   }
 

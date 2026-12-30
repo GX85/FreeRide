@@ -59,13 +59,13 @@ export class Tongue {
     if (H.st !== 'tap') this.taps = 0; else if (!this.taps && H.tt > 1.2) { this.taps = 1; return this.speak('hide'); }
     if (!G.free || H.hunting || G.fear.busy || G.dread.mum || G.dread.after || G.p.hide || performance.now() < (H.busyT || 0)) return;
     if (this.hurt > 0 && (this.hurt -= dt) <= 0) { this.next = Math.max(this.next, 30); return this.speak('hurt'); }
-    const p = G.p, R = G.level.side.findIndex(s => p.x > s.x0 && p.x < s.x1 && p.z > s.z0 && p.z < s.z1); if (R >= 0 && !this.seen.has(R)) { this.seen.add(R); if (this.seen.size % 3 === 1) { const k = pick(Object.keys(ROOM)); H.say(k, this.at(), 1.6, true, ROOM[k]); this.bark = Math.max(this.bark, 16); return; } }
+    const p = G.p, R = G.level.side.findIndex(s => p.x > s.x0 && p.x < s.x1 && p.z > s.z0 && p.z < s.z1); if (R >= 0 && !this.seen.has(R)) { this.seen.add(R); if (this.seen.size === 2) { const k = pick(Object.keys(ROOM)); H.say(k, this.at(), 1.6, true, ROOM[k]); this.bark = Math.max(this.bark, 16); return; } }
     this.next -= dt; this.bark -= dt; if (this.next < 0) { this.next = rnd(75, 115); return this.speak(this.choose()); }
     if (this.bark < 0) { this.bark = rnd(44, 70); let k; do k = pick(Object.keys(BARK)); while (k === this.lb); this.lb = k; H.say(k, this.at(), 1.6, true, BARK[k]); }
   }
   choose() { const q = this.G.quest; if (!this.met) { this.met = 1; return 'hi'; } if (q.left === 1 && q.n > 1 && !this.did.near) { this.did.near = 1; return 'near'; } if (q.done >= q.n / 2 && !this.did.half) { this.did.half = 1; return 'half'; } let a = ['deal', 'tired', 'mom', 'ten', 'dark'].filter(k => !this.used.includes(k)); if (!a.length) { this.used = []; a = ['deal', 'tired', 'mom', 'ten', 'dark']; } const k = pick(a); this.used.push(k); return k; }
   // ---------- последствия ----------
-  soon() { this.G.haunt.ev = Math.min(this.G.haunt.ev, 5); }
+  soon() { this.G.director.ask(.45); }
   hunt() { this.later(2.4, () => this.G.haunt.force(14, 26)); }
   dark() { const { G } = this; this.later(1.6, () => { G.lightsOut = 1; G.audio.slam(this.at(), .8); }); this.later(6, () => { G.lightsOut = 0; G.haunt.force(12, 22); }); }
   knock() { const { G } = this; this.later(4, () => { const a = this.at(); a[1] = 1.4; for (let i = 0; i < 4; i++) G.audio.play('knock1', { at: a, g: 1.8, delay: i * .4, dur: .3, rate: .6 }); G.panic(.25); this.soon(); }); }

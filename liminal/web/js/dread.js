@@ -22,7 +22,10 @@ export class Dread {
   tick(dt) {
     const { G } = this; if (G.set.peace) return; if (this.mum) return this.call(dt); if (!this.calm) return;
     if (this.after && (this.after[1] -= dt) < 0) { const k = this.after[0]; this.after = null; return this.start(k); }
-    if ((this.t -= dt) > 0) return; const deep = Math.min(1, (G.mapN % 1000) / 30); this.t = rnd(46, 74) * (1 - .3 * deep); this.met = 1; const g = ORDER[this.n++ % ORDER.length]; if (g === 'm') return this.lure(); this.start(this.key(g));
+    if ((this.t -= dt) > 0) return; this.fire();
+  }
+  fire() {
+    const { G } = this; const deep = Math.min(1, (G.mapN % 1000) / 30); this.t = rnd(46, 74) * (1 - .3 * deep); this.met = 1; const g = ORDER[this.n++ % ORDER.length]; if (g === 'm') return this.lure(); this.start(this.key(g));
   }
   start(k) { const { G } = this; G.fear.busy = true; const self = this; G.fear.run((function* () { try { yield* self.speak(k); } finally { G.spotK = 1; G.lightsOut = 0; G.fx.fov = 0; G.audio.mute(1, .9); G.fear.busy = false; } })()); }
   *speak(k) {

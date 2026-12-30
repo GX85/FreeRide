@@ -11,6 +11,7 @@ for (const [ru, en] of Object.entries(EN)) {
 pats.sort((a, b) => b.w - a.w);
 function find(s) {
   if (dict.has(s)) return dict.get(s);
+  if (/^[а-яё]/.test(s)) { const v = dict.get(s[0].toUpperCase() + s.slice(1)); if (v) return v[0].toLowerCase() + v.slice(1); }
   for (const p of pats) { const m = p.re.exec(s); if (m) { let i = 1; return p.en.replace(/\{\}|\{n\}/g, () => piece(m[i++] ?? '')); } }
   return null;
 }
@@ -19,7 +20,7 @@ function piece(s) {
   const a = /^((?:[✓✔•●○\s]*))([\s\S]*?)(\s*)$/.exec(s), body = norm(a[2]);
   let out = find(body);
   if (out === null) { const e = /^([\s\S]*[^\s])\s*([:;,.!?…]+)$/.exec(body); if (e) { const v = find(e[1]); if (v !== null) out = v + e[2]; } }
-  if (out === null) { const parts = body.split(/(?<=[.!?…:])\s+|(\s+[·|]\s+|,\s+)/).filter(Boolean); out = parts.length > 1 ? parts.map(piece).join(' ').replace(/ ([,·|])/g, '$1') : body; }
+  if (out === null) { let parts = body.split(/(?<=[.!?…:])\s+|(\s+[·|]\s+)/).filter(Boolean); if (parts.length < 2) parts = body.split(/(,\s+)/).filter(Boolean); out = parts.length > 1 ? parts.map(piece).join(' ').replace(/ ([,·|])/g, '$1') : body; }
   return a[1] + out + a[3];
 }
 export let lang = 'ru';

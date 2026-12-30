@@ -11,7 +11,7 @@ export class Hell {
   get blind() { return this.night || this.on && this.G.buddy.mode !== 'lead'; }   // карта и стрелки работают, только пока ведёт Болт
   build() {
     this.t = this.night ? 8 : 16; this.age = 0; this.come = this.night ? 35 : 75; this.warn = 0; this.rage = 0; this.last = ''; $('mini').style.opacity = ''; if (!this.on) return;
-    const { fear, haunt } = this.G; fear.cool = 14; fear.spawnT = 9; haunt.ev = 10;
+    const { fear, haunt } = this.G; fear.cool = 14; fear.spawnT = 9;
   }
   tick(dt) {
     if (!this.on) return; const { G } = this, { p, fear, haunt } = G; this.age += dt; if (this.night) this.dread(dt); this.rage = Math.min(1, this.age / 260); p.panic = Math.max(p.panic, .4 + .14 * this.rage); $('mini').style.opacity = this.blind ? 0 : 1;

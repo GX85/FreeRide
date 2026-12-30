@@ -23,14 +23,14 @@ function rest() {
 // ---------- пасть: круги зубов уходят в глотку, края и изнанка половинок в шипах ----------
 let FG = null, TG = null; const UPV = V(0, 1, 0), sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 function fangGeo() {                      // клык длиной 1: гнутый, у корня в крови, кончик светлый
-  if (FG) return FG; const g = FG = new THREE.ConeGeometry(1, 1, MOB ? 5 : 9, MOB ? 4 : 9, false).translate(0, .5, 0), p = g.attributes.position, c = new Float32Array(p.count * 3); for (let k = 0; k < p.count; k++) { const y = p.getY(k), a = Math.atan2(p.getZ(k), p.getX(k)), w = 1 + .12 * Math.sin(a * 3 + y * 9); p.setXYZ(k, p.getX(k) * w * .8, y, p.getZ(k) * w + y * y * 1.5); const q = sm(.02, .5, y + .1 * Math.sin(a * 4)), n = .82 + .18 * Math.sin(a * 5 + y * 31); c[k * 3] = (.05 + .47 * q) * n; c[k * 3 + 1] = (.007 + .4 * q ** 1.6) * n; c[k * 3 + 2] = (.005 + .25 * q ** 1.8) * n; } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.computeVertexNormals(); return g;
+  if (FG) return FG; const g = FG = new THREE.ConeGeometry(1, 1, MOB ? 5 : 9, MOB ? 4 : 9, false).translate(0, .5, 0), p = g.attributes.position, c = new Float32Array(p.count * 3); for (let k = 0; k < p.count; k++) { const y = p.getY(k), a = Math.atan2(p.getZ(k), p.getX(k)), w = 1 + .12 * Math.sin(a * 3 + y * 9); p.setXYZ(k, p.getX(k) * w * .52, y, p.getZ(k) * w * .66 + y * y * 1.1); const q = sm(.03, .3, y + .07 * Math.sin(a * 4)), n = .7 + .3 * Math.sin(a * 5 + y * 31), st = 1 - .45 * sm(.1, .75, 1 - y); c[k * 3] = (.03 + .37 * q * st) * n; c[k * 3 + 1] = (.004 + .345 * q ** 1.15 * st) * n; c[k * 3 + 2] = (.003 + .285 * q ** 1.3 * st) * n; } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.computeVertexNormals(); return g;
 }
 function throatGeo() {                    // мокрая складчатая глотка, видна изнутри
   if (TG) return TG; const g = TG = new THREE.CylinderGeometry(1, 1, 1, MOB ? 28 : 64, MOB ? 12 : 36, true), p = g.attributes.position, c = new Float32Array(p.count * 3); for (let k = 0; k < p.count; k++) { const d = .5 - p.getY(k), a = Math.atan2(p.getZ(k), p.getX(k)), r = (1 - .5 * d) * (1 + .06 * Math.sin(a * 7 + d * 9) + .08 * Math.sin(d * 34 + Math.sin(a * 2))); p.setXYZ(k, Math.cos(a) * r * .07, Math.sin(a) * r * .124 + .004, .016 - d * .165); const l = Math.max(0, 1 - d * 1.9); c[k * 3] = .062 * l * l; c[k * 3 + 1] = .007 * l * l; c[k * 3 + 2] = .006 * l * l; } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.computeVertexNormals(); return g;
 }
 class Maw {
   constructor(f, lit) {
-    this.f = f; let sd = 201; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647, L = this.list = [], wet = o => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, color: new THREE.Color(1.9, 1.75, 1.6), ...o }); return lit ? patch(m, { macro: 0, nocau: 1 }) : m; };
+    this.f = f; let sd = 201; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647, L = this.list = [], wet = o => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, color: new THREE.Color(1.5, 1.46, 1.4), ...o }); return lit ? patch(m, { macro: 0, nocau: 1 }) : m; };
     // глотка: редкие толстые зубы вразнобой, посередине провал. Ровный круг из иголок смотрелся цветком
     const RN = MOB ? 3 : 6; for (let q = 0; q < RN; q++) { const d = q / RN, n = Math.round((MOB ? 13 : 19) * (1 - d * .45)); for (let k = 0; k < n; k++) { if (r() < .14) continue; const big = r() ** 2; L.push({ h: 0, ring: q, d, a: (k + (r() - .5) * .9) / n * 6.2832, len: (.017 + big * .036) * (1 - d * .35), w: .17 + r() * .16, s: r(), out: (q ? -.25 : .35) + r() * .5, yaw: (r() - .5) * .7 }); } }
     for (const h of [1, 2]) { const e = h === 1 ? 1 : -1;
@@ -66,6 +66,7 @@ export class ErrorSkin {
     this.kn = [1, -1].map(() => V(0, .035 * S, 0)); this.tmp = M4(); this.rx = M4(); this.cur = [0, 0];
   }
   sync(dt) {
+    { const q = this.f.pale ?? .34; if (q !== this.pq) { this.pq = q; this.mat.color.setRGB(1.5 * q, 1.42 * q, 1.34 * q); } }
     this.meat.visible = this.f.op > .03 || this.f.rp > .03; const f = this.f, B = this.bones, set = (i, m) => B[i].matrixWorld.copy(m), T = this.tmp, one = V(1, 1, 1);
     for (const p of [f.pelvis, f.belly, f.chest, f.neck, f.head, ...f.limb.flat()]) p.updateMatrix();
     set(0, f.pelvis.matrix); set(1, f.belly.matrix); set(2, f.chest.matrix); set(3, f.neck.matrix); set(4, f.head.matrix); f.hs.forEach((h, i) => { h.updateMatrix(); B[5 + i].matrixWorld.multiplyMatrices(f.head.matrix, h.matrix).multiply(T.makeTranslation(0, 0, -h.position.z)); });

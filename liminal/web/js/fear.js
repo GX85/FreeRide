@@ -133,7 +133,7 @@ export class Fear {
 
   // ---------- граница ----------
   border(dt) {
-    const { G } = this, L = this.level, d = L.edgeDist(G.p.x, G.p.z), s = d > 8.5 ? 0 : d > 6 ? 1 : d > 3.6 ? 2 : d > 1.4 ? 3 : d > 0 ? 4 : 5; G.edgeD = d; G.audio.mute(this.busy ? 1 : s ? [1, .6, .35, .18, .05][Math.min(4, s)] : 1, .3); G.edgeText(s === 0 || s === 5 ? '' : s === 1 ? 'Дальше не обмерено' : s === 2 ? 'Дальше не обмерено. Туда нельзя' : s === 3 ? 'Назад' : 'НАЗАД', s);
+    const { G } = this, L = this.level, d = L.edgeDist(G.p.x, G.p.z), s = d > 8.5 ? 0 : d > 6 ? 1 : d > 3.6 ? 2 : d > 1.4 ? 3 : d > 0 ? 4 : 5; G.edgeD = d; if ((s || this.edgeMu) && !this.busy) { this.edgeMu = s; G.audio.mute([1, .6, .35, .18, .05][Math.min(4, s)], .3); } G.edgeText(s === 0 || s === 5 ? '' : s === 1 ? 'Дальше не обмерено' : s === 2 ? 'Дальше не обмерено. Туда нельзя' : s === 3 ? 'Назад' : 'НАЗАД', s);
     if (s !== this.edge) { if (s > this.edge) { if (s === 1) { G.say('Гул пропал.', 2.5); G.audio.beep(900, .3, .05); } if (s === 2) G.say('Дальномер молчит. Дальше ничего нет.', 3); if (s === 3) { const b = this.spotAhead(1, 4) || this.spotBehind(1); G.audio.whisper([b[0], 1.7, b[1]], 1.6, .8); } if (s === 4) { this.edgeT = 4; G.panic(.4); } } this.edge = s; }
     if (s === 4) { this.edgeT -= dt; G.shake(dt * 1.6); } if ((s === 5 || (s === 4 && this.edgeT < 0)) && !this.busy) { this.busy = true; this.run(this.edgeScare()); }
   }

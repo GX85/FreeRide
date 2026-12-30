@@ -1,5 +1,11 @@
 // перевод: русская строка из кода -> английская. {} — вставка
 export default {
+"Всё. Теперь {}.":"That's all. Now {}.",
+"Он держит дверь. Секунды три.":"He's holding the door. Three seconds or so.",
+"Карта и задание всегда на экране":"Map and goal always on screen",
+"Выключено: гаснут сами, вернуть их можно на Tab":"Off: they fade out, press Tab to bring them back",
+"{n}. Не отвечай вслух. Он услышит, где ты.":"{n}. Don't answer out loud. He will hear where you are.",
+"Записано:":"Recorded:",
 "поболтать с Болтом":"chat with Bolt",
 "голосом":"by voice",
 "Веди меня":"Lead the way",
