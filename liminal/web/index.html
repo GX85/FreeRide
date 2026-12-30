@@ -194,6 +194,15 @@ body:has(.screen.on) #osd,body:has(.screen.on) #touch{visibility:hidden}
 .screen.on::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px),radial-gradient(transparent 60%,rgba(0,0,0,.6))}
 @media (max-width:820px) and (orientation:portrait){.side{width:auto;right:0;top:auto;height:auto;max-height:76dvh;background:rgba(3,4,3,.92);padding:20px}}
 @media (max-height:520px){.side{width:min(560px,62vw);padding:8px 24px}#menu h1{font-size:26px;margin-bottom:8px}}
+/* он смотрит, пока ты решаешь, вставать ли */
+#dead{background:#020303}#dead::before{content:"";position:absolute;inset:0 0 0 24%;background:url(assets/dead.webp) center/cover no-repeat;animation:near 50s ease-out both;transform-origin:50% 42%}@keyframes near{from{opacity:0;transform:scale(.8)}8%{opacity:.5}to{opacity:1;transform:scale(1.75)}}
+#dead .side{background:linear-gradient(90deg,#020303 40%,transparent)}#d-t{text-shadow:1px 0 rgba(170,40,30,.7),-1px 0 rgba(60,110,120,.6)}
+#sets .side,#talk .side{width:min(720px,100%);padding-right:clamp(24px,9vw,130px);border:0;box-shadow:none;backdrop-filter:none;background:linear-gradient(90deg,rgba(3,4,3,.96) 84%,transparent)}
+#sets .set{padding-block:7px}
+/* карта: чёрная плёнка, светлые стены */
+#mm,#plan canvas{filter:grayscale(1) invert(1) brightness(.8) contrast(1.5)}#mm{opacity:.72;border-color:rgba(0,0,0,.3);box-shadow:none}
+@media (max-width:820px) and (orientation:portrait){#dead::before{inset:0 0 34% 0}#sets .side,#talk .side{width:auto;padding-right:20px;background:rgba(3,4,3,.94)}}
+@media (prefers-reduced-motion:reduce){#dead::before{animation:none}}
 /* пустой экран: ничего не отвлекает, пока игрок сам не спросит */
 #todo,#side,#bh,#mini{transition:opacity .5s}#osd.quiet #todo,#osd.quiet #side,#osd.quiet #bh,#osd.quiet #mini{opacity:0!important;transition:opacity 2.2s}#osd.touch.quiet #mini{opacity:.22!important}
 </style>
