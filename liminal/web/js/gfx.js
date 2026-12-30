@@ -1,6 +1,8 @@
 // Рендер: запечённый направленный свет, отражения, объёмный туман, SSAO, bloom, DV-камера.
 import * as THREE from 'three';
 import { MOB } from './env.js';
+// фонарь и лампы не взрываются вплотную к стене: у источника есть размер, а не точка
+{ const C = THREE.ShaderChunk, k = 'lights_pars_begin', t = C[k], i = t.indexOf('void getSpotLightInfo'), m = 'getDistanceAttenuation( lightDistance, spotLight.distance, spotLight.decay )'; if (i > 0 && t.includes(m, i)) C[k] = t.slice(0, i) + t.slice(i).replace(m, m + ' * ( lightDistance * lightDistance / ( lightDistance * lightDistance + clamp( spotLight.color.g * .02, .15, 7. ) ) )'); else console.warn('spot chunk'); }
 export const QUALITY = {
   fast: { name: 'Без лагов', px: .5, msaa: 0, shadow: 256, steps: 0, ao: 0, refl: 0, far: 30, lamp: 0, lite: 1 },
   low: { name: 'Низкое', px: .6, msaa: 0, shadow: 512, steps: 6, ao: 0, refl: 0, far: 38, lamp: 0 },
