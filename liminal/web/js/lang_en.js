@@ -1408,5 +1408,12 @@ export default {
 "Тяжело":"Hard",
 "Монстр выключен. Это прогулка, а не хоррор.":"The monster is off. This is a walk, not a horror game.",
 "Скримеры смягчены. Самого страшного не будет.":"Jumpscares are softened. The worst of it is hidden.",
-"Включить страх":"Turn the fear on"
+"Включить страх":"Turn the fear on",
+"показать цели":"show goals",
+"выстрел":"shoot",
+"рывок":"sprint",
+"укол":"injection",
+"щиток":"breaker box",
+"микрофон":"microphone",
+"{} из {} с":"{} of {} s"
 };

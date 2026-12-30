@@ -68,3 +68,4 @@ UI = {'Без Болта': 'No Bolt',
  'Видеокарта': 'Graphics card'}
 UI.update({'Без шансов': 'No chance', 'Лёг и закрыл глаза': 'Lay down, closed your eyes', 'Он тебя запомнил': 'It remembers you', 'Не дышать': 'Hold your breath', 'Первая кровь': 'First blood', 'Легко': 'Easy', 'Тяжело': 'Hard',
  'Монстр выключен. Это прогулка, а не хоррор.': 'The monster is off. This is a walk, not a horror game.', 'Скримеры смягчены. Самого страшного не будет.': 'Jumpscares are softened. The worst of it is hidden.', 'Включить страх': 'Turn the fear on'})
+UI.update({'показать цели': 'show goals', 'выстрел': 'shoot', 'рывок': 'sprint', 'укол': 'injection', 'щиток': 'breaker box', 'микрофон': 'microphone', '{} из {} с': '{} of {} s'})

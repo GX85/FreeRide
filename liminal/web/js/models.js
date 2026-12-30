@@ -38,8 +38,8 @@ export function walk(o, ph, k, style = '') {        // процедурная п
   const j = o.j, s = Math.sin(ph), c = Math.cos(ph), cr = style === 'crawl', hunt = style === 'hunt';
   const now = performance.now() / 1000, gap = now - (o.wt ?? -9), e = gap > .2 ? 1 : 1 - Math.exp(-gap * 14); o.wt = now; o.ph0 ??= Math.random() * 6;
   const idle = 1 - Math.min(1, k * 3), br = Math.sin(now * 1.7 + o.ph0) * idle, sw = Math.sin(now * .6 + o.ph0) * idle;
-  const to = (n, x, y, z) => { const r = j[n].rotation; r.x += (x - r.x) * e; if (y !== undefined) r.y += (y - r.y) * e; if (z !== undefined) r.z += (z - r.z) * e; };
+  const sm = o.sm ||= {}, to = (n, x, y, z) => { const r = j[n].rotation, b = sm[n] ||= { x: r.x, y: r.y, z: r.z }; b.x += (x - b.x) * e; if (y !== undefined) b.y += (y - b.y) * e; if (z !== undefined) b.z += (z - b.z) * e; r.set(b.x, b.y, b.z); };
   for (const [n, a] of [['L', 1], ['R', -1]]) { const q = s * a, lift = Math.max(0, c * a); to('leg' + n, -q * .62 * k - (hunt ? .12 : 0) - (cr ? .9 : 0)); to('shin' + n, lift * lift * (3 - 2 * lift) * .95 * k + (hunt ? .22 : .04) + (cr ? 1.1 : 0)); to('foot' + n, -.12 * k + q * .2 * k); to('arm' + n, (hunt ? -1.15 + q * .28 : q * .45 * k - (cr ? 1.2 : 0)) + br * .025, undefined, a * (hunt ? .22 : .09) + a * br * .012); to('fore' + n, hunt ? -.5 - q * .2 : -.16 - .1 * k - br * .03); }
-  const y = o.base - Math.abs(c) * .035 * k - (cr ? o.base * .45 : hunt ? .08 : 0) + br * .004; j.hips.position.y += (y - j.hips.position.y) * e;
+  const y = o.base - Math.abs(c) * .035 * k - (cr ? o.base * .45 : hunt ? .08 : 0) + br * .004; o.sy = (o.sy ?? y) + (y - (o.sy ?? y)) * e; j.hips.position.y = o.sy;
   to('hips', 0, s * .1 * k + sw * .03, sw * .025); to('spine', (hunt ? .22 : .06) + (cr ? .75 : 0), -s * .07 * k, c * .03 * k - sw * .025); to('chest', (hunt ? .2 : .05) + (cr ? .3 : 0) + br * .022); to('neck', (hunt ? -.35 : cr ? -.8 : 0) - br * .015);
 }
