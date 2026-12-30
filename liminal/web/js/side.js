@@ -26,8 +26,8 @@ export class Side {
     this.root = world.root; this.marks = []; this.held = null; this.dirty = 1; this.t = 0;
     const n = L.def.n; let sd = (n * 7919 + this.G.seed) >>> 0; const r = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
     this.f = L.field(L.start.gx, L.start.gz, null, 30000); this.L = L;
-    const pool = [...POOL], a = []; while (a.length < 2) a.push(pool.splice(pool.indexOf(pick(pool, r)), 1)[0]);
-    if (!parts().includes(n)) a.unshift({ id: 'part', t: 'Найти деталь для Болта', n: 1 });
+    const solo = this.G.set.solo, pool = POOL.filter(q => !solo || q.id !== 'talk'), a = []; while (a.length < 2) a.push(pool.splice(pool.indexOf(pick(pool, r)), 1)[0]);
+    if (!solo && !parts().includes(n)) a.unshift({ id: 'part', t: 'Найти деталь для Болта', n: 1 });
     this.list = a.map(q => ({ ...q, k: 0 }));
     for (const s of this.list) {
       if (s.id === 'orbs') for (let i = 0; i < s.orbs; i++) this.put(s, orbGeo, 10, 70);

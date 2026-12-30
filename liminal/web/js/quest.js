@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { propMesh, getProp } from './assets.js';
 import { patch } from './gfx.js';
 import { Mesher } from './models.js';
-import { rng } from './map.js';
+import { rng, CS } from './map.js';
 import { wallSpot } from './haunt.js';
 import { crayon, pen, doodleTex } from './studio.js';
 import { QUESTS2 } from './floors2.js';
@@ -56,13 +56,27 @@ export function tileCanvas(code, i) {    // один кусок общего р�
   const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), x = i % 6, y = i / 6 | 0; g.fillStyle = '#c4b796'; g.fillRect(0, 0, 256, 256); g.translate(-x * 256, -y * 256); const { S, ln, ring, R, him, fill } = pen(4471); for (let k = 0; k < 26; k++) ln(R(0, 1536), R(0, 1024), R(0, 1536), R(0, 1024), k % 3 ? '#8f7f5c' : '#7d6a49', 4); him(250, 150, 1.1); him(1240, 120, 1.15); ring(768, 512, 700, 470, '#6b5636', 9); ln(0, 1000, 1536, 985, '#3c6130', 14); g.globalAlpha = 1; crayon(g, S.map(s => ({ ...s, c: s.c === '#100c0b' ? '#8d7f63' : s.c })));
   g.textAlign = 'center'; g.textBaseline = 'middle'; for (let k = 0; k < 6; k++) { const X = (k % 3) * 512 + 256, Y = (k / 3 | 0) * 512 + 262; for (const [o, a] of [[0, 1], [5, .5], [-4, .4]]) { g.globalAlpha = a; g.fillStyle = '#7e130e'; g.font = '520px Pangolin, cursive'; g.fillText(code[k], X + o, Y + o * .6); } } g.globalAlpha = 1; return c;
 }
-const REACH = 2.5;
+const REACH = 3;
 export class Quest {
   constructor(G) { this.G = G; this.pts = []; }
   build(world, L, keep) {
     const { G } = this, q = this.q = questFor(L.def.n), r = rng(G.seed * 31 + 5), rooms = [...L.rooms].sort((a, b) => r() - .5); this.w = world; this.L = L; this.pts = []; this.piece = null; this.done = 0; this.got = new Set(); this.digits = Array.from({ length: q.n }, () => Math.floor(r() * 10)); this.ring = 1; this.hint = 0; this.over = 0; this.extra = [];
-    const tvs = q.kind === 'tvs', last = tvs ? null : rooms.pop(), n = Math.min(q.n, rooms.length); if (last && ['bring', 'code'].includes(q.kind)) this.goal = this.at(last, { goal: 1 }); else { this.goal = null; if (last) rooms.push(last); } this.n = tvs ? q.n : n; if (tvs) return; { const fd = L.field(L.start.gx, L.start.gz, null, 30000), far = o => { const i = L.nearWalk(o.ox, o.oz); return i < 0 || fd[i] < 0 ? 1e6 : fd[i]; }; rooms.sort((a, b) => far(a) - far(b)); const c = this.close(fd); if (c) rooms.unshift(c); }   // первое дело рядом с лифтом, дальше всё дальше
+    const tvs = q.kind === 'tvs', fd = L.field(L.start.gx, L.start.gz, null, 30000), far = o => { const i = L.nearWalk(o.ox, o.oz); return i < 0 || fd[i] < 0 ? 1e6 : fd[i]; }; this.fd = fd;
+    // берём только комнаты, до которых есть дорога, и ближние: без походов на двести метров
+    if (!tvs) { const ok = rooms.filter(o => far(o) < 1e6).sort((a, b) => far(a) - far(b)), pool = (ok.length > q.n ? ok : rooms).slice(0, Math.max(q.n + 2, Math.ceil(rooms.length * .5))); rooms.length = 0; rooms.push(...pool.sort(() => r() - .5)); }
+    const last = tvs ? null : rooms.pop(), n = Math.min(q.n, rooms.length); if (last && ['bring', 'code'].includes(q.kind)) this.goal = this.at(last, { goal: 1 }); else { this.goal = null; if (last) rooms.push(last); } this.n = tvs ? q.n : n; if (tvs) { this.clear(G.haunt.tvs.map(t => [t.x + t.n.x * .9, t.z + t.n.z * .9, t.x, t.z])); return; } { rooms.sort((a, b) => far(a) - far(b)); const c = this.close(fd); if (c) rooms.unshift(c); }   // первое дело рядом с лифтом, дальше всё дальше
     for (let i = 0; i < n; i++) this.pts.push(this.at(rooms[i], { i })); if (keep) for (const i of keep) { const o = this.pts[i]; if (o) this.finish(o, 1); }
+    this.clear([...this.pts, this.goal].filter(Boolean).map(o => [o.ox, o.oz, o.x, o.z]));
+  }
+  // дорога к каждой цели всегда свободна: вещи, которые перегородили проход, убираем
+  clear(list) {
+    const { L, fd } = this, W = L.W, C = CS; let n = 0; const free = (x, z) => { n += L.unblock(x, z, .46); };
+    for (const [ox, oz, x, z] of list) {
+      let i = L.nearWalk(ox, oz); if (i < 0) continue; const X = k => (k % W + .5) * C, Z = k => ((k / W | 0) + .5) * C, sx = X(i), sz = Z(i);
+      for (let k = 0; k <= 6; k++) { const t = k / 6 * .8; free(sx + (x - sx) * t, sz + (z - sz) * t); }
+      for (let g = 0; g < 30000 && fd[i] > 0; g++) { free(X(i), Z(i)); let b = i; for (const m of [i - 1, i + 1, i - W, i + W]) if (fd[m] >= 0 && fd[m] < fd[b]) b = m; if (b === i) break; free((X(i) + X(b)) / 2, (Z(i) + Z(b)) / 2); i = b; }
+    }
+    this.cleared = n;
   }
   close(fd) { const { L } = this, a = L.start; for (let k = 0; k < 14; k++) { const q = wallSpot(L, a.gx, a.gz, 12, 34, 30); if (!q || this.G.haunt.tvs.some(t => Math.hypot(t.x - q.x, t.z - q.z) < 3)) continue; const i = L.nearWalk(q.x - q.dx, q.z - q.dz); if (i < 0 || fd[i] < 24 || fd[i] > 150) continue; return { wx: q.x, wz: q.z, dx: q.dx, dz: q.dz, ox: q.x - q.dx * 1.2, oz: q.z - q.dz * 1.2, x: q.x - q.dx, z: q.z - q.dz }; } return null; }
   at(R, o) {                              // вещь у дальней стены комнаты

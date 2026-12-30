@@ -75,6 +75,7 @@ export function defFor(n) {            // после последней карт
 
 export const HOME = [[.92, .55, .62], [.52, .70, .88], [.95, .84, .52], [.60, .84, .66], [.80, .66, .90], [.96, .68, .48], [.90, .90, .86]];
 
+const GONE = { elements: new Array(16).fill(0), isMatrix4: true, toArray(a, o = 0) { for (let i = 0; i < 16; i++) a[o + i] = 0; return a; } };
 export class Level {
   constructor(def, seed) {
     this.def = def; this.lat = def.gen === 'lattice' || def.gen === 'nest'; this.tight = ['maze', 'train', 'cells', 'caves', 'bridge'].includes(def.gen); this.r = rng(seed * 7919 + def.n * 104729 + 17);
@@ -493,6 +494,10 @@ export class Level {
   hit(x, z, rad) { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (this.solidAt(x + a * rad, z + b * rad)) return true; return false; }
   // твёрдые тела вещей: коробка модели, повёрнутая вместе с ней. Сетка .5 м такого не видит
   body(o, b, s = 1, thin) { const B = this.obb ||= new Map(), c = Math.cos(o.r), q = Math.sin(o.r), k = thin ? .28 : 1, lx = (b.min.x + b.max.x) / 2 * s, lz = (b.min.z + b.max.z) / 2 * s, e = { o, lx, lz, hx: (b.max.x - b.min.x) / 2 * s * k, hz: (b.max.z - b.min.z) / 2 * s * k, y: o.y }, R = Math.hypot(e.hx, e.hz) + .5, x = o.x + lx * c + lz * q, z = o.z - lx * q + lz * c; for (let a = Math.floor((x - R) / 2); a <= Math.floor((x + R) / 2); a++) for (let d = Math.floor((z - R) / 2); d <= Math.floor((z + R) / 2); d++) { const k2 = a + ',' + d; (B.get(k2) || B.set(k2, []).get(k2)).push(e); } }
+  unblock(x, z, R) {                       // убрать вещи, стоящие поперёк прохода
+    let n = 0; const y = this.floorAt(x, z); for (let g = 0; g < 6; g++) { let hit = null; for (const e of this.obb?.get(Math.floor(x / 2) + ',' + Math.floor(z / 2)) || []) { const o = e.o; if (o.dead || Math.abs(e.y - y) > 1.4) continue; const c = Math.cos(o.r), q = Math.sin(o.r), dx = x - o.x, dz = z - o.z, u = dx * c - dz * q - e.lx, v = dx * q + dz * c - e.lz; if (Math.hypot(Math.max(0, Math.abs(u) - e.hx), Math.max(0, Math.abs(v) - e.hz)) < R) { hit = o; break; } }
+      if (!hit) break; hit.dead = 1; n++; if (hit.o) hit.o.visible = false; else for (const [m, i] of hit.im || []) { m.setMatrixAt(i, GONE); m.instanceMatrix.needsUpdate = true; } } return n;
+  }
   push(x, z, R, y = 0) {                   // выталкивает круг из вещей, null: не касается
     let hit = 0; if (this.obb) for (let n = 0; n < 4; n++) { let any = 0; for (const e of this.obb.get(Math.floor(x / 2) + ',' + Math.floor(z / 2)) || []) { const o = e.o; if (o.dead || o.wait > 0 || Math.abs(e.y - y) > 1.4) continue; const c = Math.cos(o.r), q = Math.sin(o.r), dx = x - o.x, dz = z - o.z, u = dx * c - dz * q - e.lx, v = dx * q + dz * c - e.lz; if (Math.abs(u) >= e.hx + R || Math.abs(v) >= e.hz + R) continue; const cu = Math.max(-e.hx, Math.min(e.hx, u)), cv = Math.max(-e.hz, Math.min(e.hz, v)); let a = u - cu, b = v - cv, d = Math.hypot(a, b); if (d >= R - 1e-4) continue; if (d > 1e-5) { a *= (R - d) / d; b *= (R - d) / d; } else { const pu = e.hx - Math.abs(u), pv = e.hz - Math.abs(v); a = pu < pv ? (u < 0 ? -1 : 1) * (pu + R) : 0; b = pu < pv ? 0 : (v < 0 ? -1 : 1) * (pv + R); } x += a * c + b * q; z += -a * q + b * c; any = hit = 1; } if (!any) break; }
     return hit ? [x, z] : null;

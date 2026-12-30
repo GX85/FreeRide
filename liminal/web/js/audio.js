@@ -1,4 +1,5 @@
-import { VOICE } from './pack.js';
+import { VOICE, VOICE_EN } from './pack.js';
+import { lang } from './i18n.js';
 // Звук: живые записи CC0 (freesound.org) в пространстве, реверберация по размеру зала, немного синтеза под низ.
 const NAMES = 'step_tile step_hard step_carpet step_water step_grass slam1 slam2 creak1 creak2 hum vent scream1 scream2 scream3 roar1 roar2 roar3 breath whisper1 whisper2 drip knock1 knock2 gun cry glass elev alarm sting1 sting2 sting3 drone1 drone2 scratch insects click splash gasp1 gasp2 laugh thud metalhit tick beep whoosh heart siren rattle tack step_wood step_metal step_snow step_gravel gun2 dry drawer servo metro pop dive swim ceramic flesh static wind pool hall pick sit pant shell'.split(' ');
 const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
@@ -7,8 +8,8 @@ export class Audio {
   async get1(n) { try { this.raw[n] = await (await fetch(`assets/snd/${n}.mp3`)).arrayBuffer(); if (this.on) await this.dec(n); } catch { /* без одного звука играется */ } this.got++; }
   fetch() { this.need = NAMES.length; this.talk(); return Promise.all(NAMES.map(n => this.get1(n))); }
   // Все реплики в одном файле. Раскодируем только ту, которую он сейчас говорит
-  talk() { return this.pk ||= fetch('assets/snd/voice.mp3').then(r => r.arrayBuffer()).catch(() => { this.pk = null; }); }
-  async load1(n) { const r = VOICE[n]; if (this.b[n] || !this.on || !r) return; try { const p = await this.talk(); this.b[n] ||= await this.c.decodeAudioData(p.slice(r[0], r[0] + r[1])); } catch { return; } const v = this.vo ||= []; if (!v.includes(n)) v.push(n); if (v.length > 16) delete this.b[v.shift()]; }
+  talk() { if (this.pl !== lang) { this.pl = lang; this.pk = null; for (const n of this.vo || []) delete this.b[n]; this.vo = []; } return this.pk ||= fetch(lang === 'en' ? 'assets/snd/voice_en.mp3' : 'assets/snd/voice.mp3').then(r => r.arrayBuffer()).catch(() => { this.pk = null; }); }
+  async load1(n) { if (this.pl !== lang) this.talk(); const r = (lang === 'en' ? VOICE_EN : VOICE)[n]; if (this.b[n] || !this.on || !r) return; try { const p = await this.talk(); this.b[n] ||= await this.c.decodeAudioData(p.slice(r[0], r[0] + r[1])); } catch { return; } const v = this.vo ||= []; if (!v.includes(n)) v.push(n); if (v.length > 16) delete this.b[v.shift()]; }
   async dec(n) { const r = this.raw[n]; if (!r || this.b[n]) return; delete this.raw[n]; try { this.b[n] = await this.c.decodeAudioData(r); if (this.loops?.[n]) this.arm(n); } catch { /* не раскодировалось */ } }
   start() {
     if (this.on) { this.c.resume?.(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; const c = this.c = new A(); this.on = true; c.resume?.();

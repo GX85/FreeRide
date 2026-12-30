@@ -30,16 +30,16 @@ export class Fear {
   add(o) { this.G.gfx.scene.add(o); this.temp.push(o); return o; }
 
   // ---------- общие приёмы ----------
-  *face(kind, dur) {                      // Фокусник бросается в объектив, лицо раскрывается в темноту
+  *face(kind, dur) {                      // ERROR 201 бросается в объектив, лицо раскрывается в темноту
     const { G } = this, c = G.gfx.cam, H = this.guy ||= new Faceless(G.gfx.scene); H.dress(-1); H.visible = true; H.ceil = 9; H.shake = 1.8; H.reach = [V(), V()]; H.headAt = V(); H.headK = 1; H.first = 1; H.glue = 1; H.low = H.k = .2; H.lean = .3; H.op = H.rp = 0; H.shake = .4; G.popLow = 1;
     G.audio.sting(1.2); G.audio.scream(null, 1.3, .7, Math.min(1.6, dur + .3)); G.shake(1.6); G.fx.hit = 1; G.pop(0xffe6cc, 2.4, dur); const fo = G.fx.fov; G.fx.fov = -30;
     const fw = V(), side = V(); let t = 0;
-    while (t < dur) { const dt = yield; t += dt; const k = 1 - (1 - Math.min(1, t / .14)) ** 3, d = 1.6 - 1.08 * k;
-      c.getWorldDirection(fw); side.crossVectors(fw, V(0, 1, 0)).normalize(); H.headAt.copy(c.position).addScaledVector(fw, d); H.headAt.y += Math.sin(t * 57) * .012;
+    while (t < dur) { const dt = yield; t += dt; const k = 1 - (1 - Math.min(1, t / .09)) ** 3, d = 1.6 - 1.08 * k;
+      c.getWorldDirection(fw); side.crossVectors(fw, V(0, 1, 0)).normalize(); H.headAt ||= V(); H.reach ||= [V(), V()]; H.headAt.copy(c.position).addScaledVector(fw, d); H.headAt.y += Math.sin(t * 57) * .012;
       H.yaw = Math.atan2(-fw.x, -fw.z); H.pos.set(H.headAt.x + fw.x * .12, H.headAt.y - 1.95, H.headAt.z + fw.z * .12); H.look.copy(c.position);
       for (const [i, e] of [[0, 1], [1, -1]]) H.reach[i].copy(c.position).addScaledVector(side, e * -(.36 - .135 * k)).addScaledVector(fw, .36).add(V(0, -.5 + .35 * k + e * .02, 0));
-      H.open = t > .12 ? 1 : 0; if (t > .3 && !H.rip) { H.crackle(22, c.position); G.audio.play('ceramic', { dry: 1, g: 1.1, rate: .75 }); G.audio.play('flesh', { dry: 1, g: 1.2, rate: .8 }); } H.rip = t > .3 ? 1 : 0; H.gy = G.p.y; H.grip = Math.min(1, t * 2); G.dark = 1; if (G.buddy.m) G.buddy.m.visible = false; H.tilt = Math.sin(Math.floor(t * 12) * 7) * .2; H.update(dt); }
-    H.rip = 0; H.rp = 0; H.visible = false; H.reach = null; H.headAt = null; H.glue = 0; G.popLow = 0; G.dark = 0; if (G.buddy.m) G.buddy.m.visible = true; G.fx.drop = 0; G.fx.fov = fo; G.blackout(.35);
+      H.open = t > .05 ? 1 : 0; if (t > .14 && !H.rip) { H.crackle(22, c.position); G.audio.play('ceramic', { dry: 1, g: 1.1, rate: .75 }); G.audio.play('flesh', { dry: 1, g: 1.2, rate: .8 }); } H.rip = t > .14 ? 1 : 0; H.gy = G.p.y; H.grip = Math.min(1, t * 2); G.dark = 1; if (G.buddy.m) G.buddy.m.visible = false; H.tilt = Math.sin(Math.floor(t * 12) * 7) * .2; H.update(dt); }
+    H.rip = 0; H.rp = 0; H.visible = false; H.reach = null; H.headAt = null; H.glue = 0; G.popLow = 0; G.dark = 0; if (G.buddy.m) G.buddy.m.visible = !G.buddy.off; G.fx.drop = 0; G.fx.fov = fo; G.blackout(.35);
   }
   spotAhead(min, max) { const { p } = this.G, L = this.level, fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw), t = L.ray(p.x, p.z, fx, fz, max); if (t < min) return null; const d = Math.max(min, t - .6); return [p.x + fx * d, p.z + fz * d, d]; }
   spotBehind(d) { const { p } = this.G, L = this.level, fx = Math.sin(p.yaw), fz = Math.cos(p.yaw), t = L.ray(p.x, p.z, fx, fz, d + .4) - .4; return [p.x + fx * Math.max(.6, Math.min(d, t)), p.z + fz * Math.max(.6, Math.min(d, t)), t]; }
@@ -69,7 +69,7 @@ export class Fear {
 
   // ---------- монстры ----------
   spawn(type) {
-    if (type !== 'gap') return;           // бродячие «люди» убраны: охотится только Фокусник
+    if (type !== 'gap') return;           // бродячие «люди» убраны: охотится только ERROR 201
     const { G } = this, L = this.level; if (type === 'drowned' && !L.hasWater) { if (Math.random() < .5) type = 'walker'; else return this.scare('water'); }
     const s = L.randomSpot(G.p.x, G.p.z, type === 'doll' ? 12 : 20, type === 'doll' ? 24 : 38); if (!s || this.mobs.some(m => m.type === type)) return;
     const m = { type, x: s[0], z: s[1], yaw: 0, ph: 0, st: 'roam', t: 0, life: 0, sp: 0, tgt: null, stun: 0, key: 0 };
