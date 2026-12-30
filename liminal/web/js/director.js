@@ -117,7 +117,7 @@ export class Director {
     } return null;
   }
   peek() {
-    const { G } = this, { p } = G, H = G.haunt, A = G.audio, L = G.level, self = this, q = this.nook(3.2, 7.5) || this.nook(7, 11); if (!q) return null;
+    const { G } = this, { p } = G, H = G.haunt, A = G.audio, L = G.level, self = this, q = this.nook(2.4, 5) || this.nook(4.5, 8); if (!q) return null;
     return (function* () {
       const y = L.floorAt(q.x, q.z), at = [q.hx, y + 1.6, q.hz]; A.mute(.35, .5); for (let i = 0; i < 3; i++) { A.play('tack', { at, g: 1.5, rate: .8, ref: 3 }); yield .13; } A.play('scratch', { at, g: .9, rate: .55, dur: 1 }); yield .35; if (self.cut()) return;
       const m = H.stage(q.x, q.z, Math.atan2(p.x - q.x, p.z - q.z), { tilt: 0, glint: 1, lean: .1, pale: .8 }), o = H.loc, S = V(q.x, y + 1.95, q.z), E = V(q.hx + q.nx * .16, y + 1.72, q.hz + q.nz * .16), hand = V(q.hx - q.nx * .2, y + 1.22, q.hz - q.nz * .2); o.headAt = S.clone(); o.headK = 1; let look = 0, k = 0;
