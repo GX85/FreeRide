@@ -48,9 +48,9 @@ export class Psyche {
   // громкий скример редко: всё остальное время его только ждёшь
   *scare() { const { G } = this; if (this.jumpT > 0 || G.haunt.st !== 'away') { G.audio.play('breath', { at: this.behind(.5), g: 2, dur: 2.4 }); this.hit(.05); yield 1.5; return; } this.jumpT = rnd(70, 110); yield* G.haunt.grab(0); G.fear.busy = true; G.safe = Math.max(G.safe, 4); this.hit(-.2); }
   // подводка к захвату: он уже стоит вплотную и молчит. Лицо расходится медленно и без звука
-  *stare(o, f, long) {
-    const { G } = this, c = G.gfx.cam, A = G.audio, T = long ? 3.4 : 1.5; A.mute(0, .25); G.dark = 1; G.spotK = 0; yield long ? 1.3 : .4; G.dark = 0; G.spotK = .55; o.visible = true; o.shake = 0; o.reach = null; o.open = 0; o.op = 0; o.rip = o.rp = 0; o.glue = 1; o.low = o.k = .2; o.lean = .3; o.first = 1; G.popLow = 1;
-    for (let t = 0; t < T;) { const dt = yield; t += dt; const k = t / T, P = c.position, w = .95 - .42 * k * k, d = c.getWorldDirection(P.clone()); o.pos.set(P.x + f.x * (w + .5), G.p.y - .1, P.z + f.z * (w + .5)); o.vel.set(0, 0, 0); o.yaw = Math.atan2(-f.x, -f.z); o.headAt = P.clone().addScaledVector(d, w); o.headK = 1; o.look.copy(P); o.lk.copy(P); o.tilt = k * .55; o.open = Math.max(0, k - .45) * .5; if (this.beat < .05) { this.beat = 1; A.world && A.hit({ dry: 1, g: 0, tone: 44, tg: .9, slide: .7, d: .16 }); } G.fx.fov = -12 - 12 * k; G.gfx.pop.color.set(0xcfd6c8); G.pop(0xcfd6c8, .55 + .25 * k, .2); }
-    o.tilt = 0;
+  *stare(o, f, long, say) {
+    const { G } = this, c = G.gfx.cam, A = G.audio; let T = long ? 3.4 : 1.5; A.mute(0, .25); G.dark = 1; G.spotK = 0; o.visible = false; if (say) { G.dread.last(); let w = 0; while (!G.dread.dur && w < 1.6) w += yield; if (G.dread.dur) T = Math.max(1.1, G.dread.dur * rnd(.34, .62)) + (long ? 1 : 0); } yield long ? 1.3 : .4; G.dark = 0; G.spotK = .55; o.visible = true; o.shake = 0; o.reach = null; o.open = 0; o.op = 0; o.rip = o.rp = 0; o.glue = 1; o.low = o.k = .2; o.lean = .3; o.first = 1; G.popLow = 1;
+    for (let t = 0; t < T;) { const dt = yield; t += dt; const k = t / T, P = c.position, w = .62 - .32 * k * k, d = c.getWorldDirection(P.clone()), H = G.haunt; H.emp ||= P.clone(); H.emp.copy(P).addScaledVector(d, w * .42); H.emp.y -= .24; H.eml = ((t * 7 | 0) % 9 === 4 ? .02 : .34) + .2 * k; o.pos.set(P.x + f.x * (w + .5), G.p.y - .1, P.z + f.z * (w + .5)); o.vel.set(0, 0, 0); o.yaw = Math.atan2(-f.x, -f.z); o.headAt = P.clone().addScaledVector(d, w); o.headK = 1; o.look.copy(P); o.lk.copy(P); o.tilt = k * .55; o.open = Math.max(0, k - .45) * .5; if (this.beat < .05) { this.beat = 1; A.world && A.hit({ dry: 1, g: 0, tone: 44, tg: .9, slide: .7, d: .16 }); } G.fx.fov = -12 - 12 * k; G.pop(0xcfd6c8, .05 + .05 * k, .2); }
+    o.tilt = 0; G.haunt.eml = 0;
   }
 }

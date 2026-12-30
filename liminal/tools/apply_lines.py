@@ -10,7 +10,8 @@ def tongue(s):
     for k, v in L.TALK.items(): s, n = re.subn(rf"(\n  {k}: \{{ t: )'(?:[^'\\]|\\.)*'", lambda m: m[1] + q(v[0]), s); assert n == 1, k
     return s
 edit('tongue.js', tongue)
-for d in (L.HAUNT, L.TALK, L.BARK, L.ROOM, L.CUT, L.NEWS):
+edit('dread.js', lambda s: re.sub(r'export const SAYS = \{.*?\n\};', lambda m: 'export const SAYS = ' + obj(L.PRESS) + ';', s, count=1, flags=re.S))
+for d in (L.HAUNT, L.TALK, L.BARK, L.ROOM, L.PRESS, L.CUT, L.NEWS):
     for ru, en in d.values(): E[ru.replace('{n}', '{}')] = en.replace('{n}', '{}')
 E.update(getattr(L, 'UI', {}))
 edit('lang_en.js', lambda s: (lambda i: s[:i] + ',\n'.join(json.dumps(a, ensure_ascii=False) + ':' + json.dumps(b, ensure_ascii=False) for a, b in {**json.loads(s[i:s.rindex('}') + 1].replace(',\n}', '\n}')), **E}.items()).join(['{\n', '\n}']) + s[s.rindex('}') + 1:])(s.index('{', s.index('export default'))))

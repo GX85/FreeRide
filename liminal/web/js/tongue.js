@@ -45,7 +45,7 @@ const ROOM = {
 
 export class Tongue {
   constructor(G, el) { this.G = G; this.el = el; this.node = null; this.used = []; this.met = 0; el.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (b) { e.preventDefault(); e.stopPropagation(); this.answer(+b.dataset.i); } }); }
-  build() { this.close(); this.pend = null; this.next = this.met ? 24 : 7; this.bark = 36; this.hurt = 0; this.seen = new Set(); this.taps = 0; this.q = []; this.did = {}; this.lb = ''; }
+  build() { this.close(); this.pend = null; this.next = this.met ? 24 : 7; this.bark = 58; this.hurt = 0; this.seen = new Set(); this.taps = 0; this.q = []; this.did = {}; this.lb = ''; }
   at() { const { p } = this.G, a = Math.random() * 6.283; return [p.x + Math.cos(a) * 2.4, 2.7, p.z + Math.sin(a) * 2.4]; }
   speak(id) { const { G } = this, n = TALK[id]; this.close(); G.haunt.say(n.v || 'v_' + id, this.at(), 1.7, true, n.t.replace('{n}', G.name)); G.haunt.sayT = 10; if (n.do) this[n.do](); if (n.a && G.state === 'play') this.ask(n.a); }
   ask(a) { this.node = a; this.left = 12; this.el.innerHTML = ''; a.forEach(([t], i) => { const b = document.createElement('button'), k = document.createElement('b'); k.textContent = this.G.pad?.on ? '←↑→'[i] : i + 1; b.dataset.i = i; b.append(k, t); this.el.append(b); }); const bar = document.createElement('i'); this.el.append(bar); this.bar = bar; this.el.classList.add('on'); }
@@ -57,11 +57,11 @@ export class Tongue {
     if (this.pend) { if ((this.pend[1] -= dt) < 0 && G.free) { const id = this.pend[0]; this.pend = null; this.speak(id); } return; }
     if (this.node) { this.left -= dt; this.bar.style.width = Math.max(0, this.left / 12 * 100) + '%'; if (this.left < 0) { const m = this.node.find(a => a[0] === 'Молчать'); this.close(); this.pend = [m ? m[1] : 'mute', .2]; } else if (H.st === 'hunt' || H.st === 'grab') this.close(); return; }
     if (H.st !== 'tap') this.taps = 0; else if (!this.taps && H.tt > 1.2) { this.taps = 1; return this.speak('hide'); }
-    if (!G.free || H.hunting || G.fear.busy || G.p.hide || performance.now() < (H.busyT || 0)) return;
+    if (!G.free || H.hunting || G.fear.busy || G.dread.mum || G.dread.after || G.p.hide || performance.now() < (H.busyT || 0)) return;
     if (this.hurt > 0 && (this.hurt -= dt) <= 0) { this.next = Math.max(this.next, 30); return this.speak('hurt'); }
     const p = G.p, R = G.level.side.findIndex(s => p.x > s.x0 && p.x < s.x1 && p.z > s.z0 && p.z < s.z1); if (R >= 0 && !this.seen.has(R)) { this.seen.add(R); if (this.seen.size % 3 === 1) { const k = pick(Object.keys(ROOM)); H.say(k, this.at(), 1.6, true, ROOM[k]); this.bark = Math.max(this.bark, 16); return; } }
-    this.next -= dt; this.bark -= dt; if (this.next < 0) { this.next = rnd(46, 72); return this.speak(this.choose()); }
-    if (this.bark < 0) { this.bark = rnd(19, 32); let k; do k = pick(Object.keys(BARK)); while (k === this.lb); this.lb = k; H.say(k, this.at(), 1.6, true, BARK[k]); }
+    this.next -= dt; this.bark -= dt; if (this.next < 0) { this.next = rnd(75, 115); return this.speak(this.choose()); }
+    if (this.bark < 0) { this.bark = rnd(44, 70); let k; do k = pick(Object.keys(BARK)); while (k === this.lb); this.lb = k; H.say(k, this.at(), 1.6, true, BARK[k]); }
   }
   choose() { const q = this.G.quest; if (!this.met) { this.met = 1; return 'hi'; } if (q.left === 1 && q.n > 1 && !this.did.near) { this.did.near = 1; return 'near'; } if (q.done >= q.n / 2 && !this.did.half) { this.did.half = 1; return 'half'; } let a = ['deal', 'tired', 'mom', 'ten', 'dark'].filter(k => !this.used.includes(k)); if (!a.length) { this.used = []; a = ['deal', 'tired', 'mom', 'ten', 'dark']; } const k = pick(a); this.used.push(k); return k; }
   // ---------- последствия ----------

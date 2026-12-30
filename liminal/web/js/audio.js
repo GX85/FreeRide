@@ -1,7 +1,7 @@
 import { VOICE, VOICE_EN } from './pack.js';
 import { lang } from './i18n.js';
 // Звук: живые записи CC0 (freesound.org) в пространстве, реверберация по размеру зала, немного синтеза под низ.
-const NAMES = 'step_tile step_hard step_carpet step_water step_grass slam1 slam2 creak1 creak2 hum vent scream1 scream2 scream3 roar1 roar2 roar3 breath whisper1 whisper2 drip knock1 knock2 gun cry glass elev alarm sting1 sting2 sting3 drone1 drone2 scratch insects click splash gasp1 gasp2 laugh thud metalhit tick beep whoosh heart siren rattle tack step_wood step_metal step_snow step_gravel gun2 dry drawer servo metro pop dive swim ceramic flesh static wind pool hall pick sit pant shell'.split(' ');
+const NAMES = 'step_tile step_hard step_carpet step_water step_grass slam1 slam2 creak1 creak2 hum vent scream1 scream2 scream3 roar1 roar2 roar3 breath whisper1 whisper2 drip knock1 knock2 gun cry glass elev alarm sting1 sting2 sting3 drone1 drone2 scratch insects click splash gasp1 gasp2 laugh thud metalhit tick beep whoosh heart siren rattle tack step_wood step_metal step_snow step_gravel gun2 dry drawer servo metro pop dive swim ceramic flesh static wind pool hall pick sit pant shell strike'.split(' ');
 const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
 export class Audio {
   constructor() { this.on = false; this.cap = 1; this.b = {}; this.raw = {}; this.got = 0; this.lx = this.lz = 0; }
