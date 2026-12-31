@@ -3,17 +3,18 @@ import * as THREE from 'three';
 import { patch, U } from './gfx.js';
 import { Mesher } from './models.js';
 import { eyeMat } from './eye.js';
+import { W } from './works.js';
 export const CORE_Q = [
-  { t: 'Собрать звёзды', kind: 'bring', n: 5, item: '#star', verb: 'Взять звезду', what: 'Звёзды', to: 'vintage_suitcase', put: 'Сложить в чемодан', end: 'Небо стало чуть ниже.' },
+  W('Зажечь звёзды', ['lights', 'order'], 'Включить небо', 'Небо стало чуть ниже.'),
   { t: 'Разнести письма', kind: 'bring', n: 5, item: 'clipboard', sc: 1.2, verb: 'Взять письмо', what: 'Письма', to: 'painted_wooden_nightstand', put: 'Сложить письма', end: 'Все письма были тебе. От тебя.' },
   { t: 'Собрать уточек', kind: 'bring', n: 5, item: 'rubber_duck_toy', sc: 2, verb: 'Взять уточку', what: 'Уточки', to: 'wooden_bucket_01', put: 'Посадить в ведро', end: 'Теперь им не одиноко.' },
-  { t: 'Включить музыку', kind: 'use', n: 4, item: 'boombox', hold: 1.4, verb: 'Держите, чтобы включить', what: 'Магнитофоны', end: 'Эту песню ты слышал ещё до рождения.' },
+  W('Включить музыку', ['wires', 'gears'], 'Починить радиоузел', 'Эту песню ты слышал ещё до рождения.'),
   { t: 'День рождения', kind: 'bring', n: 5, item: 'cardboard_box_01', sc: .8, verb: 'Взять подарок', what: 'Подарки', to: 'round_wooden_table_01', put: 'Положить подарки', end: 'Тебе снова семь лет.' },
-  { t: 'Завести часы', kind: 'use', n: 4, item: 'vintage_grandfather_clock_01', hold: 1.6, verb: 'Держите, чтобы завести', what: 'Часы', end: 'На всех ровно вчера.' },
-  { t: 'Полить цветы', kind: 'use', n: 5, item: 'potted_plant_01', hold: 1.4, verb: 'Держите, чтобы полить', what: 'Цветы', end: 'Они повернулись к тебе.' },
-  { t: 'Зажечь лампы', kind: 'use', n: 5, item: 'desk_lamp_arm_01', sc: 1.4, hold: 1.2, verb: 'Держите, чтобы зажечь', what: 'Лампы', end: 'Кто-то внизу помахал.' },
-  { t: 'Вернуть звёзды', kind: 'bring', n: 6, item: '#star', verb: 'Взять звезду', what: 'Звёзды', to: 'vintage_suitcase', put: 'Сложить в чемодан', end: 'Глаза закрылись. Им больше не надо следить.' },
-  { t: 'Последний сеанс', kind: 'bring', n: 5, item: 'portable_cassette_player', sc: 1.5, verb: 'Взять кассету', what: 'Кассеты', to: 'vintage_video_camera', on: 'painted_wooden_nightstand', put: 'Запустить сеанс', end: 'На плёнке лето, которого не было.' },
+  W('Завести часы', ['gears', 'order'], 'Собрать механизм', 'На всех ровно вчера.'),
+  W('Полить цветы', ['pipes', 'valves'], 'Провести воду', 'Они повернулись к тебе.'),
+  W('Зажечь лампы', ['wires', 'lights'], 'Вернуть вечер', 'Кто-то внизу помахал.'),
+  W('Вернуть звёзды', ['build:mast', 'lights', 'scale'], 'Поднять небо обратно', 'Глаза закрылись. Им больше не надо следить.'),
+  W('Последний сеанс', ['build:proj', 'wires'], 'Собрать проектор', 'На плёнке лето, которого не было.'),
 ];
 const geos = {}, memo = (k, f) => geos[k] ||= f(), RB = ['#ff3b4e', '#ff8a1f', '#ffd91f', '#37d65a', '#22b8ff', '#4a5bff', '#b04bff'], PA = ['#ff8fc4', '#8fd0ff', '#fff08a', '#a8f0b0', '#d0a4ff'];
 const arc = (R, r, col, m, z = 0, y = 0, a = Math.PI) => m.add(new THREE.TorusGeometry(R, r, 12, 56, a), col, 0, y, z);

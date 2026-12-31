@@ -28,7 +28,9 @@ export const ACH = [
   ['dead', 'Первая кровь', 'Попасться в первый раз'], ['gave', 'Лёг и закрыл глаза', 'Сдаться'], ['clean', 'Ни разу', 'Пройти главу кампании без смертей'],
   ['hell', 'Без шансов', 'Пройти этаж на Экстриме'], ['bolt', 'Он тебя запомнил', 'Поболтать с Болтом двадцать раз'],
 ];
+export const ACHK = { off: false };     // в режиме админа достижения не выдаём
 export function unlockAch(id) {
+  if (ACHK.off) return;
   const a = store.get().ach || {}; if (a[id] || !ACH.some(x => x[0] === id)) return;
   store.set({ ach: { ...a, [id]: Date.now() } }); const e = document.getElementById('toast'), [, n, d] = ACH.find(x => x[0] === id);
   e.innerHTML = ''; const b = document.createElement('b'); b.textContent = n; e.append('Достижение', b, d); e.classList.add('on'); clearTimeout(e.t); e.t = setTimeout(() => e.classList.remove('on'), 4200);

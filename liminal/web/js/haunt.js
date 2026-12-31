@@ -169,7 +169,12 @@ export class Haunt {
   }
   dropCopies() { for (const c of this.copies) { c.life = 0; c.o.visible = false; } }
   go() { if (this.blink > 0) { this.blink = 0; this.G.lightsOut = 0; } this.st = 'leave'; this.lt = 0; const { p } = this.G, m = this.m; if (Math.random() < .3) this.say(Math.random() < .5 ? 'l1' : 'l2', [m.x, 2, m.z], 1.3); this.away = this.L.randomSpot(p.x, p.z, 26, 44); m.fd = null; this.G.audio.loop('rattle', 0, 1); }
-  leave(dt) { const { G } = this, m = this.m, { p } = G; this.lt += dt; if (this.away) G.fear.go(m, this.away[0], this.away[1], 6, dt); const d = Math.hypot(m.x - p.x, m.z - p.z); if (this.lt > 6 || d > 24 || (this.lt > 2 && !G.fear.seen(m.x, m.z, 2))) { this.hide(); this.cool = this.fair.calm; this.ev = rnd(...G.diff.cool); this.finalT = 9; } }
+  // игрок-админ заорал: он бросает всё и удирает. Боссу это стоит одной жизни
+  fright() {
+    const { G } = this, m = this.m; if (!m || ['away', 'grab', 'clutch', 'bang'].includes(this.st)) return false; if (G.boss.on) { G.boss.hit(); return true; }
+    for (const c of this.copies) if (c.life > 0) G.audio.play('glass', { at: [c.m.x, 1.4, c.m.z], g: .9, rate: 1.7 }); this.dropCopies(); if (this.fake) this.fake.root.visible = false; Object.assign(this.loc, { visible: true, headAt: null, reach: null, rip: 0, rp: 0, glue: 0, tilt: 0, open: 1 }); m.stun = 0; this.flee = 0; this.go(); this.away = G.admin.far(m.x, m.z, 30, 60) || this.away; this.fr = 1; G.audio.scream([m.x, 2, m.z], 1.7, 1.75, 1.3); G.audio.bones([m.x, 1.5, m.z], 1.2); return true;
+  }
+  leave(dt) { const { G } = this, m = this.m, { p } = G; this.lt += dt; if (this.fr) { this.loc.shake = 1.4; this.loc.open = 1; } if (this.away) G.fear.go(m, this.away[0], this.away[1], this.fr ? 11 : 6, dt, this.fr ? true : undefined); const d = Math.hypot(m.x - p.x, m.z - p.z); if (this.lt > 6 || d > (this.fr ? 45 : 24) || (this.lt > (this.fr ? 3 : 2) && !G.fear.seen(m.x, m.z, 2))) { this.fr = 0; this.hide(); this.cool = this.fair.calm; this.ev = rnd(...G.diff.cool); this.finalT = 9; } }
   // ---------- скример ----------
   // ---------- схватил, но ещё можно вырваться: жми, пока держит. Выстрел в упор освобождает сразу ----------
   *clutch() {

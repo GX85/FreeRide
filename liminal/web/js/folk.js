@@ -89,7 +89,7 @@ export class Folk {
   get twist() { return !!this.q?.twist || this.q?.kind === 'escort' && !!this.esc?.fake; }
   bare(s) { s.fake = 1; s.o.root.traverse(m => { m.castShadow = false; }); }
   // сигнал и следы ищешь сам: карта покажет крест, только если долго не выходит
-  get hid() { return !!this.q && ['radio', 'trail'].includes(this.q.kind) && !this.Q.over && this.Q.left > 0 && this.idle < (this.G.set.solo ? 150 : 80) && this.G.buddy.mode !== 'lead'; }
+  get hid() { return !!this.q && ['radio', 'trail'].includes(this.q.kind) && !this.Q.over && this.Q.own > 0 && this.idle < (this.G.set.solo ? 150 : 80) && this.G.buddy.mode !== 'lead'; }
   start(Q, world, L) { this.stop(); this.esc = null; this.hold = null; this.busy = 0; this.endT = 0; const q = Q.q; if (!q.folk) return; this.Q = Q; this.q = q; this.L = L; this.root = new THREE.Group(); world.root.add(this.root); this.idle = 0; this.sn = 0; this.lost = 0; this.fail = 0; this.tw = 0; this.say1 = 0; }
   stop() { this.q = null; this.souls = []; this.jobs = []; wick.length = 0; this.trail = null; this.el.className = ''; }
   soul(k, x, z, yaw, mode) { const s = new Soul(this, k, x, z, yaw, mode); this.souls.push(s); return s; }
@@ -119,7 +119,7 @@ export class Folk {
   }
   later(t, f) { this.jobs.push({ t, f }); }
   // разговор: реплика и три ответа
-  talk(s) { const { q } = this, o = this.Q.pts[this.Q.pts.length - 1]; if (this.busy > 0) return; if (q.kind === 'fake') return this.quiz(s, o); this.busy = 3; this.hold = s; const d = this.say(q.first, s.at, s); this.later(Math.min(2.6, d * .5), () => this.menu(s, q.ask.map(a => a[0]), i => { const a = q.ask[i < 0 ? 0 : i], t = a[1] ? this.say(a[1], s.at, s) : 0; this.gift(a[2], s); this.hold = null; this.busy = t; this.agreed(s, o, t); })); }
+  talk(s) { const { q } = this, o = this.Q.pts[this.Q.base - 1]; if (this.busy > 0) return; if (q.kind === 'fake') return this.quiz(s, o); this.busy = 3; this.hold = s; const d = this.say(q.first, s.at, s); this.later(Math.min(2.6, d * .5), () => this.menu(s, q.ask.map(a => a[0]), i => { const a = q.ask[i < 0 ? 0 : i], t = a[1] ? this.say(a[1], s.at, s) : 0; this.gift(a[2], s); this.hold = null; this.busy = t; this.agreed(s, o, t); })); }
   menu(s, list, f) { if (s.dist() > 6) { this.hold = null; this.busy = 0; return; } this.hold = s; this.G.tongue.ask(list.map(t => [t]), i => { this.hold = null; f(i); }); }
   gift(k, s) { const { G } = this; if (k === 'ammo') { G.addAmmo?.(4); s.sour = 1; } if (k === 'bat') { G.addBat?.(.5); s.sour = 1; } if (k === 'quiet') s.quiet = 1; }
   agreed(s, o, t) { const { q, G } = this; if (this.Q.over || o.done) return; if (!this.ghost(s.kind)) this.st[s.kind] = 'met'; G.keepFolk?.(); this.Q.finish(o); if (q.kind === 'escort') { s.mode = 'follow'; this.lost = 0; this.wt = t + 9; } else if (s.fake) this.later(t + .5, () => this.unmask(s)); }
@@ -141,7 +141,7 @@ export class Folk {
   near(p) {
     const { q, Q, L } = this; if (!q || Q.over || this.hold || this.busy > 0) return this.hold ? null : undefined; const s = this.esc, by = a => a.dist(p) < 2.3 && L.los(p.x, p.z, a.x, a.z) && (a.dist(p) < .9 || (-Math.sin(p.yaw) * (a.x - p.x) - Math.cos(p.yaw) * (a.z - p.z)) / a.dist(p) > .45);
     if (q.kind === 'escort') { if (!Q.done) return by(s) ? { t: 'Поговорить', f: () => this.talk(s), soul: s } : null; if (this.lost && by(s)) return { t: 'Взять за руку', f: () => { this.lost = 0; s.mode = 'follow'; s.sure = 12; this.G.audio.play('pant', { at: s.at, g: 1.2 }); this.G.mark(); }, soul: s }; return null; }
-    const o = Q.pts[Q.pts.length - 1]; if (q.kind === 'fake') { if (Q.done) return null; let b = null, bd = 9; for (const a of o.all) if (by(a) && a.dist(p) < bd) { b = a; bd = a.dist(p); } return b ? { t: 'Проверить: ' + NAME[b.kind], f: () => this.talk(b), soul: b } : null; }
+    const o = Q.pts[Q.base - 1]; if (q.kind === 'fake') { if (Q.done) return null; let b = null, bd = 9; for (const a of o.all) if (by(a) && a.dist(p) < bd) { b = a; bd = a.dist(p); } return b ? { t: 'Проверить: ' + NAME[b.kind], f: () => this.talk(b), soul: b } : null; }
     if (q.kind === 'camp' && o && !o.done && by(o.s)) return { t: 'Поговорить', f: () => this.talk(o.s), soul: o.s }; return undefined;
   }
   // куда вести стрелку: к потерявшемуся, потом к месту сбора
@@ -152,7 +152,7 @@ export class Folk {
     if (!this.q) return; const { G, q, Q } = this, L = this.L; this.busy = Math.max(0, (this.busy || 0) - dt); this.idle += dt; for (const a of [...this.jobs]) if ((a.t -= dt) <= 0) { this.jobs.splice(this.jobs.indexOf(a), 1); a.f(); }
     if (this.hold && (this.hold.dist() > 6 || G.haunt.hunting)) { this.hold = null; this.busy = 0; this.jobs.length = 0; G.tongue.close(); } if (this.hold) G.safe = Math.max(G.safe, 1.5);
     const now = performance.now() / 1000; for (let i = 0; i < wick.length; i++) { const f = .75 + .25 * Math.sin(now * 9 + i * 2.1) * Math.sin(now * 5.3 + i); wick[i].scale.set(1, .8 + f * .4, 1); }
-    if (q.kind === 'radio' && !Q.over && Q.left > 0) this.wave(dt); else if (this.el.className) this.el.className = ''; if (this.esc && q.kind === 'escort') this.lead(dt); for (const s of this.souls) { if (!['follow', 'panic', 'go'].includes(s.mode)) s.v = 0; if (s.mode === 'stand' && s.dist() < 7 && !s.fake) s.yaw += turn(Math.atan2(G.p.x - s.x, G.p.z - s.z), s.yaw) * Math.min(1, dt * 1.6); s.pose(dt); }
+    if (q.kind === 'radio' && !Q.over && Q.own > 0) this.wave(dt); else if (this.el.className) this.el.className = ''; if (this.esc && q.kind === 'escort') this.lead(dt); for (const s of this.souls) { if (!['follow', 'panic', 'go'].includes(s.mode)) s.v = 0; if (s.mode === 'stand' && s.dist() < 7 && !s.fake) s.yaw += turn(Math.atan2(G.p.x - s.x, G.p.z - s.z), s.yaw) * Math.min(1, dt * 1.6); s.pose(dt); }
   }
   wave(dt) {                               // шкала сигнала и сам эфир: чем ближе и точнее смотришь, тем меньше шипит
     const { G, q, Q } = this, k = this.k = (this.k || 0) + (this.power - (this.k || 0)) * Math.min(1, dt * 5), o = Q.targets()[0]; this.el.className = 'on'; this.bars.forEach((b, i) => b.classList.toggle('on', i < k * 14 + (Math.random() - .5) * 1.4)); const t = 'Сигнал'; if (this.lab.textContent !== t && this.lab.dataset.k !== '1') { this.lab.textContent = t; this.lab.dataset.k = '1'; }
