@@ -9,9 +9,10 @@ import { patch, lampMaterial, waterMaterial, U } from './gfx.js';
 import { SKY, buildDream, liveDream, dreamGeos } from './dream.js';
 import { PROPS, Mesher, lowPoly } from './models.js';
 const mats = new Map(), geos = new Map(), CH = 48;
+const DEEP = MOB ? {} : { paint: .012, tile: .01, pooltile: .012, checker: .004, concrete: .014, concretef: .012, plaster: .011, wallpaper: .007, panel: .007, carpet: .012, lino: .004, asphalt: .016, grass: .045, hedge: .07, grate: .02, acoustic: .012, siding: .02, marble: .004, path: .022, white: .006 };   // глубина рельефа в метрах
 export function surf(name, o = {}) {
   const k = name + JSON.stringify(o); if (mats.has(k) && !mats.get(k).dead) return mats.get(k); const s = sheet(name);
-  const m = patch(new THREE.MeshStandardMaterial({ map: s.map, normalMap: s.normalMap, roughnessMap: s.roughnessMap, normalScale: new THREE.Vector2(1.1, 1.1), side: o.two ? 2 : 0, vertexColors: name === 'siding', ...(name === 'facade' ? { emissive: 0xffd9a0, emissiveMap: s.map, emissiveIntensity: .2 } : {}) }), o); m.sheet = name; mats.set(k, m); return m;
+  const m = patch(new THREE.MeshStandardMaterial({ map: s.map, normalMap: s.normalMap, roughnessMap: s.roughnessMap, normalScale: new THREE.Vector2(1.1, 1.1), side: o.two ? 2 : 0, vertexColors: name === 'siding', ...(name === 'facade' ? { emissive: 0xffd9a0, emissiveMap: s.map, emissiveIntensity: .2 } : {}) }), { pom: DEEP[name], ...o }); m.sheet = name; mats.set(k, m); return m;
 }
 export function propMat() { if (mats.has('prop')) return mats.get('prop'); const s = sheet('prop'), m = patch(new THREE.MeshStandardMaterial({ map: s.map, normalMap: s.normalMap, roughnessMap: s.roughnessMap, vertexColors: true, side: 2 }), { macro: .3, nocau: 1 }); mats.set('prop', m); return m; }
 const loGeo = n => { const k = 'lo' + n; if (!geos.has(k)) geos.set(k, lowPoly(() => PROPS[n]().geo())); return geos.get(k); };

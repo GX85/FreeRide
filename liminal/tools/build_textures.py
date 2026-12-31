@@ -23,8 +23,9 @@ def noise(W, H, f, seed, oct=5):
         o += a * ((g[yi][:, xi] * (1 - fx) + g[yi][:, xi + 1] * fx) * (1 - fy) + (g[yi + 1][:, xi] * (1 - fx) + g[yi + 1][:, xi + 1] * fx) * fy); t += a; a *= .55
     return o / t
 ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
+OLD = {'checker', 'white', 'panel', 'drape', 'marble', 'asphalt', 'grass', 'hedge', 'grate', 'facade', 'prop', 'wood', 'path', 'siding'}; SOFT = {'grass', 'hedge', 'asphalt', 'path', 'prop', 'carpet', 'acoustic', 'black', 'grate'}; KB = [1.]   # листы, выросшие с 1024 до 2048: уклон считается на пиксель
 def bump(N, h, k):                          # добавить рельеф из карты высот
-    gx = (np.roll(h, 1, 1) - np.roll(h, -1, 1)) * k; gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * k; n = N * 2 - 1; n[..., 0] += gx; n[..., 1] += gy; n /= np.linalg.norm(n, axis=2, keepdims=True); return n * .5 + .5
+    k = k * KB[0]; gx = (np.roll(h, 1, 1) - np.roll(h, -1, 1)) * k; gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * k; n = N * 2 - 1; n[..., 0] += gx; n[..., 1] += gy; n /= np.linalg.norm(n, axis=2, keepdims=True); return n * .5 + .5
 def drips(W, H, seed, n):                   # потёки сверху вниз
     r = np.random.default_rng(seed); m = np.zeros((H, W), np.float32); X = np.arange(W); w = noise(W, H, 4, seed + 1, 4)
     for _ in range(n):
@@ -59,9 +60,9 @@ def tiled(n, k, W, H, c, seed, tk=.5, dk=.6, rd=.0, nd=18):
 def tile(W, H): return tiled('Tiles036', 2, W, H, (.66, .68, .60), 41, .75)
 @sheet(3., 3., 2048, 2048)
 def pooltile(W, H): return tiled('Tiles133A', 1.5, W, H, (.50, .66, .62), 51, .8, .35, 0, 6)
-@sheet(3.2, 3.2, 1024, 1024)
+@sheet(3.2, 3.2, 2048, 2048)
 def checker(W, H): return tiled('Tiles012', 1, W, H, (0, 0, 0), 61, 0, .8, .1, 0)
-@sheet(2.4, 2.4, 1024, 1024)
+@sheet(2.4, 2.4, 2048, 2048)
 def white(W, H): return tiled('Tiles107', 1, W, H, (.8, .8, .78), 71, .3, .12, 0, 0)
 @sheet(4., 4., 2048, 2048)
 def concrete(W, H):
@@ -69,7 +70,7 @@ def concrete(W, H):
 @sheet(4., 4., 2048, 2048)
 def concretef(W, H):
     M = load('concrete_floor_worn_001', W, H, 1.33, 1.33); B = load('worn_tile_floor', W, H, 2, 2); M = mix(M, load('concrete_floor_02', W, H, 2, 2), ss(.4, .6, noise(W, H, 2, 91)) * .8); w = ss(.55, .62, noise(W, H, 2, 92, 6)); M[0] = np.clip(tint(M[0], (.26, .25, .235), .5), 0, 1) * (1 - .45 * w[..., None]); M[2] = M[2] * (1 - w) + .1 * w; M[1] = M[1] * (1 - .8 * w[..., None]) + np.array([.5, .5, 1], 'f4') * .8 * w[..., None]; return dirt(M, W, H, 93, .7)
-@sheet(2.4, 2.4, 1024, 1024)
+@sheet(2.4, 2.4, 2048, 2048)
 def panel(W, H):
     M = load('rusty_painted_metal', W, H, 1, 1); L = lum(M[0]); L /= L.mean(); M[0] = np.clip(np.array([.50, .52, .48], 'f4') * L[..., None] ** .8, 0, 1) * .75 + M[0] * .2; x = np.mgrid[0:H, 0:W][1] / W; y = np.mgrid[0:H, 0:W][0] / H; s = np.maximum(ss(.004, .0015, np.abs(x % .5 - .25)), ss(.0035, .0015, np.abs(y - .5))); M[0] *= (1 - .75 * s[..., None]); M[1] = bump(M[1], -s, 2); M[2] = np.clip(M[2] * .7, .1, 1); return stain(dirt(M, W, H, 103, .4, .5), drips(W, H, 101, 12) * .6, (.5, .38, .24))
 @sheet(3., 3., 2048, 2048, 78)
@@ -77,10 +78,10 @@ def plaster(W, H):
     M = mix(load('painted_plaster_wall', W, H, 1.5, 1.5), load('white_plaster_02', W, H, 2, 2), ss(.4, .6, noise(W, H, 2, 111))); M[0] = np.clip(tint(M[0], (.60, .585, .54), .8), 0, 1); n = noise(W, H, 2, 112, 6); ring = ss(.03, .0, np.abs(n - .62)) + ss(.62, .68, n) * .45; return stain(M, ring * .8, (.62, .47, .27))
 @sheet(1.2, 1.2, 512, 512)
 def black(W, H): M = load('Fabric030', W, H, 2, 2); M[0] = M[0] * .16; M[2] = np.clip(M[2] + .2, 0, 1); return M
-@sheet(2.4, 2.6, 1024, 1024)
+@sheet(2.4, 2.6, 2048, 2048)
 def drape(W, H):
     M = load('Fabric026', W, H, 6, 6); x = np.mgrid[0:H, 0:W][1] / W; y = np.mgrid[0:H, 0:W][0] / H; f = np.sin(x * 6.2832 * 14 + 1.3 * np.sin(x * 6.2832 * 3) + .5 * np.sin(y * 5)) * .5 + .5; f = f ** .7; M[1] = bump(M[1], f, 14); M[0] = tint(M[0], (.27, .028, .03), .8) * (.18 + .9 * f[..., None]); M[3] = M[3] * (.35 + .65 * f); M[2] = np.clip(M[2] + .1, 0, 1); return dirt(M, W, H, 123, .3, .8)
-@sheet(3., 3., 1024, 1024)
+@sheet(3., 3., 2048, 2048)
 def marble(W, H): return tiled('Tiles078', 1.5, W, H, (.60, .53, .45), 131, .5, .45, .0, 5)
 @sheet(1.6, 1.6, 2048, 2048, 82)
 def carpet(W, H):
@@ -90,36 +91,41 @@ def carpet(W, H):
     wear = ss(.45, .7, noise(W, H, 3, 141)); M[0] = np.clip(d * L ** 1.7, 0, 1) * (1 - .35 * wear[..., None]); M[0] = M[0] * .86 + lum(M[0])[..., None] * .14 * C(1, .9, .7); M[2] = np.clip(M[2] + .1, .6, 1); return stain(M, ss(.60, .72, noise(W, H, 2, 142, 6)) * .7, (.35, .28, .2), -.15)
 @sheet(2., 2., 2048, 2048)
 def lino(W, H): M = load('old_linoleum_flooring_01', W, H); M[0] = np.clip(tint(M[0], (.40, .235, .125), .55) * .95, 0, 1); w = noise(W, H, 3, 151); M[2] = np.clip(M[2] * .75 + .3 * (w - .45), .1, 1); return dirt(M, W, H, 152, .9)
-@sheet(4., 4., 1024, 1024)
+@sheet(4., 4., 2048, 2048)
 def asphalt(W, H): M = load('asphalt_02', W, H, 1.33, 1.33); w = ss(.54, .60, noise(W, H, 2, 161, 6)); M[0] = np.clip(M[0], 0, 1) * (1 - .55 * w[..., None]) * .8; M[2] = M[2] * (1 - w) + .06 * w; M[1] = M[1] * (1 - .92 * w[..., None]) + np.array([.5, .5, 1], 'f4') * .92 * w[..., None]; return M
-@sheet(3., 3., 1024, 1024)
+@sheet(3., 3., 2048, 2048)
 def grass(W, H): M = mix(load('leafy_grass', W, H, 1.5, 1.5), load('grass_path_2', W, H, 1.5, 1.5), ss(.45, .6, noise(W, H, 2, 171))); M[0] = tint(M[0], (.17, .19, .095), .45); return M
-@sheet(2., 2., 1024, 1024)
+@sheet(2., 2., 2048, 2048)
 def hedge(W, H): M = load('leafy_grass', W, H); M[0] = tint(M[0], (.10, .125, .055), .6); M[1] = bump(M[1], noise(W, H, 14, 181, 3), 9); return M
-@sheet(1., 1., 1024, 1024)
+@sheet(1., 1., 2048, 2048)
 def grate(W, H): M = load('metal_grate_rusty', W, H, 2, 2); M[0] = np.clip(tint(M[0], (.24, .15, .10), .6), 0, 1); return dirt(M, W, H, 191, .6)
 @sheet(2.4, 2.4, 2048, 2048)
 def acoustic(W, H):
     M = load('OfficeCeiling001', W, H, 1, 1); M[0] = np.clip(tint(M[0], (.62, .59, .50), .85), 0, 1); n = noise(W, H, 2, 201, 6); s = ss(.60, .64, n); ring = ss(.012, 0, np.abs(n - .612)) * ss(.35, .7, noise(W, H, 5, 202)); M = stain(M, s * (.25 + .5 * noise(W, H, 6, 203)) + ring * .35, (.60, .46, .27)); return M
-@sheet(6., 5.6, 1024, 956)
+@sheet(6., 5.6, 2048, 1912)
 def facade(W, H):
     M = load('concrete_wall_008', W, H, 2, 1.87); M[0] = np.clip(tint(M[0], (.36, .35, .32), .6), 0, 1); F = im('Facade018A_d', 2048); L = im('Facade009_e', 2048); y, x = np.mgrid[0:H, 0:W].astype('f4'); X, Y = x / W * 6, y / H * 5.6; sm = np.maximum(ss(.03, .012, np.abs((X + 1.5) % 3 - 1.5)), ss(.03, .012, np.abs((Y + 1.4) % 2.8 - 1.4))); M[0] *= (1 - .75 * sm[..., None]); M[1] = bump(M[1], -sm, 3)
     for i in range(2):
         for j in range(2):
             cx, cy = 1.5 + i * 3, 1.3 + j * 2.8; fr = (np.abs(X - cx) < .8) & (np.abs(Y - cy) < .72); gl = (np.abs(X - cx) < .74) & (np.abs(Y - cy) < .66) & (np.abs(X - cx - .2) > .03); M[0][fr] = np.array([.42, .40, .36]); lit = (i, j) == (1, 0); g = np.array([.012, .016, .02], 'f4') if not lit else np.array([.9, .62, .27], 'f4'); cur = .55 + .45 * np.sin(X * 34 + np.sin(Y * 3)) if lit else 1.; M[0][gl] = (g * (np.ones((H, W, 1), 'f4') * (cur[..., None] if lit else 1)))[gl]; M[2][gl] = .08; M[1][gl] = np.array([.5, .5, 1])
     return stain(M, drips(W, H, 211, 40) * .8, (.5, .45, .38))
-@sheet(1., 1., 1024, 1024)
+@sheet(1., 1., 2048, 2048)
 def prop(W, H): M = load('painted_metal_shutter', W, H) if 0 else load('white_plaster_02', W, H); r = load('rusty_metal_02', W, H); M[1] = r[1] * .5 + M[1] * .5; l = lum(r[0]); M[0] = np.clip(np.repeat((.82 + .5 * (l - l.mean()))[..., None], 3, 2), 0, 1); M[2] = np.clip(.42 + (r[2] - r[2].mean()) * .9, .1, .95); return M
-@sheet(1., 1., 1024, 1024)
+@sheet(1., 1., 2048, 2048)
 def wood(W, H): M = load('wood_cabinet_worn_long', W, H); M[0] = np.clip(tint(M[0], (.21, .105, .05), .45) * .95, 0, 1); return M
-@sheet(2., 2., 1024, 1024)
+@sheet(2., 2., 2048, 2048)
 def path(W, H): M = load('grass_path_2', W, H); M[0] = np.clip(tint(M[0], (.50, .36, .28), .8), 0, 1); return M
-@sheet(2.4, 2.4, 1024, 1024)
+@sheet(2.4, 2.4, 2048, 2048)
 def siding(W, H):                           # доски внахлёст, краска потёрта, цвет даёт дом
     M = load('white_plaster_02', W, H); w = load('wood_cabinet_worn_long', W, H, 2, 2); L = lum(w[0]); L = L / L.mean(); y = np.mgrid[0:H, 0:W][0].astype('f4') / H * 12; f = y % 1; h = f * 1.; M[0] = np.clip(np.full_like(M[0], .80) * (.86 + .14 * np.clip(L, .4, 1.5))[..., None], 0, 1); M[0] *= (1 - .55 * ss(.10, .0, f))[..., None]; M[1] = bump(M[1] * .5 + .5 * w[1], h, 5.); M[2] = np.clip(.62 + .2 * (L - 1), .3, 1); k = ss(.62, .72, noise(W, H, 6, 301, 6)); M[0] = M[0] * (1 - .08 * k[..., None]); return dirt(M, W, H, 302, .14, .1)
+def height(n):                              # высота из нормалей: лист повторяется, поэтому интеграл честно берётся через FFT
+    z = np.maximum(n[..., 2] * 2 - 1, .15); p = -(n[..., 0] * 2 - 1) / z; q = (n[..., 1] * 2 - 1) / z; H, W = z.shape; u = np.fft.fftfreq(W)[None] * 6.28318; v = np.fft.fftfreq(H)[:, None] * 6.28318; k = u * u + v * v; k[0, 0] = 1
+    F = (-1j * u * np.fft.fft2(p) - 1j * v * np.fft.fft2(q)) / k; F *= k / (k + (6.28318 * 3 / W) ** 2); F[0, 0] = 0; h = np.fft.ifft2(F).real; a, b = np.percentile(h, [1.5, 98.5]); return np.clip((h - a) / (b - a + 1e-6), 0, 1).astype('f4')
 def run(n):
-    f, w, h, W, H, q = R[n]; d, nn, r, o = f(W, H); d = np.clip(d * (.35 + .65 * o[..., None]), 0, 1); sv = lambda a, s, q, k=1: Image.fromarray((np.clip(a, 0, 1) * 255).astype('u1')).resize((round(W * k), round(H * k)), Image.LANCZOS).save(f'{O}/{n}_{s}.webp', quality=q, method=5)
-    sv(d, 'd', q); sv(nn, 'n', 82); sv(r, 'r', 70, .5); return f'{n} {w} {h} ' + str(sum(os.path.getsize(f'{O}/{n}_{s}.webp') for s in 'dnr') // 1024) + 'K'
+    f, w, h, W, H, q = R[n]; KB[0] = 2. if n in OLD else 1.; d, nn, r, o = f(W, H); d = np.clip(d * (.35 + .65 * o[..., None]), 0, 1); sv = lambda a, s, q, k=1: Image.fromarray((np.clip(a, 0, 1) * 255).astype('u1')).resize((round(W * k), round(H * k)), Image.LANCZOS).save(f'{O}/{n}_{s}.webp', quality=q, method=5)
+    sv(d, 'd', 74 if n in SOFT else q); hh = Image.fromarray((np.clip(np.dstack([nn, .5 + .5 * height(nn)]), 0, 1) * 255).astype('u1')); k = .5 if n in SOFT else 1
+    if k < 1: hh = hh.resize((round(W * k), round(H * k)), Image.LANCZOS)
+    A = hh.getchannel('A').filter(ImageFilter.GaussianBlur(1.2 * k + .4)); A = Image.fromarray(np.asarray(A) // 3 * 3); hh.putalpha(A); hh.save(f'{O}/{n}_n.webp', quality=76, method=6, exact=True, alpha_quality=30); sv(r, 'r', 70, .5); return f'{n} {w} {h} ' + str(sum(os.path.getsize(f'{O}/{n}_{s}.webp') for s in 'dnr') // 1024) + 'K'
 if __name__ == '__main__':
     with ProcessPoolExecutor(4) as p:
         for r in p.map(run, sys.argv[3:] or R): print(r, flush=True)
