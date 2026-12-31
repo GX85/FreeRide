@@ -1,7 +1,7 @@
 // Рук нет: прибор и пистолет парят перед камерой. Движение на пружинах: вес, отдача, рывок при повороте.
 import * as THREE from 'three';
 import { propMesh } from './assets.js';
-const held = g => g.traverse(m => { if (m.isMesh) { m.castShadow = false; if (m.material.isMeshStandardMaterial) m.material.userData.held = 1; } });
+const held = (g, k) => g.traverse(m => { if (m.isMesh) { m.castShadow = false; if (m.material.isMeshStandardMaterial) m.material.userData.held = k; } });
 const NEAR = .55;                       // тот же вид, но вдвое ближе к глазу: не протыкает стены
 export const POSE = {
   meter: { s: 1.1, k: .62, at: [-.2, -.235, -.46], rot: [-.28, .3, .05] },
@@ -10,7 +10,7 @@ export const POSE = {
 export function makeHands(lcdT) {
   const out = {};
   for (const [k, prop] of [['meter', 'retro_multimeter'], ['gun', 'service_pistol']]) {
-    const P = POSE[k], m = new THREE.Group(), b = propMesh(prop); held(b); b.scale.setScalar(P.s); m.add(b); m.position.set(...P.at); m.rotation.set(...P.rot); m.scale.setScalar(P.k * NEAR); m.userData.P = P; out[k] = m;
+    const P = POSE[k], m = new THREE.Group(), b = propMesh(prop); held(b, k === 'gun' ? 2 : 1); b.scale.setScalar(P.s); m.add(b); m.position.set(...P.at); m.rotation.set(...P.rot); m.scale.setScalar(P.k * NEAR); m.userData.P = P; out[k] = m;
     if (k === 'gun') b.rotation.y = Math.PI / 2; else { const scr = new THREE.Mesh(new THREE.PlaneGeometry(.112 * P.s, .055 * P.s), new THREE.MeshBasicMaterial({ map: lcdT, color: 0xb8b8b8 })); scr.position.set(0, .185 * P.s, .0302 * P.s); m.add(scr); }
   }
   return out;

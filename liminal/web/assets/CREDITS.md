@@ -100,3 +100,4 @@ ambientCG (ambientcg.com): Carpet013, Fabric026, Fabric030, OfficeCeiling001, Wa
 
 - Глаз (`tex/eye.webp`): фото «Chartreuse eye color (human)», Wikimedia Commons, CC0. Обработка: `tools/build_eye.py`.
 - Шрифт `font/mono.woff2`: DejaVu Sans Mono, только нужные знаки. Свободная лицензия DejaVu / Bitstream Vera.
+- Голос Болта: по-русски Vosk TTS, модель vosk-model-tts-ru-0.9-multi (Alpha Cephei, Apache 2.0), по-английски Piper en_US-john-medium (общественное достояние, LibriVox). Обработка под ржавый динамик своя: `tools/build_bolt.py`.

@@ -15,6 +15,10 @@ for d in (L.HAUNT, L.TALK, L.BARK, L.ROOM, L.PRESS, L.CUT, L.NEWS):
     for ru, en in d.values(): E[ru.replace('{n}', '{}')] = en.replace('{n}', '{}')
 for ru, en, _ in L.FOLK.values(): E[ru] = en
 (W / 'js/said.js').write_text('// Собирает tools/apply_lines.py из tools/lines.py: реплика по-русски, по-английски, кто говорит\nexport const SAID = ' + json.dumps({k: list(v) for k, v in L.FOLK.items()}, ensure_ascii=False, separators=(',', ':')).replace('],', '],\n') + ';\n', 'utf8')
+lst = lambda d: '{\n' + '\n'.join(f"  {k}: [{', '.join(q(v[0]) for v in vs)}]," for k, vs in d.items()) + '\n}'
+edit('buddy.js', lambda s: re.sub(r'const T = \{.*?\n\};', lambda m: 'const T = ' + lst(L.BOLT) + ';', s, count=1, flags=re.S))
 E.update(getattr(L, 'UI', {}))
+for d in (L.BOLT, L.BOLT_X):
+    for vs in d.values(): E.update(dict(vs))
 edit('lang_en.js', lambda s: (lambda i: s[:i] + ',\n'.join(json.dumps(a, ensure_ascii=False) + ':' + json.dumps(b, ensure_ascii=False) for a, b in {**json.loads(s[i:s.rindex('}') + 1].replace(',\n}', '\n}')), **E}.items()).join(['{\n', '\n}']) + s[s.rindex('}') + 1:])(s.index('{', s.index('export default'))))
 

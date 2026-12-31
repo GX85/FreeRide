@@ -11,11 +11,14 @@ import { buildCore, liveCore, coreGeos } from './core.js';
 import { PROPS, Mesher, lowPoly } from './models.js';
 const mats = new Map(), geos = new Map(), CH = 48;
 const DEEP = MOB ? {} : { paint: .012, tile: .01, pooltile: .012, checker: .004, concrete: .014, concretef: .012, plaster: .011, wallpaper: .007, panel: .007, carpet: .012, lino: .004, asphalt: .016, grass: .045, hedge: .07, grate: .02, acoustic: .012, siding: .02, marble: .004, path: .022, white: .006 };   // глубина рельефа в метрах
+// зерно вблизи: у бетона полное, у кафеля и мрамора почти нет, они гладкие
+const GRAIN = { tile: .1, pooltile: .1, marble: .08, lino: .16, checker: .12, panel: .22, paint: .45, white: .15, candy: .1, wood: .25, prop: .3, siding: .5, wallpaper: .55, grate: .3 };
+const LOOK = MOB ? {} : { concrete: { v: .5, d: 1 }, plaster: { v: .45, d: .85 }, paint: { d: .8, s: .55 }, tile: { s: .75, d: .75 }, wallpaper: { v: .22, d: .8 }, panel: { v: .2, d: .5, s: .3 }, siding: { d: .4 }, concretef: { v: .55, p: 1, d: 1 }, asphalt: { v: .6, p: 1.25, d: .8 }, lino: { p: .55, s: .7, d: 1 }, checker: { p: .5, s: .7, d: 1 }, marble: { p: .3, s: .6, d: .9 }, pooltile: { s: .5, d: .7 }, carpet: { v: .4, d: 1 }, grate: { d: .8, s: .4 }, grass: { v: .45 }, path: { v: .45, p: .5 }, acoustic: { d: .5 }, white: { s: .4 } };
 export function surf(name, o = {}) {
   const k = name + JSON.stringify(o); if (mats.has(k) && !mats.get(k).dead) return mats.get(k); const s = sheet(name);
-  const m = patch(new THREE.MeshStandardMaterial({ map: s.map, normalMap: s.normalMap, roughnessMap: s.roughnessMap, normalScale: new THREE.Vector2(1.1, 1.1), side: o.two ? 2 : 0, vertexColors: name === 'siding', ...(o.hue ? { color: new THREE.Color(...o.hue) } : {}), ...(o.lit ? { emissive: new THREE.Color(...(o.hue || [1, 1, 1])).multiplyScalar(o.lit), emissiveMap: s.map } : {}), ...(name === 'facade' ? { emissive: 0xffd9a0, emissiveMap: s.map, emissiveIntensity: .2 } : {}) }), { pom: DEEP[name], ...o }); m.sheet = name; mats.set(k, m); return m;
+  const m = patch(new THREE.MeshStandardMaterial({ map: s.map, normalMap: s.normalMap, roughnessMap: s.roughnessMap, normalScale: new THREE.Vector2(1.1, 1.1), side: o.two ? 2 : 0, vertexColors: name === 'siding', ...(o.hue ? { color: new THREE.Color(...o.hue) } : {}), ...(o.lit ? { emissive: new THREE.Color(...(o.hue || [1, 1, 1])).multiplyScalar(o.lit), emissiveMap: s.map } : {}), ...(name === 'facade' ? { emissive: 0xffd9a0, emissiveMap: s.map, emissiveIntensity: .2 } : {}) }), { pom: DEEP[name], det: GRAIN[name] ?? 1, ...(LOOK[name] ? { rich: LOOK[name] } : {}), ...o }); m.sheet = name; mats.set(k, m); return m;
 }
-export function propMat() { if (mats.has('prop')) return mats.get('prop'); const s = sheet('prop'), m = patch(new THREE.MeshStandardMaterial({ map: s.map, normalMap: s.normalMap, roughnessMap: s.roughnessMap, vertexColors: true, side: 2 }), { macro: .3, nocau: 1 }); mats.set('prop', m); return m; }
+export function propMat() { if (mats.has('prop')) return mats.get('prop'); const s = sheet('prop'), m = patch(new THREE.MeshStandardMaterial({ map: s.map, normalMap: s.normalMap, roughnessMap: s.roughnessMap, vertexColors: true, side: 2 }), { macro: .3, nocau: 1, det: .3 }); mats.set('prop', m); return m; }
 const loGeo = n => { const k = 'lo' + n; if (!geos.has(k)) geos.set(k, lowPoly(() => PROPS[n]().geo())); return geos.get(k); };
 export function propGeo(n) { if (!geos.has(n)) geos.set(n, PROPS[n]().geo()); return geos.get(n); }
 
@@ -69,7 +72,7 @@ let plateMat; function plates() {
   for (let i = 0; i < 100; i++) { const x = i % 10 * 102.4, y = Math.floor(i / 10) * 102.4; g.fillStyle = i === 14 ? '#a98440' : '#94763a'; g.fillRect(x + 3, y + 3, 96, 96); g.strokeStyle = '#4b3817'; g.lineWidth = 3; g.strokeRect(x + 8, y + 8, 86, 86); g.fillStyle = '#1c140a'; g.font = '700 44px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(200 + i, x + 51, y + 54); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return plateMat = patch(new THREE.MeshStandardMaterial({ map: t, roughness: .62, metalness: .1 }), { macro: 0, nocau: 1 });
 }
-const woodMat = () => { if (mats.has('wd')) return mats.get('wd'); const s = sheet('wood'), m = patch(new THREE.MeshStandardMaterial({ map: s.map, normalMap: s.normalMap, roughnessMap: s.roughnessMap, vertexColors: true }), { macro: .3, nocau: 1 }); mats.set('wd', m); return m; };
+const woodMat = () => { if (mats.has('wd')) return mats.get('wd'); const s = sheet('wood'), m = patch(new THREE.MeshStandardMaterial({ map: s.map, normalMap: s.normalMap, roughnessMap: s.roughnessMap, vertexColors: true }), { macro: .3, nocau: 1, det: .3 }); mats.set('wd', m); return m; };
 let grimeKit, paperMat, paperGeo;
 const memo = (k, f) => { if (!geos.has(k)) geos.set(k, f()); return geos.get(k); };
 // створка: петли в x=0, наружу смотрит +z. Три исполнения
@@ -106,7 +109,7 @@ export class World {
   constructor(gfx, level) { this.stuff = [];
     this.g = gfx; this.l = level; const d = level.def, G = this.root = new THREE.Group(); this.chunks = []; gfx.scene.add(G);
     const keep = sheetsOf(d, level.side); for (const [k, m] of mats) if (m.sheet && !keep.includes(m.sheet)) { m.dispose(); mats.delete(k); } dropSheets(keep);
-    U.uCh.value = d.ch; gfx.day(d.gen === 'dream' ? SKY[d.sky || d.dream] : null); U.uCol.value.setRGB(...d.col); U.uWaterY.value = level.waterY; U.uCau.value = level.hasWater && d.gen !== 'lattice' ? 1 : 0;
+    U.uCh.value = d.ch; gfx.day(d.gen === 'dream' ? SKY[d.sky || d.dream] : null); U.uCol.value.setRGB(...d.col); U.uWaterY.value = level.waterY; U.uGrit.value = d.core ? 0 : 1; U.uCau.value = level.hasWater && d.gen !== 'lattice' ? 1 : 0;
     const lm = level.lm, half = a => { const o = new Uint16Array(a.length); for (let i = 0; i < a.length; i++) o[i] = THREE.DataUtils.toHalfFloat(Math.min(6e4, a[i])); return o; }, tx = a => { const t = new THREE.DataTexture(half(a), lm.w, lm.h, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; };
     this.tA = tx(lm.A); this.tB = tx(lm.B); U.uA.value = this.tA; U.uB.value = this.tB; U.uLM.value.set(level.W * CS, level.H * CS); const e = level.line; d.gen === 'dream' ? U.uLine.value.set(-9e3, -9e3, 9e3, 9e3) : U.uLine.value.set(e.x0, e.z0, e.x1, e.z1);
     this.runs = []; this.shell(); this.lamps(); this.things(); this.decor(); this.bodies(); this.rooms(); this.lift(); if (level.hasWater) this.water(); if (level.screens.length) this.screens(); if (d.gen === 'dream') buildDream(this, propMat()); if (d.core) buildCore(this);

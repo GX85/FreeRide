@@ -11,11 +11,19 @@ import { store, unlockAch } from './story.js';
 const $ = id => document.getElementById(id), one = a => a[Math.random() * a.length | 0];
 const NEED = { scan: 3, lure: 8, flash: 15 };
 const T = {
-  hi: ['Этаж другой. Запах тот же.', 'Здесь недавно кто-то был. Уже нет.', 'Не отставай. Возвращаться я не стану.', 'Свети под ноги. Не на меня.'],
-  mob: ['Стой. Не дыши.', 'Впереди. Не двигайся.', 'Он слушает.'],
-  hunt: ['Беги.', 'Он тебя видит.', 'Прячься. Сейчас же.'], bat: ['Фонарь умирает. Ты следующий.'],
-  idle: ['Чем дольше стоишь, тем он ближе.', 'Скажи «веди». Или оставайся здесь.', 'Слышишь? Я тоже нет. Это плохо.'],
-  lead: ['За мной. Молча.', 'Иду. Не трогай ничего.'], stay: ['Останусь. Запомню.'], come: ['Иду.'],
+  hi: ['Этаж другой. Запах тот же.', 'Здесь недавно кто-то был. Уже нет.', 'Не отставай. Возвращаться я не стану.', 'Свети под ноги. Не на меня.', 'Приехали. Выходи первым, у меня колено заело.', 'На складе было так же тихо. Перед тем как все пропали.', 'Слышишь лампы? Пока гудят, он далеко.'],
+  mob: ['Стой. Не дыши.', 'Впереди. Не двигайся.', 'Он слушает.', 'Вон там. Нет, не смотри туда.', 'Погаси фонарь. Быстро.', 'Тихо. Он стоит за углом.'],
+  hunt: ['Беги.', 'Он тебя видит.', 'Прячься. Сейчас же.', 'Не оглядывайся! Беги!', 'Сворачивай! Он прямо за тобой!', 'Дверь! Закрой за собой дверь!'],
+  bat: ['Фонарь умирает. Ты следующий.', 'Батарейка садится. Ищи новую.', 'Скоро станет темно. Мне-то всё равно.'],
+  idle: ['Чем дольше стоишь, тем он ближе.', 'Скажи «веди». Или оставайся здесь.', 'Слышишь? Я тоже нет. Это плохо.', 'Ты заснул? Тут спать нельзя.', 'Я считал шаги. Одни были не твои.', 'Меня списали в девяносто шестом. Я никому не сказал, что ещё работаю.'],
+  step: ['Готово. Дальше хуже.', 'Одно сделали. Он это тоже слышал.', 'Работает. Сам не верю.', 'Хорошо. Теперь уходим отсюда.', 'Ещё немного. Не расслабляйся.'],
+  safe: ['Ушёл. Ненадолго.', 'Отстал. Отдышись, пока можно.', 'Живой? Тогда идём.', 'Он не устал. Он просто передумал.'],
+  hurt: ['Вставай. Лежать тут нельзя.', 'Кровь на полу. Он пойдёт по следу.', 'Держись. Второй раз я тебя не вытащу.', 'Я видел, как это кончается. Вставай.'],
+  shot: ['Попал. Ему не больно.', 'Ты его разозлил.', 'Не трать патроны. Беги.'],
+  item: ['Бери. Хозяину уже не нужно.', 'Пригодится. Наверное.', 'Положи в карман и пошли.', 'Это лежало здесь не просто так.'],
+  lead: ['За мной. Молча.', 'Иду. Не трогай ничего.', 'Сюда. Держись стены.'],
+  stay: ['Останусь. Запомню.', 'Стою. Только недолго.'],
+  come: ['Иду.', 'Уже рядом.'],
 };
 const RULES = `Ты Болт, шагающий робот и напарник игрока в хорроре The Liminal Traveller. Игрок застрял на бесконечных этажах, его гоняет ERROR 201: высокий манекен без лица, внутри головы темнота. Он очень быстрый, на каждом этаже в другой одежде, делает копии себя и запирает двери, а ещё выглядывает из телевизоров и торгуется.
 Кто ты: старый складской робот номер 07 на двух ногах, ржавый, с разбитым экраном вместо лица и проводами наружу. Ты не милый и не добрый. Говоришь сухо, коротко, устало, иногда с чёрным юмором. Ты помогаешь, потому что один отсюда не выйдешь, и не скрываешь этого. Помнишь, как на складе исчезли люди, и не любишь об этом говорить. Ты обидчивый: если игрок грубит, предупреди его холодно, а потом отвечай угрожающе. Иногда ERROR 201 влезает в тебя, и ты потом не помнишь, что делал. Не сюсюкай, не подбадривай по-детски, не шути про батарейки.
@@ -24,7 +32,6 @@ const RULES = `Ты Болт, шагающий робот и напарник и
 Начни ответ с команды и лица в квадратных скобках через черту, потом текст, например [none|happy] Ого, живой! Лица: calm, happy, sad, angry, wow, love, wink, fear. Лицо выбирай по чувству и меняй. Команды: [none] просто разговор; [lead] вести игрока к текущей цели; [stay] остаться на месте; [come] вернуться и идти рядом; [scan] показать цели и врагов; [lure] убежать шуметь и отвлечь врага. Команду кроме none ставь, только если игрок об этом просит. Способности, которых нет в списке доступных, не обещай: скажи, что нужны детали.
 Если игрок рассказал о себе что-то, что друг бы запомнил (любимая игра, питомец, чего боится), добавь в самом конце одну заметку в фигурных скобках, например {любит гонки}. Иначе скобок не ставь. Пароли, адреса и телефоны не запоминай.`;
 const clean = t => t.replace(/^\s*\[[\w|]*\]?\s*/, '').replace(/\s*\{[^}]*\}?\s*$/, '').replace(/\[[\w|]+\]\s*/g, '').trim();
-const SETS = { hi: 'вышли на новый этаж', mob: 'впереди кто-то чужой, шёпотом', hunt: 'ERROR 201 гонится, крик в три-пять слов', bat: 'садится фонарь', idle: 'игрок стоит и молчит', step: 'игрок сделал часть дела', safe: 'оторвались от погони', hurt: 'игрока поймали или ранили', shot: 'игрок попал в ERROR 201 из пистолета', item: 'игрок что-то нашёл' };
 
 const RUDE = /туп(ой|ая|ица|иц)|дур(а|ак|ень)|идиот|дебил|заткн|урод|ненавиж|бесполезн|мусор|железяк|консерв|сдохн|отвали|хлам|пош[её]л ты|нахуй|на хуй|сук[аи]|stupid|idiot|shut up|hate you|useless|trash|garbage|ugly|go die|fuck|dumb|scrap|moron/i, SORRY = /прост[иь]|извин|не хотел|sorry|apolog|forgive/i;
 const EVIL = { rage: ['Я терпел. Долго.', 'Ты думал, я железный?', 'Больше не проси.'], him: ['Болта тут нет.', 'Он кричал. Недолго.', 'Удобное тело.'] }, CALM = { rage: ['Уйди. Дай мне остыть.', 'Забудь. Но я запомнил.'], him: ['Где я был? Почему у меня руки красные?', 'Он ушёл. Я всё видел. Изнутри.'] };
@@ -57,7 +64,7 @@ export class Buddy {
     this.G = G; const c = store.get().chat || {}; this.log = c.log || []; this.mem = c.mem || []; this.n = c.n || 0; this.news = []; this.mt = 150; this.wait = 1; this.mode = 'come'; this.cd = {}; this.pos = new THREE.Vector3(); this.m = null; this.ai = this.mic = this.tts = null; this.talkT = 0;
     if (!MOB) { this.light = new THREE.PointLight(0xffd3a0, 0, 7, 1.7); G.gfx.scene.add(this.light); }
     const use = n => { try { return Promise.resolve(window.claude?.use?.(n)).catch(() => null); } catch { return Promise.resolve(null); } };
-    use('sample').then(v => { this.ai = this.ai0 = v || null; this.wait = 0; this.status(); if (this.L) this.brain(); }); use('tts').then(v => { this.tts = v || null; }); use('dictation').then(v => { this.mic = v || null; if (v) this.wire(v); this.status(); });
+    use('sample').then(v => { this.ai = this.ai0 = v || null; this.wait = 0; this.status(); }); use('tts').then(v => { this.tts = v || null; }); use('dictation').then(v => { this.mic = v || null; if (v) this.wire(v); this.status(); });
     $('b-x').onclick = () => this.close(); const send = e => { e?.preventDefault(); const i = $('b-i'), t = i.value.trim(); if (this.on) return this.hush(); i.value = ''; if (t) this.ask(t); }; $('b-f').onsubmit = send; $('b-go').onclick = send; $('b-i').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) send(e); };
     $('b-m').onclick = () => this.on ? this.hush() : this.listen(); for (const b of document.querySelectorAll('#b-q button')) b.onclick = () => this.ask(b.textContent);
     addEventListener('keyup', e => { if (e.code !== 'KeyV' || !this.vDown) return; this.vDown = 0; if (this.on) this.arm(700); }); addEventListener('blur', () => { if (this.vDown) { this.vDown = 0; if (this.on) this.arm(); } });   // отпустил V или вылез запрос браузера: дальше ждём тишину
@@ -67,7 +74,7 @@ export class Buddy {
     const r = this.r = robot(); this.G.gfx.scene.add(r.root); return r.root;
   }
   build(world, L) {
-    this.L = L; this.m ||= this.make(); this.off = !!this.G.set.solo; this.m.visible = !this.off; this.evil = 0; this.lit = 0; this.nap = 0; this.busyM = 0; this.stT = 0; this.mode = 'come'; this.said = {}; this.idle = 0; this.lost = 0; this.flash = 1; this.lure = 0; this.hail = 3; this.pack = null; this.brain(); this.ph = 0; this.v = 0; this.sq = 0; this.side = 1; const b = this.spot(-1, .7) || [L.start.x, L.start.z]; this.pos.set(b[0], L.floorAt(...b), b[1]); this.m.position.copy(this.pos);
+    this.L = L; this.m ||= this.make(); this.off = !!this.G.set.solo; this.m.visible = !this.off; this.evil = 0; this.lit = 0; this.nap = 0; this.busyM = 0; this.stT = 0; this.mode = 'come'; this.said = {}; this.idle = 0; this.lost = 0; this.flash = 1; this.lure = 0; this.hail = 3; this.ph = 0; this.v = 0; this.sq = 0; this.side = 1; const b = this.spot(-1, .7) || [L.start.x, L.start.z]; this.pos.set(b[0], L.floorAt(...b), b[1]); this.m.position.copy(this.pos);
   }
   spot(f, s) { const { p } = this.G, sn = Math.sin(p.yaw), cs = Math.cos(p.yaw), a = p.x - sn * f + cs * s, b = p.z - cs * f - sn * s; return this.L.los(p.x, p.z, a, b) && !this.L.hit(a, b, .22) ? [a, b] : null; }
   ground(x, z) { const { L } = this; if (L.clearAt(x, z) && !L.hit(x, z, .18)) return [x, z]; const i = L.nearWalk(x, z); return i < 0 ? L.freeNear(x, z, .2) : [(i % L.W + .5) * CS, ((i / L.W | 0) + .5) * CS]; }   // ближайшее место, где правда есть пол
@@ -82,23 +89,16 @@ export class Buddy {
   }
   note(t) { this.news.push(t); if (this.news.length > 6) this.news.shift(); }
   keep() { store.set({ chat: { log: this.log = this.log.slice(-24), mem: this.mem = this.mem.slice(-16), n: this.n } }); }
-  talk(t, sec = 3.6) { if (this.off || this.evil || (this.zip > 0 && !this.G.haunt.hunting)) return; this.talkT = Math.min(sec, .6 + t.length / 14); this.G.audio.beep(900, .05, .05); this.G.audio.beep(1350, .06, .05); this.G.say('Болт: ' + t, sec); }
+  talk(t, sec = 3.6) { if (this.off || this.evil || (this.zip > 0 && !this.G.haunt.hunting)) return; this.talkT = Math.min(sec, .6 + t.length / 14); if (this.G.audio.said(t)) this.voice(t); else { this.G.audio.beep(900, .05, .05); this.G.audio.beep(1350, .06, .05); } this.G.say('Болт: ' + t, sec); }
   feel(m, sec = 7) { this.mood = m; this.moodT = sec; }
-  // один запрос на этаж: ИИ заранее пишет реплики под это место, игрока и прошлые события. Поэтому они звучат сразу и не повторяются
-  async brain() {
-    if (this.off || !this.ai || this.think || this.G.stats.t < (this.rest || 0)) return; this.think = 1; const L = this.L; try {
-      const r = await this.say(`Это служебный запрос. Напиши свои будущие реплики на этот этаж: по три разные на каждый случай, до 90 знаков каждая, про это место, это дело и то, что ты знаешь об игроке. Не повторяй старые: ${(this.used || []).slice(-30).join(' / ') || 'пока не было'}. Случаи: ${Object.entries(SETS).map(([k, v]) => `${k} (${v})`).join(', ')}. Ответь только объектом JSON вида {"hi":["...","...","..."],...}, без команды в начале.`, null, 1), q = JSON.parse(r.slice(r.indexOf('{'), r.lastIndexOf('}') + 1)); if (this.L !== L) return;
-      this.pack = {}; for (const k in SETS) this.pack[k] = (Array.isArray(q[k]) ? q[k] : []).filter(t => typeof t === 'string').map(t => clean(t).slice(0, 160)).filter(Boolean); this.okAI = 1; this.tries = 0;
-    } catch (e) { if (e?.code) { this.oops(e); this.rest = this.G.stats.t + 180; if (!this.ai && !this.told) { this.told = 1; this.G.say('Болт сейчас без ИИ. Нажми H и разреши доступ к Claude, тогда он заговорит сам.', 6); } } else if ((this.tries = (this.tries || 0) + 1) < 2) setTimeout(() => this.brain(), 4000); } finally { this.think = 0; if (this.L !== L) this.brain(); }
-  }
-  pick(k) { const a = this.pack?.[k], t = a?.length ? a.splice(Math.random() * a.length | 0, 1)[0] : null; if (t) (this.used ||= []).push(t); return t || (T[k] ? one(T[k]) : null); }
+  pick(k) { if (!T[k]) return null; const B = this.bag ||= {}, a = B[k]?.length ? B[k] : B[k] = [...T[k]]; return a.splice(Math.random() * a.length | 0, 1)[0]; }     // пока не скажет все, не повторяется
   // событие: берёт заготовленную ИИ фразу под случай
   react(k, gap = 25, mood) { if (this.off || this.evil) return; const t = this.G.stats.t; if (this.G.state !== 'play' || t < (this.said?.[k] || 0) || this.talkT > 0) return; const s = this.pick(k); if (!s) return; this.said[k] = t + gap; if (mood) this.feel(mood); this.talk(s); this.voice(s); }
-  once(k, gap) { if (this.off || this.evil) return; const t = this.G.stats.t; if (t < (this.said[k] || 0)) return; this.said[k] = t + gap; const s = this.pick(k); this.talk(s); this.voice(s); }
+  once(k, gap) { if (this.off || this.evil) return; const t = this.G.stats.t; if (t < (this.said[k] || 0)) return; this.said[k] = t + gap; const s = this.pick(k); if (!s) return; this.talk(s); this.voice(s); }
   near() { const { p, fear } = this.G; let b = null, d = 1e9; for (const m of fear.mobs) { const q = Math.hypot(m.x - p.x, m.z - p.z); if (q < d) { d = q; b = m; } } return b && { m: b, d }; }
   tick(dt) {
     const { G, L, m } = this, { p } = G; if (!m || G.state !== 'play' || this.busyM) return; if (this.off !== !!G.set.solo) { this.off = !!G.set.solo; if (this.off) { this.evil = 0; this.lit = 0; } else { this.pos.set(p.x, p.y, p.z); m.visible = true; } } if (this.off) { m.visible = false; if (this.light) this.light.intensity = 0; return; } if (this.evil > 0) return this.evilTick(dt); if (this.rage >= 1 && G.free && !G.fear.busy) this.turn('rage') || (this.mode = 'come'); this.rage = Math.max(0, (this.rage || 0) - dt * .003); if (this.mode === 'stay' && !this.evil && (this.stT += dt) > 140) { this.stT = 0; this.offend(.6, 'бросил его одного на этаже'); } this.nap = Math.max(0, this.nap - dt); this.zip = Math.max(0, (this.zip || 0) - dt); if (this.evil > 0) return; const t = G.stats.t, foe = this.near(), hunt = G.haunt.hunting || G.fear.hunted; for (const k in this.cd) this.cd[k] -= dt;
-    if (this.hail > 0 && (this.hail -= dt) <= 0) this.n || this.pack ? this.once('hi', 60) : this.talk(MOB ? 'Я Болт. Нажми облачко и болтай со мной о чём хочешь.' : 'Я Болт. Нажми H и болтай со мной о чём хочешь. Или зажми V и говори голосом.', 8); this.mt -= dt; if (!G.fear.busy && !!hunt !== !!this.wasH) { this.wasH = hunt; this.note(hunt ? 'началась погоня' : 'от погони ушли'); if (!hunt) this.react('safe', 40, 'happy'); } if (hunt) { if (!G.fear.busy) this.once('hunt', 45); } else if (foe && foe.d < 13 && L.los(p.x, p.z, foe.m.x, foe.m.z)) this.once('mob', 50); if (G.info().bat < .15) this.once('bat', 120);
+    if (this.hail > 0 && (this.hail -= dt) <= 0) this.n ? this.once('hi', 60) : this.talk(MOB ? 'Я Болт. Нажми облачко и болтай со мной о чём хочешь.' : 'Я Болт. Нажми H и болтай со мной о чём хочешь. Или зажми V и говори голосом.', 8); this.mt -= dt; if (!G.fear.busy && !!hunt !== !!this.wasH) { this.wasH = hunt; this.note(hunt ? 'началась погоня' : 'от погони ушли'); if (!hunt) this.react('safe', 40, 'happy'); } if (hunt) { if (!G.fear.busy) this.once('hunt', 45); } else if (foe && foe.d < 13 && L.los(p.x, p.z, foe.m.x, foe.m.z)) this.once('mob', 50); if (G.info().bat < .15) this.once('bat', 120);
     this.idle = G.speed > .3 || p.hide ? 0 : this.idle + dt; if (this.idle > 35) { this.idle = 0; this.once('idle', 90); } if (this.mt < 0 && !hunt && !(foe && foe.d < 18) && !G.fear.busy && !G.alarm && !(G.hell.warn > 0)) this.muse();
     if (hunt && foe && foe.d < 3.2 && this.flash && this.has('flash') && G.haunt.hunting && !p.hide) { this.flash = 0; G.pop(0xcfe6ff, 9, .5); G.shake(.4); G.haunt.bonk(true); this.talk('Получай! Второй раз не смогу, беги!', 3); }
     // куда идти
@@ -169,9 +169,11 @@ export class Buddy {
   async muse() {
     this.mt = 170 + Math.random() * 80; if (!this.ai || !this.okAI || this.off || this.evil || this.busy || this.on || !this.G.set.bself) return; this.busy = 1; try { const r = await this.say('Игрок молчит. Скажи сам одну живую фразу до 160 знаков: продолжи прошлый разговор, спроси что-то про него или отзовись на то, что недавно случилось. Команда только [none]. Не повторяй то, что уже говорил.'); if (r.t) { this.log.push({ role: 'user', content: '(игрок молчит)' }, { role: 'assistant', content: '[none] ' + r.t }); this.keep(); this.line('Болт', r.t); if (this.G.state === 'play') { this.talk(r.t, Math.max(3.5, Math.min(12, r.t.length / 13))); this.voice(r.t); } } } catch (x) { this.oops(x); } this.busy = 0;
   }
-  voice(t) {
-    if (!this.G.set.bolt || this.off) return; t = tr(t); const old = () => { try { const s = window.speechSynthesis; if (!s) return; s.cancel(); const u = new SpeechSynthesisUtterance(t); const vs = s.getVoices().filter(q => q.lang.toLowerCase().startsWith(lang)), good = vs.find(q => /natural|online/i.test(q.name)) || vs.find(q => /google/i.test(q.name)) || vs[0]; u.lang = lang === 'en' ? 'en-US' : 'ru-RU'; if (good) u.voice = good; u.pitch = 1; u.rate = 1; u.volume = Math.min(1, this.G.set.vol); s.speak(u); } catch { /* без голоса есть текст */ } };
-    if (this.tts) this.tts.speak(t, { language: /[а-яё]/i.test(t) ? 'ru' : 'en', rate: 1, voice: this.G.set.bvoice || 'buttery' }).catch(e => { if (e?.code === 'not_granted') this.tts = null; else if (['unavailable', 'upstream_error'].includes(e?.code)) old(); }); else old();
+  // записанные реплики идут его собственным голосом из того места, где он стоит. Живые ответы ИИ говорит голос Claude, под шипение рации
+  voice(t, live) {
+    const { G } = this, A = G.audio; if (!G.set.bolt || this.off) return; if (!live && A.said(t)) { const now = performance.now(); if (this.vt === t && now - this.va < 900) return; this.vt = t; this.va = now; try { this.vs?.stop(); } catch { /* уже смолк */ } const n = 'b_' + t, m = this.m?.visible, w = this.evil ? 1.5 : 1.15; A.load1(n).then(() => { if (this.vt === t && A.b[n]) this.vs = A.play(n, m ? { at: [this.pos.x, this.pos.y + 1.45, this.pos.z], g: w, wet: .3, ref: 3.4 } : { g: w * .6, wet: .1, dry: 1 }); }); return; }
+    t = tr(t); const old = () => { try { const s = window.speechSynthesis; if (!s) return; s.cancel(); const u = new SpeechSynthesisUtterance(t); const vs = s.getVoices().filter(q => q.lang.toLowerCase().startsWith(lang)), good = vs.find(q => /natural|online/i.test(q.name)) || vs.find(q => /google/i.test(q.name)) || vs[0]; u.lang = lang === 'en' ? 'en-US' : 'ru-RU'; if (good) u.voice = good; u.pitch = 1; u.rate = 1; u.volume = Math.min(1, this.G.set.vol); s.speak(u); } catch { /* без голоса есть текст */ } };
+    const end = () => { A.loop('static', 0, .15); A.play('tick', { g: .5, rate: .7, dry: 1 }); }; if (this.tts) { A.play('click', { g: .35, rate: .8, dry: 1 }); A.loop('static', .035, .1); this.tts.speak(t, { language: /[а-яё]/i.test(t) ? 'ru' : 'en', rate: .88, voice: G.set.bvoice || 'rounded' }).then(end, e => { end(); if (e?.code === 'not_granted') this.tts = null; else if (['unavailable', 'upstream_error'].includes(e?.code)) old(); }); } else old();
   }
   quiet() { clearTimeout(this.q); this.vDown = 0; if (this.m) this.m.visible = false; if (this.on) { this.on = 0; try { Promise.resolve(this.mic?.stop()).catch(() => {}); } catch { /* уже стоит */ } } try { this.tts?.stop(); } catch { /* молчал */ } try { window.speechSynthesis?.cancel(); } catch { /* нет */ } }
   // ---------- микрофон ----------

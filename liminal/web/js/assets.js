@@ -20,7 +20,7 @@ async function prop(n) {
   const parts = await Promise.all(h.parts.map(async p => {
     const geo = p.lod.map(l => { const g = new THREE.BufferGeometry(), at = (T, a, c) => new T(b.slice(o + a, o + a + c * T.BYTES_PER_ELEMENT)); g.setAttribute('position', new THREE.BufferAttribute(at(Float32Array, l.p, l.nv * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(at(Int16Array, l.n, l.nv * 4), 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(at(Float32Array, l.u, l.nv * 2), 2)); g.setIndex(new THREE.BufferAttribute(at(l.s ? Uint16Array : Uint32Array, l.i, l.ni), 1)); g.computeBoundingBox(); return g; });
     box.union(geo[0].boundingBox); const [d, nm, a] = await Promise.all([tx(p.tex.d, 1), tx(p.tex.n), tx(p.tex.a)]);
-    return { geo, mv: p.mv, mat: patch(new THREE.MeshStandardMaterial({ map: d, normalMap: nm, roughnessMap: a, metalnessMap: a, color: new THREE.Color().fromArray(p.col), roughness: p.r, metalness: a ? p.m : 0, alphaTest: p.cut ? .5 : 0, side: p.two || p.cut ? 2 : 0 }), { macro: .15, nocau: 1, arm: a ? 1 : 0 }) };
+    return { geo, mv: p.mv, mat: patch(new THREE.MeshStandardMaterial({ map: d, normalMap: nm, roughnessMap: a, metalnessMap: a, color: new THREE.Color().fromArray(p.col), roughness: p.r, metalness: a ? p.m : 0, alphaTest: p.cut ? .5 : 0, side: p.two || p.cut ? 2 : 0 }), { macro: .15, nocau: 1, det: .2, arm: a ? 1 : 0 }) };
   }));
   const c = box.getCenter(new THREE.Vector3()); if (Math.abs(c.z) > 1) { for (const p of parts) for (const g of p.geo) { g.translate(-c.x, 0, -c.z); } box.translate(new THREE.Vector3(-c.x, 0, -c.z)); } return { parts, mv: h.mv, box, size: box.getSize(new THREE.Vector3()) };
 }

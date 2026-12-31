@@ -28,7 +28,7 @@ export class Psyche {
   // список задач пишет не то
   *lies() { const q = one(LIES), e = $('todo'), b = document.createElement('b'); b.textContent = q[0]; e.textContent = ''; e.append(b, q[1]); this.lie = 7; this.G.audio.hit({ dry: 1, g: 0, tone: 41, tg: .5, slide: .9, d: 1.6 }); yield 2; }
   // Болт говорит то, чего не говорил
-  *bolt() { const { G } = this; if (G.buddy.mode === 'stay') return yield* this.think(); G.audio.mute(.25, .6); yield 1.3; G.say('Болт: ' + one(BOLT), 4.6); G.audio.beep(310, .3, .05); yield 4.8; G.audio.mute(1, .4); G.buddy.talk('Ты чего так смотришь? Я молчал.', 3); this.hit(.05); yield 2; }
+  *bolt() { const { G } = this; if (G.buddy.mode === 'stay') return yield* this.think(); G.audio.mute(.25, .6); const s = one(BOLT); G.audio.load1('b_' + s); yield 1.3; G.say('Болт: ' + s, 4.6); G.audio.play('b_' + s, { g: .9, wet: .35, rate: .93, dry: 1 }); yield 4.8; G.audio.mute(1, .4); G.buddy.talk('Ты чего так смотришь? Я молчал.', 3); this.hit(.05); yield 2; }
   // двери вокруг тихо закрываются одна за другой
   *doors() { const { G } = this, { p } = G, D = G.level.swing.filter(q => q.to > .2 && Math.hypot(q.x - p.x, q.z - p.z) > 2.2 && Math.hypot(q.x - p.x, q.z - p.z) < 18).slice(0, 5); if (!D.length) return yield* this.think(); for (const q of D) { q.to = 0; q.v = -.4; G.audio.creak([q.x, 1.2, q.z], 1.4, .4); yield .9; } yield .6; G.say('Я их не закрывал.', 2.6, 1); }
   // стоит вдалеке. Моргнул, и никого

@@ -319,8 +319,8 @@ function nearWater() { if (tick % 15 === 0 || G.nw === undefined) { G.nw = false
 function show(id) { for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === id); }
 function pause() { if (G.state !== 'play') return; G.state = 'pause'; unlock(); sync(); pose('pause', 1); show('pause'); audio.mute(0, .1); G.plan = false; $('plan').classList.remove('on'); }
 function resume() { show(null); G.state = 'play'; last = performance.now(); audio.mute(1); audio.start(); lock(); }
-$('s-bvoice').addEventListener('change', e => { G.set.bvoice = e.target.value; store.set({ set: G.set }); buddy.voice('Привет. Я Болт. Теперь говорю так.'); });
-function sync() { $('s-bvoice').value = G.set.bvoice || 'buttery'; $('s-diff').value = G.profile.diff; $('s-diff').parentElement.hidden = G.slot !== null; for (const k of ['flash', 'loud', 'shake', 'invY', 'vib', 'bolt', 'bself', 'peace', 'solo', 'hud', 'clean']) $('s-' + k).checked = !!G.set[k]; for (const k of ['q', 'sens', 'vol', 'fov', 'subs', 'ui', 'tv', 'musV']) $('s-' + k).value = G.set[k]; applySet(); fearNote(); }
+$('s-bvoice').addEventListener('change', e => { G.set.bvoice = e.target.value; store.set({ set: G.set }); buddy.voice('Привет. Я Болт. Теперь говорю так.', 1); });
+function sync() { $('s-bvoice').value = G.set.bvoice || 'rounded'; $('s-diff').value = G.profile.diff; $('s-diff').parentElement.hidden = G.slot !== null; for (const k of ['flash', 'loud', 'shake', 'invY', 'vib', 'bolt', 'bself', 'peace', 'solo', 'hud', 'clean']) $('s-' + k).checked = !!G.set[k]; for (const k of ['q', 'sens', 'vol', 'fov', 'subs', 'ui', 'tv', 'musV']) $('s-' + k).value = G.set[k]; applySet(); fearNote(); }
 function fearNote() { const w = $('mwarn'), t = G.set.peace ? 'Монстр выключен. Это прогулка, а не хоррор.' : G.set.flash ? 'Скримеры смягчены. Самого страшного не будет.' : ''; w.hidden = !t; w.firstElementChild.textContent = t; }
 $('m-fear').addEventListener('click', () => { G.set.peace = G.set.flash = false; store.set({ set: G.set }); sync(); });
 const tube = G.tube = new Tube(G);

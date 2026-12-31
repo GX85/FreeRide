@@ -39,7 +39,7 @@ export class Hell {
     G.audio.mute(1, .005); const f = G.fear.spotAhead(2, 5.5); G.audio.sting(1); G.shake(1); G.pop(0xffdfba, 3, .5); G.fear.busy = false; if (!f || haunt.st !== 'away') return void (yield* this.jump()); haunt.show(f[0], f[1]); haunt.notice(); haunt.m.stun = 1.3;
   }
   // чужой голос вместо Болта
-  *mimic() { const { G } = this, { p, buddy } = G, y = p.yaw; G.audio.mute(.3, .4); yield 1.4; G.say('Болт: ' + one(FAKE), 3.4); G.audio.beep(900, .05, .05); G.haunt.say('f2', this.behind(1.4), 1.1, false); yield 2.8; const d = Math.abs(Math.atan2(Math.sin(p.yaw - y), Math.cos(p.yaw - y))); if (d > 1.9) return yield* this.jump(); G.audio.mute(1, .1); buddy.note('кто-то говорил голосом Болта, чтобы обмануть игрока'); buddy.talk(one(NOTME), 3.4); yield 1.6; G.audio.play('laugh', { at: this.behind(3), g: .9, rate: .6, dur: 2 }); }
+  *mimic() { const { G } = this, { p, buddy } = G, y = p.yaw, s = one(FAKE); G.audio.mute(.3, .4); G.audio.load1('b_' + s); yield 1.4; G.say('Болт: ' + s, 3.4); G.audio.play('b_' + s, { at: this.behind(1.4), g: 1.3, wet: .2, rate: .96 }); yield 2.8; const d = Math.abs(Math.atan2(Math.sin(p.yaw - y), Math.cos(p.yaw - y))); if (d > 1.9) return yield* this.jump(); G.audio.mute(1, .1); buddy.note('кто-то говорил голосом Болта, чтобы обмануть игрока'); buddy.talk(one(NOTME), 3.4); yield 1.6; G.audio.play('laugh', { at: this.behind(3), g: .9, rate: .6, dur: 2 }); }
   // стоит вдалеке, и с каждой темнотой он ближе
   *closer() {
     const { G } = this, { p, haunt } = G, a = G.fear.spotAhead(11, 34); if (!a) return yield* this.dark(); haunt.show(a[0], a[1]); haunt.st = 'cross'; const m = haunt.m, dx = a[0] - p.x, dz = a[1] - p.z; G.audio.sting(.4); G.panic(.2);
