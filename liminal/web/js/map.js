@@ -2,6 +2,7 @@
 import { furnish, kindsFor, KIND, box } from './rooms.js';
 import { DEFS2 } from './floors2.js';
 import { MOB } from './env.js';
+import { coreStage } from './core.js';
 export const CS = 0.5;               // размер клетки, м
 export const LT = 2;                 // текселей карты света на клетку
 const M = 36;                        // поле вокруг карты, клеток
@@ -62,10 +63,26 @@ export const LIMINAL = [
   LD('Зимняя поляна', 'snow', 3.2, 12, 'Так тихо, что слышно, как он думает.'),
   LD('Последняя деревня', 'house', 1.2, 36, 'Здесь горят все окна. Ни одно не твоё.'),
 ];
+// Режим «Дримкор». core выбирает предметы, sky небо, hue перекрашивает поверхности (стены, пол, потолок)
+export const CORE = 2000;
+const CD = (core, name, dream, hill, homes, line, o = {}) => ({ ...LD(name, dream, hill, homes, line), w: 260, h: 240, rooms: 6, core, sky: core, hue: { f: { suburb: [1.5, 1.3, 1.9], house: [4.2, 3.2, 1.5], door: [6, 6, 7] }[dream] }, ...o }), CH1 = { act: 1, gen: 'halls', lim: 1, scatter: {}, dead: 0, fog: .006, rooms: 5, col: [1, 1, 1], lamp: 'troffer' };
+export const DREAMCORE = [
+  CD('hills', 'Самые зелёные холмы', 'house', 3.4, 0, 'Ты видел это место на заставке. Трава настоящая.'),
+  CD('pastel', 'Улица без соседей', 'suburb', 0, 99, 'Сегодня суббота. Здесь всегда суббота.'),
+  { ...CH1, core: 'pool', name: 'Бирюзовые бассейны', w: 300, h: 260, min: 48, ch: 6, wall: 'white', floor: 'pooltile', ceil: 'white', every: 7, wide: 1, water: .8, col: [.86, 1, 1], hue: { w: [.62, 1.25, 1.3], f: [.7, 1.5, 1.55], c: [1.1, 1.2, 1.2] }, line: 'Вода тёплая. Плавки не нужны, никто не смотрит.' },
+  CD('pink', 'Розовый вечер', 'house', 2.8, 6, 'Солнце село час назад и передумало.'),
+  CD('play', 'Детская площадка', 'house', .8, 0, 'Все ушли домой ужинать. Ты можешь ещё поиграть.'),
+  { ...CH1, core: 'cloud', name: 'Комната облаков', w: 270, h: 240, min: 38, ch: 3.4, wall: 'cloud', floor: 'grass', ceil: 'cloud', every: 6, hue: { f: [1.5, 4.4, .7] }, line: 'Небо нарисовали на стенах. Траву постелили.' },
+  CD('rainbow', 'Радуга над полем', 'house', 2.2, 4, 'Дойти до конца радуги можно. Вот он.'),
+  CD('heaven', 'Двери над облаками', 'door', 1.4, 0, 'Под ногами мягко. Вниз лучше не думать.', { homes: 0 }),
+  CD('eyes', 'Небо с глазами', 'house', 2.4, 5, 'Они добрые. Они просто смотрят.'),
+  { ...CH1, core: 'mall', name: 'Торговый центр, 1996', w: 300, h: 260, min: 52, ch: 5.6, wall: 'white', floor: 'candy', ceil: 'white', every: 7, wide: 1, col: [1, .95, 1], hue: { w: [1.35, .72, 1.12], c: [1.1, 1.05, 1.25] }, scatter: { bench: 24, plant: 40 }, line: 'Фонтан выключили в 1998. Музыку забыли.' },
+];
 // Карты больше: стороны растут, мебель и дома добавляются по площади.
 const BIG = { lattice: 2.4, halls: 2.35, park: 2.3, open: 2.35, blocks: 2.2, dream: 2.3, maze: 1.9, nest: 2.1, train: 2.1, cells: 2.1, caves: 2.2, bridge: 2.1 };
-for (const d of [...DEFS, ...LIMINAL]) { const k = Math.min(BIG[d.gen], (MOB ? 720 : 960) / Math.max(d.w, d.h)); d.w = Math.round(d.w * k); d.h = Math.round(d.h * k); d.rooms += 3; if (d.gen !== 'dream') d.dead = Math.min(.66, d.dead + .14); for (const s in d.scatter) d.scatter[s] = Math.round(d.scatter[s] * k * k); if (d.homes && d.homes < 90) d.homes = Math.round(d.homes * k * k); }
+for (const d of [...DEFS, ...LIMINAL, ...DREAMCORE]) { const k = Math.min(BIG[d.gen], (MOB ? 720 : 960) / Math.max(d.w, d.h)); d.w = Math.round(d.w * k); d.h = Math.round(d.h * k); d.rooms += 3; if (d.gen !== 'dream') d.dead = Math.min(.66, d.dead + .14); for (const s in d.scatter) d.scatter[s] = Math.round(d.scatter[s] * k * k); if (d.homes && d.homes < 90) d.homes = Math.round(d.homes * k * k); }
 export function defFor(n) {            // после последней карты спуск не кончается
+  if (n >= CORE) { const k = n - CORE, d = DREAMCORE[k % DREAMCORE.length]; return { ...d, n }; }
   if (n >= LIM) { const k = n - LIM; return { ...LIMINAL[k % LIMINAL.length], n, name: LIMINAL[k % LIMINAL.length].name + (k >= LIMINAL.length ? `, ${Math.floor(k / LIMINAL.length) + 1}` : '') }; }
   const N = DEFS.length, base = DEFS[n % N], loop = Math.floor(n / N);
   if (!loop) return { ...base, n };
@@ -86,7 +103,7 @@ export class Level {
     this.hasWater = false; this.waterY = -.14;
     ({ lattice: () => this.lattice(), halls: () => this.halls(), open: () => this.openField(), park: () => this.park(), blocks: () => this.blocks(), dream: () => this.dream(), maze: () => this.maze(), nest: () => this.nest(), train: () => this.train(), cells: () => this.cells(), caves: () => this.caves(), bridge: () => this.bridge() })[def.gen]();
     this.connect();
-    this.placeStart(); this.placeRooms(); this.connect(); this.border(); this.sideRooms(); this.scatter(); if (def.gen === 'dream') this.dreamStage(); this.placeDoors();
+    this.placeStart(); this.placeRooms(); this.connect(); this.border(); this.sideRooms(); this.scatter(); if (def.gen === 'dream') this.dreamStage(); else if (def.core) coreStage(this, k => { for (let n = 300; n--;) { const x = this.r.int(M + 3, W - M - 3), z = this.r.int(M + 3, H - M - 3); if (Math.hypot(x * CS - this.start.x, z * CS - this.start.z) > 7 && this.area(x - k, z - k, x + k, z + k, (a, b) => this.isOpen(a, b) && this.zone[this.i(a, b)] === 0 && !this.blk[this.i(a, b)] && this.fy[this.i(a, b)] > -.1)) return [(x + .5) * CS, (z + .5) * CS]; } }); this.placeDoors();
     this.line = { x0: (M - LINE) * CS, z0: (M - LINE) * CS, x1: (W - M + LINE) * CS, z1: (H - M + LINE) * CS };
     this.buildNav();
   }
@@ -104,7 +121,7 @@ export class Level {
   lamp(x, z, o = {}) {
     const d = this.def, r = this.r;
     const h = o.h ?? (d.lamp === 'post' ? 3.6 : d.lamp === 'bulb' ? Math.min(d.ch - .5, 4.2) : Math.min(d.ch, 9));
-    const dim = d.gen !== 'dream' && !d.lim, dead = dim ? Math.min(.88, Math.max(.8, d.dead + .4)) : d.dead; let g = r() < dead ? -1 : r() < (dim ? .55 : .2) ? 1 + (r() < .5 ? 0 : 1) : 0; if (o.g !== undefined) g = o.g;
+    const dim = d.gen !== 'dream' && !d.lim, dead = dim ? Math.min(.9, Math.max(.84, d.dead + .4)) : d.dead; let g = r() < dead ? -1 : r() < (dim ? .55 : .2) ? 1 + (r() < .5 ? 0 : 1) : 0; if (o.g !== undefined) g = o.g;
     this.lamps.push({ x: x * CS, z: z * CS, h, g, rot: o.rot || 0, kind: o.kind || d.lamp, pw: (o.pw || 1) * (d.ch > 3.5 && d.lamp !== 'post' ? Math.min(4.5, d.ch / 2.6) : 1) * (d.lamp === 'post' ? 2.6 : 1) });
   }
 
@@ -227,9 +244,10 @@ export class Level {
     for (let k = 0; k < (d.dream === 'door' ? 16 : 44); k++) { const a = spot(3); if (!a) continue; const m = r.pick(lone); this.props.push({ p: m[0] === '#' ? m : 'one:' + m, x: a[0], z: a[1], r: r() * 6.28 }); this.block(a[0], a[1], /Bed|bed/.test(m) ? .9 : .35); }
     if (d.lim) {                              // всё это можно потрогать
       const touch = ['ArmChair_01', 'sofa_02', 'painted_wooden_bench', 'boombox', 'Television_01', 'cardboard_box_01', 'vintage_suitcase', 'metal_trash_can', 'wooden_bucket_01', 'rubber_duck_toy', 'pot_enamel_01', 'Rockingchair_01', 'plastic_monobloc_chair_01', 'vintage_grandfather_clock_01', 'ornate_mirror_01', 'standing_chalkboard_01', 'desk_lamp_arm_01', 'GothicBed_01', '#bath', 'fire_alarm'];
-      for (let k = 0; k < 150; k++) { const a = spot(2); if (!a) continue; const m = touch[k % touch.length]; this.props.push({ p: m[0] === '#' ? m : 'one:' + m, x: a[0], z: a[1], r: r() * 6.28 }); this.block(a[0], a[1], /Bed/.test(m) ? .9 : .35); }
+      for (let k = 0; k < (d.core ? 40 : 150); k++) { const a = spot(2); if (!a) continue; const m = touch[k % touch.length]; this.props.push({ p: m[0] === '#' ? m : 'one:' + m, x: a[0], z: a[1], r: r() * 6.28 }); this.block(a[0], a[1], /Bed/.test(m) ? .9 : .35); }
     }
-    if (d.dream === 'door') { for (let k = 0; k < 26; k++) { const a = spot(5); if (a && this.mono.every(m => Math.hypot(m.x - a[0], m.z - a[1]) > 14)) this.mono.push({ x: a[0], z: a[1], r: r() * 6.28 }); } }
+    if (d.core) coreStage(this, spot);
+    if (d.dream === 'door' && !d.core) { for (let k = 0; k < 26; k++) { const a = spot(5); if (a && this.mono.every(m => Math.hypot(m.x - a[0], m.z - a[1]) > 14)) this.mono.push({ x: a[0], z: a[1], r: r() * 6.28 }); } }
     if (d.dream === 'house' || d.dream === 'red') { for (let k = 0; k < 9; k++) { const a = spot(1, 400, -8); if (a) this.floats.push({ x: a[0], z: a[1], y: 15 + r() * 17, r: r() * 6, s: .8 + r() * .5 }); } for (let k = 0; k < 3; k++) { const a = spot(6); if (a) { this.swings.push({ x: a[0], z: a[1], r: r() * 3 }); this.flat.push([a[0], a[1], 3]); } } }
     if (d.dream === 'planet' || d.dream === 'snow') for (const [c, v] of [[.22, 0], [.66, 1]]) for (let t = 24, q = []; t < (v ? this.H : this.W); t += 78) { let x = (v ? c * this.W : t) * CS, z = (v ? t : c * this.H) * CS; for (let k = 0; k < 12 && !free(x, z, 6); k++) v ? x += 3 : z += 3; if (!free(x, z, 6)) continue; q.push(this.pylons.push({ x, z, v, prev: q.at(-1) }) - 1); for (const a of [-2.4, 2.4]) for (const b of [-2.4, 2.4]) this.block(x + a, z + b, .3); }
     for (let k = 0; k < ({ suburb: 60, house: 14 }[d.dream] || 0); k++) { const a = spot(1); if (a) this.bunch.push({ x: a[0], z: a[1], n: r.int(1, 5), s: r() * 99 }); }
@@ -405,7 +423,7 @@ export class Level {
       const rad = RAD[p] ?? (scan(p) ? Math.max(.1, (box(p.replace('one:', ''))[5] - box(p.replace('one:', ''))[2]) / 2) : .3), off = .27 - Math.max(.05, rad), X = (x + .5) * CS + a * off, Z = (z + .5) * CS + b * off; if (!clear(X, Z, 2.5)) continue;
       this.props.push({ p, x: X, z: Z, r: Math.atan2(-a, -b) + (p === 'mannequin' ? (r() < .75 ? Math.PI : 0) : p === 'cart' ? Math.PI / 2 : 0), s: 1 }); scan(p) ? this.solid(p, X, Z, this.props.at(-1).r) : this.block(X, Z, rad); c++;
     }
-    const OUT = ['dream', 'park', 'blocks'].includes(d.gen), SETS = OUT ? [['painted_wooden_bench', 'potted_plant_01', 'metal_trash_can'], ['round_wooden_table_01', 'plastic_monobloc_chair_01', 'plastic_monobloc_chair_01'], ['sofa_02', 'television_02', 'coffee_table_round_01'], ['ArmChair_01', 'vintage_suitcase', 'cardboard_box_01'], ['old_bed_frame', 'painted_wooden_nightstand', 'trashbag'], ['Rockingchair_01', 'wooden_bucket_01', 'potted_plant_02'], ['dining_table', 'painted_wooden_chair_01', 'painted_wooden_chair_01'], ['wheelchair_01', 'vintage_suitcase', 'vintage_suitcase']]
+    const OUT = ['dream', 'park', 'blocks'].includes(d.gen), SETS = d.core ? [['sofa_02', 'television_02', 'potted_plant_01'], ['round_wooden_table_01', 'plastic_monobloc_chair_01', 'plastic_monobloc_chair_01'], ['ArmChair_01', 'vintage_suitcase', 'rubber_duck_toy'], ['painted_wooden_bench', 'potted_plant_01', 'boombox'], ['Rockingchair_01', 'potted_plant_02', 'rubber_duck_toy'], ['dining_table', 'painted_wooden_chair_01', 'painted_wooden_chair_01']] : OUT ? [['painted_wooden_bench', 'potted_plant_01', 'metal_trash_can'], ['round_wooden_table_01', 'plastic_monobloc_chair_01', 'plastic_monobloc_chair_01'], ['sofa_02', 'television_02', 'coffee_table_round_01'], ['ArmChair_01', 'vintage_suitcase', 'cardboard_box_01'], ['old_bed_frame', 'painted_wooden_nightstand', 'trashbag'], ['Rockingchair_01', 'wooden_bucket_01', 'potted_plant_02'], ['dining_table', 'painted_wooden_chair_01', 'painted_wooden_chair_01'], ['wheelchair_01', 'vintage_suitcase', 'vintage_suitcase']]
       : [['metal_office_desk', 'SchoolChair_01', 'cardboard_box_01'], ['Barrel_01', 'barrel_03', 'trashbag'], ['worn_metal_rack', 'cardboard_box_01', 'cardboard_box_01'], ['old_bed_frame', 'wheelchair_01', 'trashbag'], ['sofa_02', 'television_02', 'potted_plant_01'], ['dining_table', 'painted_wooden_chair_01', 'painted_wooden_chair_01'], ['industrial_storage_cart', 'metal_tool_chest', 'wooden_bucket_01'], ['painted_wooden_bench', 'metal_trash_can', 'vintage_suitcase']], want = Math.min(MOB ? 30 : 150, this.W * this.H / (OUT ? 3600 : 5200) | 0);
     for (let k = 0, c = 0; k < want * 40 && c < want; k++) {
       const x = r.int(M + 6, this.W - M - 7), z = r.int(M + 6, this.H - M - 7), y0 = this.fy[this.i(x, z)]; if (y0 < -.01 || !this.area(x - 6, z - 6, x + 6, z + 6, (a, b) => { const i = this.i(a, b); return this.open[i] && !this.blk[i] && (this.zone[i] === 0 || this.zone[i] === 2) && this.fy[i] === y0; })) continue;

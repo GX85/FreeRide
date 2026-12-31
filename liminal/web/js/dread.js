@@ -20,7 +20,7 @@ export class Dread {
   hush() { try { this.src?.stop(); } catch { /* уже договорил */ } this.src = null; }
   get calm() { const { G } = this, H = G.haunt; return G.free && !G.fear.busy && !H.hunting && H.st === 'away' && !G.alarm && !G.p.hide && !(G.safe > 0) && !G.busyHands && !G.boss.on && !G.tongue.node && performance.now() > (H.busyT || 0); }
   tick(dt) {
-    const { G } = this; if (G.set.peace) return; if (this.mum) return this.call(dt); if (!this.calm) return;
+    const { G } = this; if (G.peace) return; if (this.mum) return this.call(dt); if (!this.calm) return;
     if (this.after && (this.after[1] -= dt) < 0) { const k = this.after[0]; this.after = null; return this.start(k); }
     if ((this.t -= dt) > 0) return; this.fire();
   }

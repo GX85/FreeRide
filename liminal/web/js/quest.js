@@ -8,6 +8,7 @@ import { wallSpot } from './haunt.js';
 import { crayon, pen, doodleTex } from './studio.js';
 import { QUESTS2 } from './floors2.js';
 import { STORY } from './folk.js';
+import { CORE_Q } from './core.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rnd = (a, b) => a + Math.random() * (b - a);
 export const PIECES = 24;                 // кусков рисунка; ниже 24-го этажа вместо кусков страницы его дневника
 // kind: bring собрать и отнести, use сделать на месте, order по порядку, phone трубки, find на звук, tvs экраны, code цифры и замок
@@ -38,7 +39,7 @@ export const QUESTS = [
   { t: 'Найти отличия', kind: 'use', n: 6, item: ['rubber_boots', 'wooden_bucket_01', 'vintage_electric_kettle', 'vintage_crutches_01', 'throw_pillows_01', 'boombox', 'desk_lamp_arm_01'], hold: 1.5, verb: 'Держите, чтобы убрать лишнее', what: 'Лишние вещи', end: 'Осталось одно отличие. Ты.' },
   ...QUESTS2,
 ];
-export const questFor = n => STORY[n] || QUESTS[n % QUESTS.length], prize = n => n >= 1000 ? 'кассету' : n < PIECES ? 'кусок рисунка' : 'страницу дневника';
+export const questFor = n => n >= 2000 ? CORE_Q[(n - 2000) % CORE_Q.length] : STORY[n] || QUESTS[n % QUESTS.length], prize = n => n >= 1000 ? 'кассету' : n < PIECES ? 'кусок рисунка' : 'страницу дневника';
 const MODELS = {
   '#fuse': () => new Mesher().cyl(.028, .028, .15, '#cfc7b4', 0, .03, 0, 0, 0, Math.PI / 2, 14).cyl(.031, .031, .03, '#a5843c', -.07, .03, 0, 0, 0, Math.PI / 2, 14).cyl(.031, .031, .03, '#a5843c', .07, .03, 0, 0, 0, Math.PI / 2, 14).geo(),
   '#valve': () => { const m = new Mesher().cyl(.06, .07, .3, '#4b443b', 0, 0, .1, Math.PI / 2, 0, 0, 16).cyl(.075, .075, 2.6, '#5c5247', .0, .1, .02, 0, 0, 0, 14).cyl(.11, .11, .1, '#403a33', 0, .1, .02, 0, 0, 0, 14); return m.geo(); },

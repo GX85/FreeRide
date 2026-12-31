@@ -5,7 +5,7 @@ import { MOB, texture } from './env.js';
 const shrink = im => { const k = Math.max(im.width, im.height) / 256; if (!MOB || k <= 1) return im; const c = document.createElement('canvas'); c.width = Math.round(im.width / k); c.height = Math.round(im.height / k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); im.close?.(); return c; };   // телефону хватит мелких текстур
 export const progress = { got: 0, need: 0 };
 const track = p => { progress.need++; return p.finally(() => { progress.got++; }); };
-const SIZE = { wallpaper: [2.4, 2.6], paint: [3.6, 2.9], tile: [3, 3], pooltile: [3, 3], checker: [3.2, 3.2], white: [2.4, 2.4], concrete: [4, 4], concretef: [4, 4], panel: [2.4, 2.4], plaster: [3, 3], black: [1.2, 1.2], drape: [2.4, 2.6], marble: [3, 3], carpet: [1.6, 1.6], lino: [2, 2], asphalt: [4, 4], grass: [3, 3], hedge: [2, 2], grate: [1, 1], acoustic: [2.4, 2.4], facade: [6, 5.6], prop: [1, 1], wood: [1, 1], path: [2, 2], siding: [2.4, 2.4] };
+const SIZE = { wallpaper: [2.4, 2.6], paint: [3.6, 2.9], tile: [3, 3], pooltile: [3, 3], checker: [3.2, 3.2], white: [2.4, 2.4], concrete: [4, 4], concretef: [4, 4], panel: [2.4, 2.4], plaster: [3, 3], black: [1.2, 1.2], drape: [2.4, 2.6], marble: [3, 3], carpet: [1.6, 1.6], lino: [2, 2], asphalt: [4, 4], grass: [3, 3], hedge: [2, 2], grate: [1, 1], acoustic: [2.4, 2.4], facade: [6, 5.6], prop: [1, 1], wood: [1, 1], path: [2, 2], siding: [2.4, 2.4], cloud: [6.8, 3.4], candy: [2, 2] };
 const sheets = new Map(), props = new Map();
 async function one(n) {
   const [map, normalMap, roughnessMap] = await Promise.all(['d', 'n', 'r'].map(s => texture(`tex/${n}_${s}.webp`))), size = SIZE[n]; map.colorSpace = THREE.SRGBColorSpace;

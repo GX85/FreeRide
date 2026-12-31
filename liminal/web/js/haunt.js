@@ -70,7 +70,7 @@ export class Haunt {
   }
   // ---------- голос ----------
   say(k, at, g = 1.5, sub = true, text) {
-    if (this.G.set.peace) return; const { G } = this, n = 'l_' + k, T = G.stats.t || 0; if (T < (this.voT || 0) - 60) this.voT = 0; if (!text && this.st !== 'grab' && T < (this.voT || 0)) return; this.voT = T + 18; const go = () => { G.audio.play(n, { at, dry: !at, g, wet: at ? .55 : .2, ref: 2.6 }); this.env = { b: G.audio.b[n], t: performance.now() }; const d = this.env.b?.duration || 2, s = text || LINES[k]; this.busyT = performance.now() + d * 1000 + 300; if (sub && s) G.say(s, Math.max(2.2, d + .6), 1); }; this.busyT = performance.now() + 900; G.audio.b[n] ? go() : G.audio.load1(n).then(go, go);
+    if (this.G.peace) return; const { G } = this, n = 'l_' + k, T = G.stats.t || 0; if (T < (this.voT || 0) - 60) this.voT = 0; if (!text && this.st !== 'grab' && T < (this.voT || 0)) return; this.voT = T + 18; const go = () => { G.audio.play(n, { at, dry: !at, g, wet: at ? .55 : .2, ref: 2.6 }); this.env = { b: G.audio.b[n], t: performance.now() }; const d = this.env.b?.duration || 2, s = text || LINES[k]; this.busyT = performance.now() + d * 1000 + 300; if (sub && s) G.say(s, Math.max(2.2, d + .6), 1); }; this.busyT = performance.now() + 900; G.audio.b[n] ? go() : G.audio.load1(n).then(go, go);
   }
   mouth() { const e = this.env; if (!e?.b) return 0; const t = (performance.now() - e.t) / 1000; if (t > e.b.duration) { this.env = null; return 0; } const d = e.b.getChannelData(0), o = t * e.b.sampleRate | 0; let s = 0; for (let i = 0; i < 900; i += 6) s += Math.abs(d[o + i] || 0); return clamp(s / 150 * 5, 0, .75); }
   line() { const { G } = this; if (!this.met) { this.met = 1; return 't1'; } const q = ['r_' + G.profile.role, ...G.pool.phobias.map(f => 'p_' + f)], r = Math.random(); let k; do k = r < .28 ? pick(q) : 't' + (2 + (Math.random() * 17 | 0)); while (k === this.last && r >= .28); return this.last = k; }
@@ -81,7 +81,7 @@ export class Haunt {
   get hunting() { return ['bang', 'hunt', 'tap', 'clutch', 'grab'].includes(this.st); }
   update(dt) {
     const { G } = this, { p } = G, L = this.L, A = G.audio, T = this.tvs;
-    if (G.set.peace) {                    // мирный режим: его нет, телевизоры тёмные
+    if (G.peace) {                    // мирный режим: его нет, телевизоры тёмные
       if (this.st !== 'away' || this.m) this.hide(); this.dropCopies(); G.gfx.tv.intensity = 0; G.hunt = 0; if (this.sir) { this.sir = 0; A.loop('siren', 0, .3); }
       for (const t of T) { t.m = 2; t.k = 0; t.off = 1e9; t.mat.uniforms.uM.value = 2; t.mat.uniforms.uK.value = 0; } return;
     }

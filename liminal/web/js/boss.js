@@ -20,7 +20,7 @@ export class Boss {
   horror(dt) { const { G } = this, H = G.haunt, m = H.m; if (m) m.boost = 1.22 + .04 * this.ch; if (!G.free || G.state !== 'play') return; if ((this.red = (this.red ?? 1) - dt) < 0) { this.red = .9 + Math.random() * 2; if (!G.set.flash) G.pop(0xff1408, 2.2, .18); if (m) G.audio.scream([m.x, 2, m.z], .6, .45, 1.2); G.shake(.25); } if ((this.beat = (this.beat ?? 0) - dt) < 0) { this.beat = .55; G.audio.hit({ dry: 1, g: 0, tone: 50, tg: .9, slide: .7, d: .14 }); } }
   calm() { for (const m of [this.G.haunt.loc]) if (m) m.boost = 0; }
   tick(dt) {
-    const { G } = this, H = G.haunt; if (this.on) this.horror(dt); else this.calm(); if (G.set.peace) { if (this.on) { this.on = false; this.done = true; this.el.style.display = 'none'; } return; }
+    const { G } = this, H = G.haunt; if (this.on) this.horror(dt); else this.calm(); if (G.peace) { if (this.on) { this.on = false; this.done = true; this.el.style.display = 'none'; } return; }
     if (!this.on) { if (this.done || !G.havePiece || !G.free) return; const i = CHAPTERS.findIndex(c => c.to === G.mapN); if (i < 0) return; this.ch = i; return this.start(); }
     this.el.style.display = G.state === 'play' ? 'block' : 'none'; if (!G.free) return; if ((this.tire -= dt) < 0) { this.tire = { soft: 20, norm: 28, hard: 35 }[G.diff.id] ?? 40; if (H.m) return this.hit(); this.left--; this.draw(); if (this.left <= 0) return this.win(); G.say('Он выдыхается. Продержись ещё немного!', 2.6); }
     const a = this.act; if (!a.clones) H.ct = 9; if (!a.dark) H.snap = 9; if (!a.locks) H.lockT = 9; else H.lockT = Math.min(H.lockT ?? 9, 9);

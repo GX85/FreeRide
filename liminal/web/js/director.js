@@ -5,12 +5,13 @@ import * as THREE from 'three';
 import { U } from './gfx.js';
 import { getProp } from './assets.js';
 import { wallSpot } from './haunt.js';
+import { Eyes } from './eye.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rnd = (a, b) => a + Math.random() * (b - a), one = a => a[Math.random() * a.length | 0], clamp = (x, a, b) => Math.min(b, Math.max(a, x)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), ease = q => { q = clamp(q, 0, 1); return q * q * (3 - 2 * q); };
-const PACE = { soft: 1.6, norm: 1, hard: .85, none: .75, hell: .62, night: .55 };
+const PACE = { soft: 1.35, norm: .78, hard: .68, none: .62, hell: .52, night: .46 };
 // [сила, вес]. 1: показалось, 2: он тут, 3: удар или погоня
 const SCENES = {
   breath: [1, 3], follow: [1, 5], knock: [1, 3], prop: [1, 3], bolt: [1, 2], runner: [1, 3],
-  peek: [2, 6], corner: [2, 4], door: [2, 4], lampman: [2, 5], cross: [2, 3], statue: [2, 3], far: [2, 2], words: [2, 4], talk: [2, 2], mimic: [2, 2], phobia: [2, 2], mind: [2, 5],
+  hush: [2, 7], eyes: [2, 7], peek: [2, 6], corner: [2, 4], door: [2, 4], lampman: [2, 5], cross: [2, 3], statue: [2, 3], far: [2, 2], words: [2, 4], talk: [2, 2], mimic: [2, 2], phobia: [2, 2], mind: [2, 5],
   charge: [3, 4], closer: [3, 4], lamps: [3, 3], crowd: [3, 3], hunt: [3, 7], emerge: [3, 2], possess: [3, 1],
 };
 const DAY = ['breath', 'follow', 'runner', 'prop', 'statue', 'far', 'words', 'hunt', 'mimic', 'talk'];   // днём на поляне темнотой не напугать
@@ -19,12 +20,12 @@ const WAVES = [[1, 2, 3], [1, 1, 3], [2, 1, 3], [1, 3], [2, 3], [1, 2, 2, 3], [3
 export class Director {
   constructor(G) { this.G = G; this.old = []; this.maps = 0; }
   get pace() { return PACE[this.G.diff?.id] || 1; }
-  build() { this.t = (this.maps ? rnd(16, 30) : 20) * this.pace; this.wave = this.maps ? one(WAVES).slice() : [1, 2, 3]; this.maps++; this.busy = 0; this.now = ''; this.age = 0; this.was = 0; this.askT = 0; this.said = 0; this.wordT = 0; this.lull = 0; this.G.fx.roll = 0; this.G.haunt.eye = null; }
+  build() { this.t = (this.maps ? rnd(12, 24) : 16) * this.pace; this.wave = this.maps ? one(WAVES).slice() : [1, 2, 3]; this.maps++; this.busy = 0; this.now = ''; this.age = 0; this.was = 0; this.askT = 0; this.said = 0; this.wordT = 0; this.lull = 0; this.G.fx.roll = 0; this.G.haunt.eye = null; }
   // шаг задания или наглый ответ: придёт раньше, но не по секундомеру
   ask(k = .6) { if (this.askT > 0 || this.busy) return; this.askT = 22; this.t *= k; }
   after(k = 1) { this.t = rnd(30, 46) * this.pace * k; this.wave = one(WAVES).slice(); this.lull = 0; }
   tick(dt) {
-    const { G } = this, { haunt: H, fear: F, dread: D, tongue: T, hell: E, psyche: P } = G; if (G.set.peace) return;
+    const { G } = this, { haunt: H, fear: F, dread: D, tongue: T, hell: E, psyche: P } = G; if (G.peace) return;
     if (H.ev < 5) this.ask(); H.ev = 9; F.cool = F.spawnT = 99; if (!D.after && !D.mum) D.t = 99; T.next = T.bark = 99; E.t = P.t = 99; this.age += dt; this.askT -= dt; this.wordT -= dt;
     const h = H.hunting || H.st === 'leave' ? 1 : 0; if (this.was && !h && !this.busy) this.after(); this.was = h; if (h || this.busy) return;
     if (G.boss.on || G.alarm || G.mash || !G.free || F.busy || H.st !== 'away' || G.p.hide || G.safe > 0 || T.node || T.pend || D.mum || performance.now() < (H.busyT || 0)) return;
@@ -41,7 +42,7 @@ export class Director {
     G.fear.run((function* () { try { yield* g; if (G.haunt.struck) yield* self.shot(); } finally { self.clean(); } })()); return true;
   }
   clean() {
-    const { G } = this, H = G.haunt; this.busy = 0; this.now = ''; this.lull = 0; H.eye = null; if (H.st === 'stage') H.hide(); for (const c of H.copies) if (c.life <= 0) c.o.visible = false; if (G.buddy) G.buddy.eye = null; H.eml = 0; if (G.state !== 'play' && G.state !== 'pause') return;
+    const { G } = this, H = G.haunt; this.ey?.hide(); this.busy = 0; this.now = ''; this.lull = 0; H.eye = null; if (H.st === 'stage') H.hide(); for (const c of H.copies) if (c.life <= 0) c.o.visible = false; if (G.buddy) G.buddy.eye = null; H.eml = 0; if (G.state !== 'play' && G.state !== 'pause') return;
     if (!G.lock) { G.dark = 0; G.spotK = 1; G.fx.fov = 0; G.fx.roll = 0; if (!(H.blink > 0)) G.lightsOut = 0; G.audio.mute(1, .6); }
   }
   // в него попали, пока он стоял и смотрел: крик, темнота, пусто
@@ -126,6 +127,34 @@ export class Director {
       for (let t = 0; t < 10;) { const dt = yield; t += dt; if (self.cut(1)) break; k = ease(t / 1.9); m.yaw = Math.atan2(p.x - m.x, p.z - m.z); slide(k); o.tilt = -q.e * .7 * k; const g = o.reach = [null, null]; g[q.e > 0 ? 0 : 1] = hand; lamp(1.1 * k); if (t > 1.9 && self.lit(null, .34)) look += dt; if (look > .8 || self.dist(m) < 3.2) break; }
       if (!H.struck && H.st !== 'stage') return; for (let t = 0; t < .16;) { t += yield; if (H.st !== 'stage') return; slide(k * (1 - ease(t / .15))); lamp(1.1 * (1 - t / .16)); } H.hide(); G.panic(.3); A.sting(.3); for (let i = 0; i < 9; i++) A.play('tack', { at: [q.x + (q.x - p.x) * i * .06, .1, q.z + (q.z - p.z) * i * .06], g: 1.8 - i * .14, delay: i * .075, ref: 3 }); A.mute(1, .8); yield 1.6;
       if (look > .5 && Math.random() < .3 && !self.cut()) yield* self.gone(.6);
+    })();
+  }
+  // свет гаснет, и в темноте открываются глаза. Моргнули все разом, и они уже ближе
+  eyes() {
+    const { G } = this, { p } = G, A = G.audio, self = this; if (this.age < 30) return null;
+    return (function* () {
+      const E = self.ey ||= new Eyes(G.gfx.scene), P = V(), soft = G.set.flash; let T = 0; const at = (d, big) => { P.set(p.x, p.y + p.eye, p.z); E.set(P, p.yaw, d, big); }, u = E.u;
+      A.play('tick', { dry: 1, g: 1.1, rate: .6 }); G.lightsOut = 1; A.mute(.1, .05); yield* self.stutter(.5, 0); if (self.cut()) return; G.dark = 1; G.spotK = 0; yield rnd(1.4, 2.4); if (self.cut()) return; const slow = G.p.slow; p.slow = .25;
+      try {
+        for (const [d, hold, big, pu, k] of [[7, 2.1, 1, 0, .16], [4.4, 1.3, 1.05, .1, .26], [2.6, .9, 1.15, .2, .42], [1.3, 1.25, 1.35, .15, .75]]) {
+          at(d, big); u.uPu.value = pu; u.uK.value = k; const last = d < 2, end = hold + (last ? .1 : .16); if (last) { A.play('gasp2', { dry: 1, g: 1.2, rate: .55, dur: 1.6 }); G.panic(.35); }
+          for (let t = 0; t < end;) { const dt = yield; t += dt; T += dt; if (self.cut()) return; E.tick(T); if (last) { u.uPu.value = clamp((t - .55) * 2.6, .15, 1); G.shake(dt * 1.4); } E.open(i => { const o = clamp((t - (d > 6 ? (i * .37 % 1) * 1.1 : 0)) / (d > 6 ? .22 : .05), 0, 1), c = clamp((end - t) / .07, 0, 1); return ease(Math.min(o, c)); }); if (d < 7 && t < .05) A.play('flesh', { dry: 1, g: .8 + big * .4, rate: rnd(.7, .9), dur: .4 }); }
+          E.open(() => 0); if (!last) yield rnd(.22, .4);
+        }
+        E.hide(); A.mute(1, .01); A.scream(null, .95, .6, .9); A.sting(.8); G.panic(.3); yield .5;
+      } finally { E.hide(); p.slow = slow; }
+      if (self.cut()) return; G.dark = 0; G.lightsOut = 0; yield* self.stutter(.7); yield* self.gone(1.5);
+    })();
+  }
+  // гул ламп обрывается. Долгая тишина, фонарь садится, и вдруг свет: он стоит вплотную
+  hush() {
+    const { G } = this, { p } = G, H = G.haunt, A = G.audio, F = G.fear, self = this; if (this.age < 40 || !F.spotAhead(1.5, 2.8)) return null;
+    return (function* () {
+      A.play('tick', { dry: 1, g: 1.1, rate: .6 }); G.lightsOut = 1; A.mute(.22, .04); for (let t = 0, T = rnd(4, 7); t < T;) { const dt = yield; t += dt; if (self.cut()) return; G.spotK = 1 - .72 * Math.min(1, t / T) - (Math.random() < .05 ? .15 : 0); if (p.hide) return; }
+      const a = F.spotAhead(1.35, 2.7); if (!a || H.st !== 'away') return yield* self.gone(); G.dark = 1; G.spotK = 0; A.mute(0, .02); yield .55; if (self.cut()) return;
+      const m = H.stage(a[0], a[1], Math.atan2(p.x - a[0], p.z - a[1]), { tilt: rnd(.5, .95) * (Math.random() < .5 ? -1 : 1), lean: .34, glint: 1, pale: .9 }), o = H.loc, d = self.dist(m) || 1; H.emp ||= V(); H.emp.set(m.x + (p.x - m.x) / d * .8, p.y + 1.1, m.z + (p.z - m.z) / d * .8); H.eml = 3.2; G.dark = 0; G.spotK = 1; A.mute(1, .01); A.sting(.9); G.panic(.45); G.shake(.5);
+      for (let t = 0; t < .5;) { t += yield; if (self.cut(1)) return; } o.open = 1; o.rip = 1; o.shake = .4; A.scream([m.x, 1.7, m.z], 1.25, .75, .9); const h0 = o.head.position.clone(), E = V(p.x, p.y + p.eye, p.z), T1 = h0.clone().sub(E).normalize().multiplyScalar(.52).add(E).add(V(0, -.05, 0)); T1.y = E.y - .05; o.glue = 1; for (let t = 0; t < .42;) { const dt = yield; t += dt; const k = Math.min(1, t / .2); o.headAt = h0.clone().lerp(T1, 1 - (1 - k) ** 3); o.look?.copy(E); o.lk.copy(E); H.emp.copy(E).lerp(T1, .4).add(V(.12, .12, 0)); if (self.cut(1)) { o.headAt = null; o.glue = 0; return; } } o.headAt = null; o.glue = 0;
+      yield* self.black(.8, 0); H.hide(); yield .5; G.dark = 0; G.lightsOut = 0; yield* self.stutter(.7); yield* self.gone(1.4);
     })();
   }
   // стоит лицом в угол и плачет. Подошёл: замолчал, и голова поворачивается задом наперёд

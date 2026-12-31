@@ -128,14 +128,14 @@ export class Folk {
   }
   accuse(s, o) {
     const { G } = this, fake = o.all.find(a => a.fake), ok = s === fake; this.busy = 9; G.shake(.6); G.audio.sting(1); for (const a of o.all) if (a !== fake && a !== s) this.st[a.kind] ||= 'met'; if (!ok) this.dies(s.kind); G.keepFolk?.();
-    G.lightsOut = 1; G.audio.slam(s.at, 1.2); this.later(1.1, () => { G.lightsOut = 0; fake.gone = 1; fake.o.root.visible = false; if (!ok) { s.gone = 1; s.o.root.visible = false; } this.say(ok ? 'h1' : 'h2', fake.at); G.pop(0xff2010, 5, .4); G.panic(.35); if (!G.set.peace) { G.haunt.hide(); G.haunt.show(fake.x, fake.z); } for (const a of o.all) if (!a.gone) a.mode = 'cower'; });
-    this.later(3.1, () => { if (!G.set.peace && G.haunt.st === 'stand') G.haunt.notice(); }); if (ok) { const a = o.all.find(a => a.c === 'r' && !a.fake); if (a) this.later(12, () => this.say('h3', a.at, a)); } this.Q.finish(o);
+    G.lightsOut = 1; G.audio.slam(s.at, 1.2); this.later(1.1, () => { G.lightsOut = 0; fake.gone = 1; fake.o.root.visible = false; if (!ok) { s.gone = 1; s.o.root.visible = false; } this.say(ok ? 'h1' : 'h2', fake.at); G.pop(0xff2010, 5, .4); G.panic(.35); if (!G.peace) { G.haunt.hide(); G.haunt.show(fake.x, fake.z); } for (const a of o.all) if (!a.gone) a.mode = 'cower'; });
+    this.later(3.1, () => { if (!G.peace && G.haunt.st === 'stand') G.haunt.notice(); }); if (ok) { const a = o.all.find(a => a.c === 'r' && !a.fake); if (a) this.later(12, () => this.say('h3', a.at, a)); } this.Q.finish(o);
   }
   // шаг сделан
   step(o) {
     const { q, G, Q } = this, i = o.i; this.idle = 0; let k = q.say?.[i]; if (k && q.need?.[i] && this.st[q.need[i]] === 'dead') k = 'qx'; const t = k ? this.say(k, [o.x, o.y || 1, o.z]) : q.note?.[i] ? (G.say(q.note[i], 6), G.audio.play('dry', { dry: 1, g: .8 }), 4) : 0; this.busy = Math.max(this.busy || 0, t);
     if (q.kind === 'trail') { if (o.m) o.m.visible = false; if (i + 1 < q.n) this.prints(i + 1); } if (q.kind === 'radio' && o.m) { o.m.userData.dial.material.color.setRGB(.5, 2.4, .7); }
-    const s = q.scare?.[i]; if (s && !G.set.peace) this.later(t + .6, () => { if (G.free && !G.haunt.hunting && !G.fear.busy) G.tongue[s]?.(); }); this.endT = t; G.buddy.note?.(`квест про других странников: ${q.t}`);
+    const s = q.scare?.[i]; if (s && !G.peace) this.later(t + .6, () => { if (G.free && !G.haunt.hunting && !G.fear.busy) G.tongue[s]?.(); }); this.endT = t; G.buddy.note?.(`квест про других странников: ${q.t}`);
   }
   // ---------- кого и как брать ----------
   near(p) {
@@ -164,7 +164,7 @@ export class Folk {
       const want = d > 9 ? 3.9 : d > 4 ? 3 : 2.1; if (d > (s.weird ? 2.6 : 1.9)) s.to(p.x, p.z, want * (q.slow && d < 9 ? q.slow : 1), dt); else { s.v = 0; s.yaw += turn(Math.atan2(p.x - s.x, p.z - s.z), s.yaw) * Math.min(1, dt * 3); }
       if (s.stuck > 3 && d > 5) { const b = G.fear.spotBehind?.(2.5); if (b && !G.fear.seen(s.x, s.z, 1) && !L.hit(b[0], b[1], .25)) { s.x = b[0]; s.z = b[1]; } s.stuck = 0; }
       if (!this.twist) { if (hunt && !s.sure && d < 30) { this.scared = (this.scared || 0) + dt * (s.quiet ? .45 : s.sour ? 1.6 : 1); if (this.scared > 1.5) { this.scared = 0; const a = L.randomSpot(s.x, s.z, 6, 14); if (a) { s.mode = 'panic'; s.ax = a[0]; s.az = a[1]; s.run = 0; this.say('pa' + n, s.at, s); } } } else this.scared = 0; if (d > 34) { this.lose(); } }
-      if ((this.wt -= dt) < 0 && !hunt) { this.wt = rnd(16, 26); if (this.twist) this.uncanny(s); else { const a = ['w1', 'w2', 'w3'].filter(k => k !== this.lw), k = this.lw = pick(a); this.say(k + n, s.at, s); if (k === 'w3' && !G.set.peace) { G.lightsOut = 1; this.later(.7, () => { G.lightsOut = 0; }); } if (k === 'w2') for (let i = 0; i < 5; i++) { const b = G.fear.spotBehind(5 - i * .5); if (b) G.audio.play('tack', { at: [b[0], 0, b[1]], g: 1.1, delay: 1.6 + i * .42 }); } } }
+      if ((this.wt -= dt) < 0 && !hunt) { this.wt = rnd(16, 26); if (this.twist) this.uncanny(s); else { const a = ['w1', 'w2', 'w3'].filter(k => k !== this.lw), k = this.lw = pick(a); this.say(k + n, s.at, s); if (k === 'w3' && !G.peace) { G.lightsOut = 1; this.later(.7, () => { G.lightsOut = 0; }); } if (k === 'w2') for (let i = 0; i < 5; i++) { const b = G.fear.spotBehind(5 - i * .5); if (b) G.audio.play('tack', { at: [b[0], 0, b[1]], g: 1.1, delay: 1.6 + i * .42 }); } } }
       const g = Q.goal; if (g && Math.hypot(s.x - g.x, s.z - g.z) < 4 && d < 8 && !hunt) this.arrive(s, g); else if (g && this.twist && !s.weird && Math.hypot(s.x - g.x, s.z - g.z) < 26) { this.wt = 0; }
     } else if (s.mode === 'panic') { s.run += dt; if (s.to(s.ax, s.az, 4.1, dt) || s.stuck > 1 || s.run > 7) this.lose(); }
     else if (this.lost) { this.lost += dt * (hunt ? 0 : 1); if ((this.lt = (this.lt || 0) - dt) < 0 && !hunt) { this.lt = rnd(6, 9); if (d < 45) this.say('lo' + n, s.at, s); } if (this.lost > 150) this.taken(s); }
@@ -175,7 +175,7 @@ export class Folk {
     const { G, q } = this; if (this.Q.over) return; if (this.twist) { this.unmask(s); this.endT = 4; return this.Q.end(g); }
     this.st[s.kind] = 'saved'; G.keepFolk?.(); this.endT = this.say(q.bye, s.at, s); this.Q.end(g); this.later(this.endT, () => { s.mode = 'go'; s.fd = null; });
   }
-  unmask(s) { const { G } = this; this.say('m6', s.at); G.audio.sting(1.2); G.shake(.8); G.lightsOut = 1; this.later(1.3, () => { G.lightsOut = 0; s.gone = 1; s.o.root.visible = false; if (!G.set.peace) { G.haunt.hide(); G.haunt.show(s.x, s.z); G.pop(0xff2010, 6, .5); this.later(1.1, () => { if (G.haunt.st === 'stand') G.haunt.notice(); }); } }); }   // под лицом друга ERROR 201
+  unmask(s) { const { G } = this; this.say('m6', s.at); G.audio.sting(1.2); G.shake(.8); G.lightsOut = 1; this.later(1.3, () => { G.lightsOut = 0; s.gone = 1; s.o.root.visible = false; if (!G.peace) { G.haunt.hide(); G.haunt.show(s.x, s.z); G.pop(0xff2010, 6, .5); this.later(1.1, () => { if (G.haunt.st === 'stand') G.haunt.notice(); }); } }); }   // под лицом друга ERROR 201
   taken(s) { const { G } = this; this.dies(s.kind); G.audio.scream(s.at, 1.4, 1.15, 1.6); G.lightsOut = 1; G.shake(.5); G.panic(.4); s.gone = 1; this.later(1.6, () => { G.lightsOut = 0; }); this.endT = 3; this.fail = 1; this.Q.end(this.Q.goal); }
   get end() { return !this.q.twist && (this.esc?.fake || this.souls.some(s => s.fake && this.q.kind === 'camp')) ? `${NAME[this.q.who]}. Смерть была раньше, чем ты вошёл.` : this.fail ? `${NAME[this.q.who]}. Больше не отзывается.` : this.q.end; }
   // строка для заставки этажа и финала
