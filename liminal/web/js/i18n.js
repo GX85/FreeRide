@@ -51,7 +51,7 @@ const btn = document.createElement('button'); btn.id = 'b-lang'; btn.type = 'but
 const label = () => { btn.textContent = lang === 'en' ? 'EN · русский' : 'RU · English'; document.documentElement.lang = lang; };
 export function setLang(v) { lang = v; try { localStorage.setItem(KEY, v); } catch { /* ignore */ } memo.clear(); label(); walk(document.body); }
 btn.onclick = () => setLang(lang === 'en' ? 'ru' : 'en');
-btn.style.cssText = 'position:fixed;right:16px;bottom:14px;z-index:20;padding:8px 14px;background:rgba(5,6,5,.75);border:1px solid rgba(217,214,200,.35);color:#d9d6c8;font:14px "PT Mono",monospace;cursor:pointer';
+btn.style.cssText = 'position:fixed;right:clamp(26px,6.4vw,110px);bottom:clamp(16px,6vh,64px);z-index:20;padding:10px 0;min-height:44px;background:none;border:0;color:#e8dcc0;font:14px "TLT Mono","PT Mono",monospace;cursor:pointer;text-shadow:0 0 6px #000,0 1px 2px #000';
 document.body.append(btn); label();
 const menu = document.getElementById('menu'), show = () => btn.hidden = !menu?.classList.contains('on');
 if (menu) new MutationObserver(show).observe(menu, { attributes: true, attributeFilter: ['class'] }); show();

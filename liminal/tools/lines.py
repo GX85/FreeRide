@@ -348,3 +348,6 @@ UI = {
 UI.update({'Без шансов': 'No chance', 'Лёг и закрыл глаза': 'Lay down, closed your eyes', 'Он тебя запомнил': 'It remembers you', 'Не дышать': 'Hold your breath', 'Первая кровь': 'First blood', 'Легко': 'Easy', 'Тяжело': 'Hard',
  'Монстр выключен. Это прогулка, а не хоррор.': 'The monster is off. This is a walk, not a horror game.', 'Скримеры смягчены. Самого страшного не будет.': 'Jumpscares are softened. The worst of it is hidden.', 'Включить страх': 'Turn the fear on'})
 UI.update({'показать цели': 'show goals', 'выстрел': 'shoot', 'рывок': 'sprint', 'укол': 'injection', 'щиток': 'breaker box', 'микрофон': 'microphone', '{} из {} с': '{} of {} s'})
+
+UI.update({'Нет сигнала': 'No signal'})
+UI.update({'Предметы: Poly Haven. Поверхности: Poly Haven и ambientCG. Люди: MakeHuman. Глаз: Wikimedia Commons. Звуки: Freesound. Всё под CC0.': 'Props: Poly Haven. Surfaces: Poly Haven and ambientCG. People: MakeHuman. Eye: Wikimedia Commons. Sounds: Freesound. All CC0.', 'Движок: three.js. Голос: Piper. Шрифт: DejaVu Sans Mono.': 'Engine: three.js. Voice: Piper. Font: DejaVu Sans Mono.'})

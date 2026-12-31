@@ -136,10 +136,10 @@ export class Director {
       const E = self.ey ||= new Eyes(G.gfx.scene), P = V(), soft = G.set.flash; let T = 0; const at = (d, big) => { P.set(p.x, p.y + p.eye, p.z); E.set(P, p.yaw, d, big); }, u = E.u;
       A.play('tick', { dry: 1, g: 1.1, rate: .6 }); G.lightsOut = 1; A.mute(.1, .05); yield* self.stutter(.5, 0); if (self.cut()) return; G.dark = 1; G.spotK = 0; yield rnd(1.4, 2.4); if (self.cut()) return; const slow = G.p.slow; p.slow = .25;
       try {
-        for (const [d, hold, big, pu, k] of [[7, 2.1, 1, 0, .16], [4.4, 1.3, 1.05, .1, .26], [2.6, .9, 1.15, .2, .42], [1.3, 1.25, 1.35, .15, .75]]) {
+        for (const [d, hold, big, pu, k] of [[7, 2.1, .42, 0, .3], [4.4, 1.3, .66, .1, .42], [2.6, .9, .95, .2, .6], [1.3, 1.25, 1.45, .15, .95]]) {
           at(d, big); u.uPu.value = pu; u.uK.value = k; const last = d < 2, end = hold + (last ? .1 : .16); if (last) { A.play('gasp2', { dry: 1, g: 1.2, rate: .55, dur: 1.6 }); G.panic(.35); }
           for (let t = 0; t < end;) { const dt = yield; t += dt; T += dt; if (self.cut()) return; E.tick(T); if (last) { u.uPu.value = clamp((t - .55) * 2.6, .15, 1); G.shake(dt * 1.4); } E.open(i => { const o = clamp((t - (d > 6 ? (i * .37 % 1) * 1.1 : 0)) / (d > 6 ? .22 : .05), 0, 1), c = clamp((end - t) / .07, 0, 1); return ease(Math.min(o, c)); }); if (d < 7 && t < .05) A.play('flesh', { dry: 1, g: .8 + big * .4, rate: rnd(.7, .9), dur: .4 }); }
-          E.open(() => 0); if (!last) yield rnd(.22, .4);
+          E.open(() => 0); if (!last) { if (d < 3) { A.mute(0, .01); G.nosig(1.1); yield 1.1; A.mute(.1, .01); } else yield rnd(.22, .4); }
         }
         E.hide(); A.mute(1, .01); A.scream(null, .95, .6, .9); A.sting(.8); G.panic(.3); yield .5;
       } finally { E.hide(); p.slow = slow; }
@@ -151,7 +151,7 @@ export class Director {
     const { G } = this, { p } = G, H = G.haunt, A = G.audio, F = G.fear, self = this; if (this.age < 40 || !F.spotAhead(1.5, 2.8)) return null;
     return (function* () {
       A.play('tick', { dry: 1, g: 1.1, rate: .6 }); G.lightsOut = 1; A.mute(.22, .04); for (let t = 0, T = rnd(4, 7); t < T;) { const dt = yield; t += dt; if (self.cut()) return; G.spotK = 1 - .72 * Math.min(1, t / T) - (Math.random() < .05 ? .15 : 0); if (p.hide) return; }
-      const a = F.spotAhead(1.35, 2.7); if (!a || H.st !== 'away') return yield* self.gone(); G.dark = 1; G.spotK = 0; A.mute(0, .02); yield .55; if (self.cut()) return;
+      const a = F.spotAhead(1.35, 2.7); if (!a || H.st !== 'away') return yield* self.gone(); G.dark = 1; G.spotK = 0; A.mute(0, .02); G.nosig(1); yield 1; if (self.cut()) return;
       const m = H.stage(a[0], a[1], Math.atan2(p.x - a[0], p.z - a[1]), { tilt: rnd(.5, .95) * (Math.random() < .5 ? -1 : 1), lean: .34, glint: 1, pale: .9 }), o = H.loc, d = self.dist(m) || 1; H.emp ||= V(); H.emp.set(m.x + (p.x - m.x) / d * .8, p.y + 1.1, m.z + (p.z - m.z) / d * .8); H.eml = 3.2; G.dark = 0; G.spotK = 1; A.mute(1, .01); A.sting(.9); G.panic(.45); G.shake(.5);
       for (let t = 0; t < .5;) { t += yield; if (self.cut(1)) return; } o.open = 1; o.rip = 1; o.shake = .4; A.scream([m.x, 1.7, m.z], 1.25, .75, .9); const h0 = o.head.position.clone(), E = V(p.x, p.y + p.eye, p.z), T1 = h0.clone().sub(E).normalize().multiplyScalar(.52).add(E).add(V(0, -.05, 0)); T1.y = E.y - .05; o.glue = 1; for (let t = 0; t < .42;) { const dt = yield; t += dt; const k = Math.min(1, t / .2); o.headAt = h0.clone().lerp(T1, 1 - (1 - k) ** 3); o.look?.copy(E); o.lk.copy(E); H.emp.copy(E).lerp(T1, .4).add(V(.12, .12, 0)); if (self.cut(1)) { o.headAt = null; o.glue = 0; return; } } o.headAt = null; o.glue = 0;
       yield* self.black(.8, 0); H.hide(); yield .5; G.dark = 0; G.lightsOut = 0; yield* self.stutter(.7); yield* self.gone(1.4);

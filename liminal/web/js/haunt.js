@@ -223,7 +223,7 @@ export class Haunt {
     const f = V(-Math.sin(G.p.yaw), 0, -Math.cos(G.p.yaw)), s = V(Math.cos(G.p.yaw), 0, -Math.sin(G.p.yaw)); Object.assign(o, { visible: true, scale: 1, low: 1, first: 1, k: 1, ceil: 9, open: 0, glint: 1, reach: null, headAt: null }); A.mute(0, .005); G.dark = 1; G.spotK = 0; const room = G.world.root, bm = G.buddy.m; room.visible = false; G.gfx.void = 1; if (bm) bm.visible = false;    // мира больше нет, есть только он
     // чаще он сперва говорит, стоя вплотную, и бьёт на полуслове. Иногда без единого слова, чтобы к этому нельзя было привыкнуть
     const talk = how === 'talk'; if (talk) { yield* G.psyche.stare(o, f, N && !end, 1); G.dark = 1; G.spotK = 0; A.mute(0, .01); G.dread.hush(); }
-    o.visible = false; yield talk ? rnd(.06, .5) : how === 'cut' ? rnd(.3, .9) : rnd(.08, .5); A.mute(1, .002); G.dark = 0;
+    o.visible = false; const lost = talk ? rnd(.4, .8) : rnd(.7, 1.4); G.nosig(lost); yield lost; A.mute(1, .002); G.dark = 0;
     // удар: два метра за десятую секунды, крик в тот же кадр, лицо рвётся на ходу и накрывает камеру
     Object.assign(o, { first: 1, glue: 1, low: .2, k: .2, lean: .3, op: 0, rp: 0, rip: 0, open: 0, shake: 0, gy: G.p.y }); G.popLow = 1; A.sting(1.5); A.play('strike', { dry: 1, g: 1.9, wet: .12 }); A.scream(null, 1.2, .5, 1.5); A.play('scream2', { dry: 1, g: 1.7, rate: .62, dur: 1.5 }); A.play('scream1', { dry: 1, g: 1.2, rate: .5, dur: 1.4 }); A.slam(null, 1.6); A.hit({ dry: 1, g: 0, tone: 38, tg: 1.2, d: 1.4, slide: .6 }); G.shake(2); G.fx.fov = -26; G.fx.hit = soft ? .4 : 1; G.pop(0xf1efe8, soft ? 1.4 : 3, 1.6);
     const STEP = [[.1, .4], [.26, .75], [.42, 1]], T2 = 1.55, T3 = 1.8; let n = 0, tilt = 0, tk = 0, shown = 0;

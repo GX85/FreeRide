@@ -1,7 +1,7 @@
 // Сны: небо, солнце с тенями, холмы, живая трава, домики, шары, ЛЭП, чёрные двери.
 import * as THREE from 'three';
 import { patch, U } from './gfx.js';
-import { EYE } from './eye.js';
+import { EYE, eyeTex } from './eye.js';
 import { Mesher } from './models.js';
 import { sheet } from './assets.js';
 import { CS, HOME } from './map.js';
@@ -25,7 +25,7 @@ export const SKY = {
 };
 let skyM, grassM, geos = {}; const memo = (k, f) => geos[k] ||= f(), box = (m, w, h, d, c, ...a) => m.add(new THREE.BoxGeometry(w, h, d), c, ...a);
 function skyMesh() {
-  return skyM ||= (() => { const m = new THREE.Mesh(new THREE.SphereGeometry(10, 48, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { uNoise: U.uNoise, uTime: U.uTime, uG: U.uG, uAlarm: U.uAlarm, uK: { value: 0 }, uSun: { value: new THREE.Vector3() }, uHz: { value: new THREE.Vector3() }, uUp: { value: new THREE.Vector3() }, uZen: { value: new THREE.Vector3() }, uLo: { value: new THREE.Vector3() }, uLit: { value: new THREE.Vector3() }, uSha: { value: new THREE.Vector3() }, uSt: { value: new THREE.Vector3(0, 1, 0) } },
+  return skyM ||= (() => { const m = new THREE.Mesh(new THREE.SphereGeometry(10, 48, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { uNoise: U.uNoise, uTime: U.uTime, uG: U.uG, uAlarm: U.uAlarm, uK: { value: 0 }, uSun: { value: new THREE.Vector3() }, uHz: { value: new THREE.Vector3() }, uUp: { value: new THREE.Vector3() }, uZen: { value: new THREE.Vector3() }, uLo: { value: new THREE.Vector3() }, uLit: { value: new THREE.Vector3() }, uSha: { value: new THREE.Vector3() }, uSt: { value: new THREE.Vector3(0, 1, 0) }, uEye: eyeTex },
     vertexShader: 'varying vec3 d; void main(){ d=position; vec4 p=projectionMatrix*vec4(mat3(modelViewMatrix)*position,1.); gl_Position=p.xyww; }',
     fragmentShader: `varying vec3 d; uniform sampler2D uNoise; uniform float uTime,uK,uAlarm; uniform vec4 uG; uniform vec3 uSun,uHz,uUp,uZen,uLo,uLit,uSha,uSt;
     float n(vec2 p){ return textureLod(uNoise,p,0.).r; } float fb(vec2 p){ return n(p)*.62+n(p*3.+.3)*.26+n(p*7.+.7)*.12; }
@@ -39,7 +39,7 @@ function skyMesh() {
       vec2 q2=r.xz/(y+.16)*.11; float a1=fb(q2+uTime*.0005), a2=fb(q2+normalize(uSun.xz)*.03+uTime*.0005); c=mix(c,mix(uSha,uLit,clamp((a1-a2)*7.+.6,0.,1.)),smoothstep(.56,.68,a1)*smoothstep(.12,.35,y)*.92);
       if(uK>11.5&&uK<12.5){ float R=acos(clamp(dot(r,normalize(vec3(-uSun.x,-.12,-uSun.z))),-1.,1.)), t=(R-.62)/.16; if(t>0.&&t<1.) c=mix(c,hue(.78-t*.78)*1.35+.12,.8*smoothstep(0.,.12,t)*smoothstep(1.,.88,t)*smoothstep(-.02,.1,y)); }
       // дольше смотришь в них, темнее небо и шире зрачки. Моргают все разом
-      if(uK>10.5&&uK<11.5){ c*=mix(vec3(1.),vec3(.30,.12,.16),uSt.x); for(int i=0;i<9;i++){ float f=float(i), a=f*.698+.3, e=.20+.40*fract(f*.618+.2); vec3 J=normalize(vec3(sin(a)*cos(e),sin(e),-cos(a)*cos(e))), X=normalize(cross(vec3(0.,1.,0.),J)), Y=cross(J,X); if(dot(r,J)<.74) continue; vec2 p=vec2(dot(r,X),dot(r,Y))/((.115+.075*fract(f*.37))*(1.+uSt.z)); float ro=.12*sin(f*4.); p=mat2(cos(ro),-sin(ro),sin(ro),cos(ro))*p; if(dot(p,p)>6.5) continue; float bl=1.-smoothstep(.985,.998,sin(uTime*.23+f*2.1)); vec4 q9=eyeC(p,f,min(bl,uSt.y),uSt.x,eyeG(f,uTime)*(1.+uSt.x),uTime); c=mix(c,q9.rgb*1.5,q9.a); } }
+      if(uK>10.5&&uK<11.5){ c*=mix(vec3(1.),vec3(.22,.12,.16),uSt.x); float ew=length(fwidth(r)); for(int i=0;i<9;i++){ float f=float(i), a=f*.698+.3, e=.20+.40*fract(f*.618+.2); vec3 J=normalize(vec3(sin(a)*cos(e),sin(e),-cos(a)*cos(e))), X=normalize(cross(vec3(0.,1.,0.),J)), Y=cross(J,X); if(dot(r,J)<.74) continue; vec2 p=vec2(dot(r,X),dot(r,Y))/((.115+.075*fract(f*.37))*(1.+uSt.z)); float ro=.12*sin(f*4.); p=mat2(cos(ro),-sin(ro),sin(ro),cos(ro))*p; if(dot(p,p)>6.5) continue; float bl=1.-smoothstep(.985,.998,sin(uTime*.23+f*2.1)); vec4 q9=eyeC(p,f,min(bl,uSt.y),uSt.x,eyeG(f,uTime)*(1.+uSt.x),uTime,ew/((.115+.075*fract(f*.37))*(1.+uSt.z))); c=mix(c,q9.rgb*1.15,q9.a); } }
      }
      else if(uK<.5){ c=mix(vec3(.30,.33,.52),vec3(.035,.045,.13),smoothstep(-.02,.62,y)); float g=acos(clamp(dot(r,uSun),-1.,1.));
       vec2 q0=vec2(az*42.,y*52.), id=floor(q0); float h=fract(sin(dot(id,vec2(127.1,311.7)))*43758.5453), h2=fract(h*91.7); vec2 o=fract(q0)-.5-(vec2(h2,fract(h*37.))-.5)*.7; float st=step(.88,h)*smoothstep(.12,.0,length(o))*(.55+.45*sin(uTime*(1.+h2*3.)+h*40.))*smoothstep(.05,.25,y); c+=vec3(1.1,1.15,1.4)*st;

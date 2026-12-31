@@ -97,3 +97,6 @@ ambientCG (ambientcg.com): Carpet013, Fabric026, Fabric030, OfficeCeiling001, Wa
 Голос: Piper, модель ru_RU-dmitri-medium (данные CC0), обработка своя, см. `liminal/tools/build_voice.py`.
 Голоса странников: Piper. По-русски ru_RU-denis-medium и ru_RU-dmitri-medium (данные CC0), по-английски en_US-john-medium, en_US-norman-medium, en_US-kristin-medium и en_US-ljspeech-medium (общественное достояние). Обработка своя, см. `liminal/tools/build_folk.py`.
 Странники Рита, Павел, Кира и Олег: MakeHuman, ресурсы CC0, см. `liminal/tools/build_people.py`.
+
+- Глаз (`tex/eye.webp`): фото «Chartreuse eye color (human)», Wikimedia Commons, CC0. Обработка: `tools/build_eye.py`.
+- Шрифт `font/mono.woff2`: DejaVu Sans Mono, только нужные знаки. Свободная лицензия DejaVu / Bitstream Vera.

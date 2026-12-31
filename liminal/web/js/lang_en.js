@@ -1734,5 +1734,8 @@ export default {
 "Убрать все":"Remove all",
 "файла нет":"no file",
 "Громкость музыки":"Music volume",
-"Это не звуковые файлы, выбери mp3":"These are not audio files, choose an mp3"
+"Это не звуковые файлы, выбери mp3":"These are not audio files, choose an mp3",
+"Нет сигнала":"No signal",
+"Предметы: Poly Haven. Поверхности: Poly Haven и ambientCG. Люди: MakeHuman. Глаз: Wikimedia Commons. Звуки: Freesound. Всё под CC0.":"Props: Poly Haven. Surfaces: Poly Haven and ambientCG. People: MakeHuman. Eye: Wikimedia Commons. Sounds: Freesound. All CC0.",
+"Движок: three.js. Голос: Piper. Шрифт: DejaVu Sans Mono.":"Engine: three.js. Voice: Piper. Font: DejaVu Sans Mono."
 };
