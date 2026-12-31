@@ -85,6 +85,7 @@ def pack(P, Q, U, F, C=None):
 ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 X = 'expression/units/caucasian/'
 LR = lambda s, k: [(s.replace('@', x), k) for x in 'lr']
+FEAR = [(X + 'eyebrows-left-inner-up', .7), (X + 'eyebrows-right-inner-up', .7), (X + 'eye-left-opened-up', .35), (X + 'eye-right-opened-up', .35), (X + 'mouth-depression', .35)]
 CH = {
  'measurer': dict(sex='male', body='minmuscle-minweight', h=2.38, thin=.84, limb=1.24, fing=1.55, jaw=.86, cloth=['clothes/male_elegantsuit01', 'clothes/shoes03', 'clothes/fedora01'], skin='old_caucasian_male', eye='ice',
    face=[('head/head-age-incr', .9), ('chin/chin-jaw-drop-incr', 1.), ('chin/chin-height-incr', 1.), ('forehead/forehead-temple-decr', .8)] + LR('cheek/@-cheek-volume-decr', 1.4) + LR('cheek/@-cheek-inner-decr', 1.3) + LR('cheek/@-cheek-bones-incr', 1.) + LR('eyes/@-eye-push1-in', 1.) + LR('eyes/@-eye-scale-incr', .7) + [(X + 'mouth-open', 1.), (X + 'mouth-compression', .5)]),
@@ -96,6 +97,11 @@ CH = {
    face=[('head/head-fat-incr', .8)] + LR('eyes/@-eye-bag-incr', 1.5) + LR('cheek/@-cheek-volume-incr', .7) + [(X + 'mouth-open', .8)]),
  'neighbour': dict(sex='male', body='averagemuscle-averageweight', h=1.8, thin=1., limb=1., fing=1., jaw=0, cloth=['clothes/male_casualsuit06', 'clothes/shoes06'], skin='middleage_caucasian_male', eye='brown', face=[], nohead=1),
  'mannequin': dict(sex='female', body='averagemuscle-averageweight', h=1.78, thin=.97, limb=1.03, fing=1.05, jaw=0, cloth=['clothes/female_elegantsuit01', 'clothes/shoes04'], skin='', eye='', face=[], plastic=1),
+ # живые странники: обычные люди, только невыспавшиеся и напуганные
+ 'rita': dict(live=1, race='caucasian', sex='female', body='averagemuscle-averageweight', h=1.68, thin=1., limb=1., fing=1., jaw=.03, cloth=['clothes/female_casualsuit01', 'clothes/shoes02', 'hair/ponytail01', 'eyebrows/eyebrow001', 'eyelashes/eyelashes01'], skin='young_caucasian_female', eye='brown', face=FEAR + [('head/head-oval', .6), ('nose/nose-scale-horiz-decr', .4)]),
+ 'pavel': dict(live=1, race='caucasian', sex='male', body='averagemuscle-averageweight', h=1.8, thin=1.03, limb=1., fing=1., jaw=.03, cloth=['clothes/male_worksuit01', 'clothes/shoes06', 'hair/short02', 'eyebrows/eyebrow006', 'eyelashes/eyelashes01'], skin='middleage_caucasian_male', eye='brown', face=FEAR + [('head/head-age-incr', .55), ('head/head-square', .5), ('nose/nose-hump-incr', .6), ('nose/nose-scale-vert-incr', .4)]),
+ 'kira': dict(live=1, race='african', sex='female', body='averagemuscle-averageweight', h=1.71, thin=.98, limb=1., fing=1., jaw=.03, cloth=['clothes/female_casualsuit02', 'clothes/shoes05', 'hair/braid01', 'eyebrows/eyebrow004', 'eyelashes/eyelashes01'], skin='young_african_female', eye='brown', face=FEAR + [('head/head-triangular', .4)]),
+ 'oleg': dict(live=1, race='asian', sex='male', body='averagemuscle-averageweight', h=1.76, thin=.98, limb=1., fing=1., jaw=.03, cloth=['clothes/male_casualsuit03', 'clothes/shoes01', 'hair/short04', 'eyebrows/eyebrow010', 'eyelashes/eyelashes01'], skin='young_asian_male', eye='brown', face=FEAR + [('head/head-rectangular', .4), ('chin/chin-width-incr', .3)]),
  'arms': dict(sex='male', body='averagemuscle-averageweight', h=1.8, thin=1., limb=1., fing=1.04, jaw=0, cloth=['clothes/male_elegantsuit01'], skin='', eye='', face=[], nohead=1, arms=1),
 }
 def drop_tongue(P, F):                       # язык наружу смешит, а не пугает: оставляем только зубы и дёсны
@@ -131,7 +137,7 @@ def mouth_bag(V, F, m):                      # полость рта: отдел
     return out
 def build(name):
     c = CH[name]; V = BV.copy(); age = 'young' if c['body'].startswith('average') else 'old'
-    for t in (f"macrodetails/caucasian-{c['sex']}-{age}", f"macrodetails/universal-{c['sex']}-{age}-{c['body']}"): morph(V, t, 1)
+    for t in (f"macrodetails/{c.get('race', 'caucasian')}-{c['sex']}-{age}", f"macrodetails/universal-{c['sex']}-{age}-{c['body']}"): morph(V, t, 1)
     for t, k in c['face']: morph(V, t, k)
     parts = []; gone = set()
     ext = [f'{PK}/{p}/{p.split("/")[-1]}.mhclo' for p in c['cloth']]; inner = [] if c.get('plastic') or c.get('nohead') else [f'{PK}/eyes/high-poly/high-poly.mhclo', f'{PK}/teeth/teeth_base/teeth_base.mhclo']
@@ -181,8 +187,8 @@ def build(name):
     for name2, P, B, Q, U, F in X:
         C = np.ones((len(P), 3))
         if name2 == 'body' and inner:
-            de = np.minimum(np.linalg.norm((P - eyeL) * [1, 1.15, .8], axis=1), np.linalg.norm((P - eyeR) * [1, 1.15, .8], axis=1)); sk = {'measurer': 1., 'giant': 1.15, 'nurse': .8, 'drowned': .5}[name]; a = ss(.62, .17, de) * 1.05 * sk; C = 1 - np.minimum(a, .97)[:, None] * np.array([.86, .95, .97])
-            dm = np.linalg.norm((P - mouth - [0, -.05, .55]) * [.9, 1, .8], axis=1); b = ss(.95, .1, dm) * {'nurse': .3, 'drowned': .22}.get(name, .5); C *= 1 - b[:, None] * np.array([.62, .82, .84]); inm = ss(.5, .25, np.linalg.norm((P - mouth) * [1, 1.6, .9], axis=1)); C *= 1 - .93 * inm[:, None]; C[sorted(mouth_bag(P, F, mouth))] = [.012, .006, .006]
+            de = np.minimum(np.linalg.norm((P - eyeL) * [1, 1.15, .8], axis=1), np.linalg.norm((P - eyeR) * [1, 1.15, .8], axis=1)); sk = {'measurer': 1., 'giant': 1.15, 'nurse': .8, 'drowned': .5}.get(name, .3); a = ss(.62, .17, de) * 1.05 * sk; C = 1 - np.minimum(a, .97)[:, None] * np.array([.86, .95, .97])
+            dm = np.linalg.norm((P - mouth - [0, -.05, .55]) * [.9, 1, .8], axis=1); b = ss(.95, .1, dm) * {'nurse': .3, 'drowned': .22}.get(name, 0 if c.get('live') else .5); C *= 1 - b[:, None] * np.array([.62, .82, .84]); inm = ss(.5, .25, np.linalg.norm((P - mouth) * [1, 1.6, .9], axis=1)); C *= 1 - .93 * inm[:, None]; C[sorted(mouth_bag(P, F, mouth))] = [.012, .006, .006]
         out[name2] = pack(G(B), Q, U, F, C)
     js = [dict(n=n, p=PAR[n], at=[round(float(x), 5) for x in (G(NJ[n]) - (G(NJ[PAR[n]]) if PAR[n] else 0))]) for n in JN]
     head = dict(h=c['h'], joints=js, parts=[]); buf = b''
@@ -218,6 +224,29 @@ def textures():
     f = f'{O}/male_casualsuit04_d.webp'; a = np.asarray(im(f).convert('RGB'), 'f4').copy() / 255; W3 = np.array([.3, .59, .11], 'f4'); a[105:235, 508:636] = a[240:370, 508:636]; q = a[:410]; l = q @ W3; m = np.median(l[120:380, 60:320]); l[q[..., 0] > q[..., 2] + .05] = m; z = np.asarray(Image.fromarray((r.random((14, 26)) * 255).astype('u1')).resize((1024, 410), Image.BICUBIC), 'f4') / 255   # майка утопленника без логотипа
     a[:410] = ((np.clip(l / m, .4, 1.3) ** 1.6) * (.62 + .4 * z))[..., None] * np.array([.50, .52, .46], 'f4'); j = a[410:]; a[410:] = ((j @ W3)[..., None] * .75 + j * .25) * np.array([.62, .68, .66], 'f4'); a[985:1015, 860:] = .2; Image.fromarray((np.clip(a, 0, 1) * 255).astype('u1')).save(f, quality=84)
     for p in glob.glob(f'{PK}/teeth/teeth_base/*.png')[:1]: im(p).convert('RGB').resize((512, 512)).save(f'{O}/teeth.webp', quality=84)
+def live_textures():                          # чистая кожа с грязью и рельефом пор, одежда, волосы и брови с прозрачностью
+    import glob
+    for n, c in CH.items():
+        if not c.get('live'): continue
+        a = np.asarray(im(glob.glob(f"{PK}/skins/{c['skin']}/*diffuse*.png")[0]).convert('RGB').resize((2048, 2048), Image.LANCZOS), 'f4') / 255; l = a @ np.array([.3, .59, .11], 'f4'); bl = np.asarray(Image.fromarray((l * 255).astype('u1')).filter(ImageFilter.GaussianBlur(7)), 'f4') / 255; dt = l - bl; r = np.random.default_rng(len(n) * 7); z = np.zeros((2048, 2048), 'f4')
+        for f, w in ((14, .4), (44, .35), (170, .25)): z += w * np.asarray(Image.fromarray((r.random((f, f)) * 255).astype('u1')).resize((2048, 2048), Image.BICUBIC), 'f4') / 255
+        d = np.clip((z - .54) * 5, 0, 1) * .3; o = np.clip(a * .97 + dt[..., None] * .5, 0, 1) * (1 - d[..., None] * np.array([.55, .62, .7], 'f4')); Image.fromarray((np.clip(o, 0, 1) * 255).astype('u1')).save(f'{O}/{n}_skin.webp', quality=82)
+        hgt = dt * 1.1; N = np.dstack([(np.roll(hgt, 1, 1) - np.roll(hgt, -1, 1)) * 9, (np.roll(hgt, -1, 0) - np.roll(hgt, 1, 0)) * 9, np.ones_like(hgt)]); N /= np.linalg.norm(N, axis=2, keepdims=True); Image.fromarray(((N * .5 + .5) * 255).astype('u1')).resize((1024, 1024), Image.LANCZOS).save(f'{O}/{n}_skin_n.webp', quality=82)
+        for p in c['cloth']:
+            b = p.split('/')[-1]; soft = p.split('/')[0] != 'clothes'
+            for s, k in (('diffuse', 'd'), ('normal', 'n')):
+                f = [q for q in (f'{PK}/{p}/{b}_{s}.png', f'{PK}/{p}/{b}.png' if k == 'd' else '', *glob.glob(f'{PK}/{p}/*_{s}.png')) if q and os.path.exists(q)]
+                if not f or os.path.exists(f'{O}/{b}_{k}.webp'): continue
+                i = im(f[0]).convert('RGBA' if soft else 'RGB'); m = 512 if p.startswith('eye') else 1024; i.thumbnail((m, m), Image.LANCZOS)
+                if k == 'd' and not soft: q = np.asarray(i, 'f4') / 255; g = np.asarray(Image.fromarray((z * 255).astype('u1')).resize(i.size), 'f4') / 255; i = Image.fromarray((np.clip(q * (1 - np.clip((g - .5) * 4, 0, 1)[..., None] * .38 * np.array([.7, .8, .95], 'f4')), 0, 1) * 255).astype('u1'))
+                i.save(f'{O}/{b}_{k}.webp', quality=84)
+def shirts():                                # футболки без эмблемы и ярких кантов, каждой свой выцветший цвет; джинсы темнее
+    for b, t, pt in (('female_casualsuit01', (.36, .37, .30), .62), ('female_casualsuit02', (.40, .22, .20), .5)):
+        f = f'{PK}/clothes/{b}/{b}_diffuse.png'; a = np.asarray(im(f).convert('RGB').resize((1024, 1024), Image.LANCZOS), 'f4') / 255; r = np.random.default_rng(len(b) + int(t[0] * 100)); z = sum(w * np.asarray(Image.fromarray((r.random((q, q)) * 255).astype('u1')).resize((1024, 1024), Image.BICUBIC), 'f4') / 255 for q, w in ((12, .45), (40, .35), (150, .2)))
+        yy, xx = np.mgrid[:1024, :1024]; sh = (yy < 436) & ~((xx > 770) & (yy > 408)) | (xx > 742) & (yy > 588) & (yy < 872); l = a @ np.array([.3, .59, .11], 'f4'); m = float(np.median(l[150:300, 100:300])); k = np.clip(l / m, .55, 1.35); bad = (a[..., 0] > a[..., 2] * .75) | ((xx > 728) & (xx < 892) & (yy > 160) & (yy < 312)); k[bad & sh] = .96 + .08 * r.random(int((bad & sh).sum())); k *= .94 + .1 * r.random((1024, 1024))
+        o = a * pt; o[sh] = (k[..., None] * np.array(t, 'f4'))[sh]; d = np.clip((z - .5) * 5, 0, 1) * .5; o *= 1 - d[..., None] * np.array([.6, .68, .75], 'f4'); Image.fromarray((np.clip(o, 0, 1) * 255).astype('u1')).save(f'{O}/{b}_d.webp', quality=84)
+        f = f'{O}/{b}_n.webp'; n = np.asarray(im(f).convert('RGB')).copy(); q = n.shape[0] / 1024; n[int(158 * q):int(314 * q), int(726 * q):int(894 * q)] = (128, 128, 255); Image.fromarray(n).save(f, quality=84)
 for n in sys.argv[4:] or CH:
-    if n != 'tex': print(build(n), flush=True)
+    if n not in ('tex', 'live'): print(build(n), flush=True)
+if 'live' in sys.argv: live_textures(); shirts()
 if len(sys.argv) < 5 or 'tex' in sys.argv: textures()

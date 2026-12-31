@@ -48,14 +48,14 @@ export class Tongue {
   build() { this.close(); this.pend = null; this.next = this.met ? 24 : 7; this.bark = 58; this.hurt = 0; this.seen = new Set(); this.taps = 0; this.q = []; this.did = {}; this.lb = ''; }
   at() { const { p } = this.G, a = Math.random() * 6.283; return [p.x + Math.cos(a) * 2.4, 2.7, p.z + Math.sin(a) * 2.4]; }
   speak(id) { const { G } = this, n = TALK[id]; this.close(); G.haunt.say(n.v || 'v_' + id, this.at(), 1.7, true, n.t.replace('{n}', G.name)); G.haunt.sayT = 10; if (n.do) this[n.do](); if (n.a && G.state === 'play') this.ask(n.a); }
-  ask(a) { this.node = a; this.left = 12; this.el.innerHTML = ''; a.forEach(([t], i) => { const b = document.createElement('button'), k = document.createElement('b'); k.textContent = this.G.pad?.on ? '←↑→'[i] : i + 1; b.dataset.i = i; b.append(k, t); this.el.append(b); }); const bar = document.createElement('i'); this.el.append(bar); this.bar = bar; this.el.classList.add('on'); }
-  close() { this.node = null; this.el.classList.remove('on'); }
-  answer(i) { const a = this.node?.[i]; if (!a) return false; this.close(); this.G.audio.play('click', { dry: 1, g: .8, rate: 1.3 }); this.pend = [a[1], .55]; return true; }
+  ask(a, cb) { this.node = a; this.cb = cb; this.left = this.max = cb ? 24 : 12; this.el.innerHTML = ''; a.forEach(([t], i) => { const b = document.createElement('button'), k = document.createElement('b'); k.textContent = this.G.pad?.on ? '←↑→'[i] : i + 1; b.dataset.i = i; b.append(k, t); this.el.append(b); }); const bar = document.createElement('i'); this.el.append(bar); this.bar = bar; this.el.classList.add('on'); }
+  close() { this.node = null; this.cb = null; this.el.classList.remove('on'); }
+  answer(i) { const a = this.node?.[i], cb = this.cb; if (!a) return false; this.close(); this.G.audio.play('click', { dry: 1, g: .8, rate: 1.3 }); if (cb) cb(i); else this.pend = [a[1], .55]; return true; }
   later(t, f) { this.q.push({ t, f }); }
   tick(dt) {
     const { G } = this, H = G.haunt; for (const a of this.q) a.t -= dt; const due = this.q.filter(a => a.t <= 0); if (due.length) { this.q = this.q.filter(a => a.t > 0); for (const a of due) if (G.free) a.f(); } if (G.fake) this.lie(dt);
     if (this.pend) { if ((this.pend[1] -= dt) < 0 && G.free) { const id = this.pend[0]; this.pend = null; this.speak(id); } return; }
-    if (this.node) { this.left -= dt; this.bar.style.width = Math.max(0, this.left / 12 * 100) + '%'; if (this.left < 0) { const m = this.node.find(a => a[0] === 'Молчать'); this.close(); this.pend = [m ? m[1] : 'mute', .2]; } else if (H.st === 'hunt' || H.st === 'grab') this.close(); return; }
+    if (this.node) { this.left -= dt; this.bar.style.width = Math.max(0, this.left / this.max * 100) + '%'; if (this.left < 0 && this.cb) { const f = this.cb; this.close(); f(-1); } else if (this.left < 0) { const m = this.node.find(a => a[0] === 'Молчать'); this.close(); this.pend = [m ? m[1] : 'mute', .2]; } else if (H.st === 'hunt' || H.st === 'grab') this.close(); return; }
     if (H.st !== 'tap') this.taps = 0; else if (!this.taps && H.tt > 1.2) { this.taps = 1; return this.speak('hide'); }
     if (!G.free || H.hunting || G.fear.busy || G.dread.mum || G.dread.after || G.p.hide || performance.now() < (H.busyT || 0)) return;
     if (this.hurt > 0 && (this.hurt -= dt) <= 0) { this.next = Math.max(this.next, 30); return this.speak('hurt'); }

@@ -45,5 +45,4 @@ export class Dread {
   }
   // слова перед ударом: обрываются на полуслове
   last() { const k = this.key('c'); this.voice(k, this.ear(.35), 2.3); return k; }
-  dead() { const k = this.key('e'); setTimeout(() => this.G.state === 'dead' && this.voice(k, null, 1.5, 0), 900); return SAYS[k]; }
 }

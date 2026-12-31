@@ -6,7 +6,21 @@ const A = 'assets/char/', cache = new Map();
 export const tex = (url, srgb) => { if (!cache.has(url)) cache.set(url, texture(url.replace('assets/', '')).then(t => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; })); return cache.get(url); };
 const HASN = ['female_casualsuit02', 'female_elegantsuit01', 'male_casualsuit04', 'male_casualsuit06', 'shoes04'];
 const TINT = { male_elegantsuit01: [0x5a554e, .92], female_elegantsuit01: [0xffffff, .92], shoes06: [0x3c3a38, .8], male_casualsuit04: [0xb8beb4, .55], male_casualsuit06: [0x7a7a78, .9], mannequinfemale_elegantsuit01: [0xb08a80, .9], armsmale_elegantsuit01: [0x8a8f94, .95], fedora01: [0x3a3632, .95] };
+// живые странники из других групп
+export const LIVE = ['rita', 'pavel', 'kira', 'oleg'];
+const LN = ['female_casualsuit01', 'female_casualsuit02', 'male_casualsuit03', 'male_worksuit01', 'shoes01', 'short02'], HAIR = { ponytail01: 0xb08a62, short02: 0x8a7a6c, braid01: 0x6a5a50, short04: 0x5a5450 };
+async function living(kind, part) {
+  const ph = (m, k = {}) => patch(m, { macro: 0, nocau: 1, ...k }), o = { vertexColors: true };
+  if (part === 'body') { const [d, n] = await Promise.all([tex(A + kind + '_skin.webp', true), tex(A + kind + '_skin_n.webp')]); return ph(new THREE.MeshPhysicalMaterial({ ...o, map: d, normalMap: n, color: { kira: 0xb8b4b8 }[kind] || 0x868c90, normalScale: new THREE.Vector2(1.4, 1.4), roughness: .5, specularIntensity: .55, sheen: .2, sheenRoughness: .5, sheenColor: new THREE.Color(.16, .08, .07) }), { skin: 2 }); }
+  if (part === 'high-poly') return ph(new THREE.MeshPhysicalMaterial({ ...o, map: await tex(A + 'eye_brown.webp', true), color: 0x7a7470, roughness: .22, clearcoat: .45, clearcoatRoughness: .12 }));
+  if (part === 'teeth_base') return ph(new THREE.MeshPhysicalMaterial({ ...o, map: await tex(A + 'teeth.webp', true), color: 0xc9bda6, roughness: .25, clearcoat: .5 }));
+  const [d, n] = await Promise.all([tex(A + part + '_d.webp', true), LN.includes(part) ? tex(A + part + '_n.webp') : null]);
+  if (/eyebrow|eyelash/.test(part)) return ph(new THREE.MeshStandardMaterial({ ...o, map: d, color: /lash/.test(part) ? 0x201814 : HAIR[{ rita: 'ponytail01', pavel: 'short02', kira: 'braid01', oleg: 'short04' }[kind]], transparent: true, depthWrite: false, side: 2, roughness: .8, polygonOffset: true, polygonOffsetFactor: -2 }));
+  if (HAIR[part]) return ph(new THREE.MeshStandardMaterial({ ...o, map: d, normalMap: n, color: HAIR[part], alphaTest: .4, side: 2, roughness: .6 }));
+  return ph(new THREE.MeshStandardMaterial({ ...o, map: d, normalMap: n, color: 0x9d9890, roughness: /shoes/.test(part) ? .7 : .88, side: 2 }));
+}
 async function material(kind, part) {
+  if (LIVE.includes(kind)) return living(kind, part);
   const o = { vertexColors: true }, ph = (m, k = {}) => patch(m, { macro: 0, nocau: 1, ...k });
   if (kind === 'mannequin' && part === 'body') { const [n, d] = await Promise.all([tex('assets/tex/prop_n.webp'), tex('assets/tex/prop_d.webp', true)]); return ph(new THREE.MeshPhysicalMaterial({ ...o, map: d, color: 0xd8c8b4, normalMap: n, normalScale: new THREE.Vector2(.25, .25), roughness: .34, clearcoat: .4, clearcoatRoughness: .3 })); }
   if (part === 'body') { const own = kind === 'arms'; if (own) kind = 'neighbour'; const [d, n] = await Promise.all([tex(A + kind + '_skin.webp', true), tex(A + (kind === 'neighbour' ? 'drowned' : kind) + '_skin_n.webp')]); return ph(new THREE.MeshPhysicalMaterial({ ...o, map: d, normalMap: n, normalScale: new THREE.Vector2(1.5, 1.5), roughness: kind === 'drowned' ? .3 : .5, sheen: own ? 0 : .5, sheenRoughness: .5, sheenColor: kind === 'neighbour' ? new THREE.Color(.32, .09, .05) : new THREE.Color(.1, .1, .12), specularIntensity: .8, clearcoat: kind === 'drowned' ? .4 : 0, clearcoatRoughness: .3 }), { skin: kind === 'neighbour' ? 1 : 2 }); }

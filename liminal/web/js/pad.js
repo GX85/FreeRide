@@ -36,7 +36,7 @@ export class Pad {
     k.ax = ax; k.ay = ay; if (hit(10)) this.run = !this.run; if (Math.hypot(ax, ay) < .2) this.run = 0; k.ShiftLeft = this.run || b[6] ? 1 : 0;
     const s = 1500 * dt; api.look(rx * Math.abs(rx) * s, ry * Math.abs(ry) * s * .7);
     if (hit(0)) api.press('KeyE'); k.KeyE = b[0] ? 1 : 0;
-    for (const [i, c] of [[1, 'KeyC'], [2, 'KeyQ'], [3, 'KeyF'], [4, 'KeyR'], [5, 'KeyT'], [8, 'Tab'], [9, 'Escape'], [13, 'KeyG']]) if (hit(i) && G.state === 'play') api.press(c);
+    for (const [i, c] of [[1, 'KeyC'], [2, 'KeyQ'], [3, 'KeyF'], [4, 'KeyR'], [5, 'KeyT'], [8, 'Tab'], [9, 'Escape'], [11, 'KeyU'], [13, 'KeyG']]) if (hit(i) && G.state === 'play') api.press(c);
     [14, 12, 15].forEach((i, n) => { if (hit(i)) api.press('Digit' + (n + 1)); });
     if (hit(7)) api.fire();
   }
