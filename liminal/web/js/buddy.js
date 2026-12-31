@@ -2,7 +2,7 @@
 import { tr, lang } from './i18n.js';
 import * as THREE from 'three';
 const V3 = () => new THREE.Vector3();
-import { CS } from './map.js';
+import { CS, lvl } from './map.js';
 import { walk } from './models.js';
 import { robot } from './robot.js';
 import { MOB } from './env.js';
@@ -143,7 +143,7 @@ export class Buddy {
   where() { const g = this.G.guide; return g.cur?.lift ? `До лифта ${Math.round(g.len)} метров.` : `До цели ${Math.round(g.len)} метров.`; }
   state() {
     const { G } = this, i = G.info(), f = this.near(), P = G.guide.path, p = G.p, a = P[Math.min(P.length - 1, 8)]; let dir = 'неизвестно'; if (a !== undefined) { const d = Math.atan2(-((a % this.L.W + .5) * CS - p.x), -((a / this.L.W | 0) + .5) * CS + p.z) - p.yaw, q = Math.atan2(Math.sin(d), Math.cos(d)); dir = Math.abs(q) < .5 ? 'прямо' : Math.abs(q) > 2.5 ? 'сзади' : q > 0 ? 'слева' : 'справа'; }
-    return JSON.stringify({ игрок: G.name, этаж: `−${G.mapN + 1}, ${this.L.def.name}`, дело: G.quest.q.t, прогресс: G.quest.text().join(' '), ближайшая_цель: G.guide.cur?.lift ? 'лифт' : 'крест на карте', до_цели_м: Math.round(G.guide.len), направление: dir, побочки: G.side.list.map(s => s.t + (s.ok ? ' (сделано)' : ` ${Math.floor(s.k)}/${s.n}`)), здоровье: i.hp, батарея_фонаря_проц: Math.round(i.bat * 100), кассеты: i.taps, погоня: !!(G.haunt.hunting || G.fear.hunted), ближайший_враг_м: f && f.d < 40 ? Math.round(f.d) : 'не вижу', прячется: !!p.hide, мои_детали: parts().length, доступно: ['lead', 'stay', 'come', ...['scan', 'lure'].filter(k => this.has(k))], нужно_деталей: NEED });
+    return JSON.stringify({ игрок: G.name, уровень: `${lvl(G.mapN)}, ${this.L.def.name}`, дело: G.quest.q.t, прогресс: G.quest.text().join(' '), ближайшая_цель: G.guide.cur?.lift ? 'лифт' : 'крест на карте', до_цели_м: Math.round(G.guide.len), направление: dir, побочки: G.side.list.map(s => s.t + (s.ok ? ' (сделано)' : ` ${Math.floor(s.k)}/${s.n}`)), здоровье: i.hp, батарея_фонаря_проц: Math.round(i.bat * 100), кассеты: i.taps, погоня: !!(G.haunt.hunting || G.fear.hunted), ближайший_враг_м: f && f.d < 40 ? Math.round(f.d) : 'не вижу', прячется: !!p.hide, мои_детали: parts().length, доступно: ['lead', 'stay', 'come', ...['scan', 'lure'].filter(k => this.has(k))], нужно_деталей: NEED });
   }
   // ---------- разговор ----------
   open(voice) { const { G } = this; if (G.state !== 'play') return; if (this.off) return G.say('Рация шипит. Болта нет, ты один.', 2.5); if (this.evil) return G.say('Из рации только скрежет.', 2); if (!this.ai && this.ai0) this.ai = this.ai0; G.state = 'chat'; G.release(); $('bolt').classList.add('on'); this.status(); if (!MOB && !voice) $('b-i').focus(); }

@@ -81,6 +81,8 @@ export const DREAMCORE = [
 // Карты больше: стороны растут, мебель и дома добавляются по площади.
 const BIG = { lattice: 2.4, halls: 2.35, park: 2.3, open: 2.35, blocks: 2.2, dream: 2.3, maze: 1.9, nest: 2.1, train: 2.1, cells: 2.1, caves: 2.2, bridge: 2.1 };
 for (const d of [...DEFS, ...LIMINAL, ...DREAMCORE]) { const k = Math.min(BIG[d.gen], (MOB ? 720 : 960) / Math.max(d.w, d.h)); d.w = Math.round(d.w * k); d.h = Math.round(d.h * k); d.rooms += 3; if (d.gen !== 'dream') d.dead = Math.min(.66, d.dead + .14); for (const s in d.scatter) d.scatter[s] = Math.round(d.scatter[s] * k * k); if (d.homes && d.homes < 90) d.homes = Math.round(d.homes * k * k); }
+// номер уровня, как его видит игрок: в каждом режиме счёт с единицы
+export const lvl = n => 'Уровень ' + ((n >= CORE ? n - CORE : n >= LIM ? n - LIM : n) + 1);
 export function defFor(n) {            // после последней карты спуск не кончается
   if (n >= CORE) { const k = n - CORE, d = DREAMCORE[k % DREAMCORE.length]; return { ...d, n }; }
   if (n >= LIM) { const k = n - LIM; return { ...LIMINAL[k % LIMINAL.length], n, name: LIMINAL[k % LIMINAL.length].name + (k >= LIMINAL.length ? `, ${Math.floor(k / LIMINAL.length) + 1}` : '') }; }

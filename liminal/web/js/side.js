@@ -11,7 +11,7 @@ const POOL = [
   { id: 'items', t: 'Подобрать припасы или записки', n: 5 },
   { id: 'dark', t: 'Идти без фонаря', n: 40, u: 'с', tick: (s, dt, G) => !G.gfx.spot.userData.on && G.speed > .5 ? dt : 0 },
   { id: 'quiet', t: 'Идти пригнувшись', n: 30, u: 'м', tick: (s, dt, G) => G.p.crouch ? G.speed * dt : 0 },
-  { id: 'walk', t: 'Разведать этаж пешком', n: 250, u: 'м', tick: (s, dt, G) => G.p.hide ? 0 : G.speed * dt },
+  { id: 'walk', t: 'Разведать уровень пешком', n: 250, u: 'м', tick: (s, dt, G) => G.p.hide ? 0 : G.speed * dt },
   { id: 'talk', t: 'Поболтать с Болтом', n: 2 },
 ];
 const PRIZE = [['tape', 'кассета'], ['bat', 'батарейка'], ['heal', 'бинт']];

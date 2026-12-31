@@ -149,6 +149,30 @@ BOLT_X = {
 'one': [('Это сказал не я. Не слушай его!', "I didn't say that. Don't listen to it!"), ('Эй! Это был не мой голос!', 'Hey! That was not my voice!'), ('Я молчал. Клянусь, я молчал.', 'I said nothing. I swear, I said nothing.'), ('Ты чего так смотришь? Я молчал.', 'Why are you looking at me like that? I said nothing.'), ('Это не я! Я рядом с тобой. Не подходи!', 'That is not me! I am next to you. Stay away from it!'), ('Да! Мы его сделали! Бегом в лифт!', 'Yes! We did it! Run to the lift!'), ('Ещё раз, и я перестану тебя защищать.', 'Do that again and I stop protecting you.'), ('Получай! Второй раз не смогу, беги!', "Take that! I can't do it twice, run!"), ('Фух. Вернулся.', 'Phew. I am back.'), ('Ничего не расслышал.', "I didn't catch any of that."), ('Тут некуда бежать.', 'There is nowhere to run here.'), ('Готово. Смотри на экран.', 'Done. Look at the screen.'), ('Побежал шуметь. Если что, ты был нормальный.', 'Off to make some noise. If I do not come back, you were all right.'), ('Правильно боишься.', 'You are right to be scared.'), ('Дыши тише. Он на это идёт.', 'Breathe quieter. It follows that.'), ('Всё. Забыл. А мы знакомы?', 'Done. Forgotten. Do we know each other?'), ('Был у нас на складе телевизор. Его выключили, а он досмотрел. Всё, конец байки.', 'We had a TV at the warehouse. They switched it off, and it finished the show. That is the whole story.'), ('Я Болт, складской робот, номер семь. Хожу, боюсь, свечу.', 'I am Bolt, warehouse robot number seven. I walk, I worry, I glow.'), ('Нормально. Коленки скрипят, страшно до жути.', 'Fine. My knees creak and I am scared stiff.'), ('Привет. Я Болт. Теперь говорю так.', 'Hi. I am Bolt. This is how I talk now.')],
 }
 UI = {}
+UI.update({  # уровни по номерам
+ 'Уровень {}': 'Level {}',
+ 'Уровень {}.': 'Level {}.',
+ 'Кусок с уровня {}': 'Piece from level {}',
+ 'Уровень за {}:{}.{}': 'Level cleared in {}:{}.{}',
+ 'Все уровни': 'All levels',
+ 'Уровни': 'Levels',
+ 'игрок прошёл: {}': 'the player cleared: {}',
+ 'Глава {}, уровень {}': 'Chapter {}, level {}',
+ 'Глава {}, уровень {}. {}': 'Chapter {}, level {}. {}',
+ 'Свободный режим, уровень {}': 'Free play, level {}',
+ 'Дверь в домик: телепорт на любой уровень': 'House button: teleport to any level',
+ 'Телепорт на другой уровень': 'Teleport to another level',
+ 'Телепорт на любой уровень': 'Teleport to any level',
+ 'Карта уровня, цели отмечены крестами': 'Level map, goals are marked with crosses',
+ 'Ещё раз с этого уровня': 'Retry this level',
+ 'Сложность в «Все уровни» (со следующего запуска)': 'Difficulty for "Levels" (from the next start)',
+ 'Пройти уровень на Экстриме': 'Finish a level on Extreme',
+ 'Разведать уровень пешком': 'Scout the level on foot',
+ 'Есть ствол и восемь патронов на уровень. Останавливает, но не убивает': "A gun and eight rounds a level. Stops, doesn't kill",
+ 'Три укола на уровень, каждый лечит': 'Three shots a level, each one heals',
+ 'Лиминал. {}': 'Liminal. {}',
+ 'Дримкор. {}': 'Dreamcore. {}',
+})
 UI.update({  # задания: стройка, инженерия, логика; режим админа
  'Поднять антенну': 'Raise the antenna',
  'Собрать антенну и дать ей ток': 'Build the antenna and power it',
