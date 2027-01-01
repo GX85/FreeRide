@@ -23,7 +23,7 @@ export class Music {
     const t = G.stats.t % 200; return t > 12 && t < 165 ? has(...G.mapN % 3 === 1 ? ['num', 'end'] : ['end', 'num']) : '';   // в кампании пластинка играет где-то в глубине этажа, потом ненадолго смолкает
   }
   start(n) {
-    this.now = n; const a = this.G.audio, e = this.el ||= Object.assign(document.createElement('audio'), { preload: 'auto', loop: true }); if (!this.g) { const c = a.c; this.g = c.createGain(); this.g.gain.value = 0; this.f = c.createBiquadFilter(); this.f.type = 'lowpass'; c.createMediaElementSource(e).connect(this.f).connect(this.g).connect(a.lim); e.preservesPitch = false; }
+    this.now = n; const a = this.G.audio, e = this.el ||= Object.assign(document.createElement('audio'), { preload: 'auto', loop: true }); if (!this.g) { const c = a.c; this.g = c.createGain(); this.g.gain.value = 0; this.f = c.createBiquadFilter(); this.f.type = 'lowpass'; c.createMediaElementSource(e).connect(this.f).connect(this.g).connect(a.mus); e.preservesPitch = false; }
     const o = OWN[n]; e.src = this.by[n]?.url || `assets/snd/mus/${o[(this.G.state === 'desk' ? 0 : this.G.mapN || 0) % o.length]}.mp3`; e.play().catch(() => { this.now = ''; this.wait = 3; });
   }
   tick(dt) {

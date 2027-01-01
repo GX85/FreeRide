@@ -25,7 +25,7 @@ export const STORY = {
   26: { ...LEAD, t: 'Вывести Олега', who: 'oleg', twist: 1, first: 'm1', ask: [['Пойдём', 0], ['Что тебе снилось?', 'm2'], ['Где Рита?', 'm3']], end: 'Настоящий Олег всё ещё сидит в шкафу.' },
   29: { ...FAKE, t: 'Перекличка', who: ['rita', 'kira', 'pavel'], end: 'Перекличка закончена. Отозвались не все.' },
   34: { ...TRAIL, t: 'Твои следы', item: ['portable_cassette_player', 'vintage_flashlight', 'clipboard', '#camp'], camp: '{n}', twin: 1, say: [0, 0, 0, 'n4'], note: ['Плеер. На плёнке твоё дыхание.', 'Этот фонарь ты уже держал. Царапина на том же месте.', '«Не иди дальше». Почерк твой.'], scare: ['behind', 'dark', 'torch', 0], end: 'Записка в твоём кармане. Ты её не писал. Ещё.' },
-  38: { ...CAMP, t: 'Последняя стоянка', camp: 'МАЯК', who: 'oleg', note: ['Одиннадцать полосок на стене. Двенадцатая начата.', '«Рита, если ты читаешь это, я правда я».'], first: 'o1', ask: [['Верю', 'o2'], ['Не верю', 'o3'], ['Идём со мной', 'o4']], scare: ['behind', 'dark', 0], end: 'Олег пойдёт следом. Он обещал не отставать.' },
+  38: { ...CAMP, save: 1, t: 'Последняя стоянка', camp: 'МАЯК', who: 'oleg', note: ['Одиннадцать полосок на стене. Двенадцатая начата.', '«Рита, если ты читаешь это, я правда я».'], first: 'o1', ask: [['Верю', 'o2'], ['Не верю', 'o3'], ['Идём со мной', 'o4']], scare: ['behind', 'dark', 0], end: 'Олег пойдёт следом. Он обещал не отставать.' },
   43: { ...LEAD, t: 'Вывести Риту', who: 'rita', first: 'p1', ask: [['Жив', 'p2'], ['Не знаю', 'p3', 'quiet'], ['Нет', 'p4']], bye: 'p9', end: 'Рита держала дверь, пока могла.' },
   47: { ...RADIO, t: 'Все на связи', n: 4, say: ['q1', 'q2', 'q3', 'q4'], need: ['pavel', 'kira', 'rita', 0], scare: [0, 0, 0, 'dark'], end: 'Волна пустая. Осталось спуститься.' },
 };
@@ -122,7 +122,7 @@ export class Folk {
   talk(s) { const { q } = this, o = this.Q.pts[this.Q.base - 1]; if (this.busy > 0) return; if (q.kind === 'fake') return this.quiz(s, o); this.busy = 3; this.hold = s; const d = this.say(q.first, s.at, s); this.later(Math.min(2.6, d * .5), () => this.menu(s, q.ask.map(a => a[0]), i => { const a = q.ask[i < 0 ? 0 : i], t = a[1] ? this.say(a[1], s.at, s) : 0; this.gift(a[2], s); this.hold = null; this.busy = t; this.agreed(s, o, t); })); }
   menu(s, list, f) { if (s.dist() > 6) { this.hold = null; this.busy = 0; return; } this.hold = s; this.G.tongue.ask(list.map(t => [t]), i => { this.hold = null; f(i); }); }
   gift(k, s) { const { G } = this; if (k === 'ammo') { G.addAmmo?.(4); s.sour = 1; } if (k === 'bat') { G.addBat?.(.5); s.sour = 1; } if (k === 'quiet') s.quiet = 1; }
-  agreed(s, o, t) { const { q, G } = this; if (this.Q.over || o.done) return; if (!this.ghost(s.kind)) this.st[s.kind] = 'met'; G.keepFolk?.(); this.Q.finish(o); if (q.kind === 'escort') { s.mode = 'follow'; this.lost = 0; this.wt = t + 9; } else if (s.fake) this.later(t + .5, () => this.unmask(s)); }
+  agreed(s, o, t) { const { q, G } = this; if (this.Q.over || o.done) return; if (!this.ghost(s.kind) && this.st[s.kind] !== 'saved') this.st[s.kind] = q.save && !s.fake ? 'saved' : 'met'; G.keepFolk?.(); this.Q.finish(o); if (q.kind === 'escort') { s.mode = 'follow'; this.lost = 0; this.wt = t + 9; } else if (s.fake) this.later(t + .5, () => this.unmask(s)); }
   quiz(s, o) {
     this.busy = .4; const c = s.c, x = s.fake ? 'x' : ''; this.menu(s, ['Назови себя', 'Посветить в лицо', 'Это он'], i => { if (i < 0) return; if (i === 0) this.busy = this.say('f_' + c + x, s.at, s) * .6; if (i === 1) { this.G.pop(0xfff0d8, 5, .35); this.busy = this.say('g_' + c + x, s.at, s) * .6; } if (i === 2) return this.accuse(s, o); this.later(this.busy, () => { if (!this.Q.over && !this.G.haunt.hunting && s.dist() < 4) this.quiz(s, o); }); });
   }
@@ -179,6 +179,7 @@ export class Folk {
   taken(s) { const { G } = this; this.dies(s.kind); G.audio.scream(s.at, 1.4, 1.15, 1.6); G.lightsOut = 1; G.shake(.5); G.panic(.4); s.gone = 1; this.later(1.6, () => { G.lightsOut = 0; }); this.endT = 3; this.fail = 1; this.Q.end(this.Q.goal); }
   get end() { return !this.q.twist && (this.esc?.fake || this.souls.some(s => s.fake && this.q.kind === 'camp')) ? `${NAME[this.q.who]}. Смерть была раньше, чем ты вошёл.` : this.fail ? `${NAME[this.q.who]}. Больше не отзывается.` : this.q.end; }
   // строка для заставки этажа и финала
-  fates() { const a = this.st, T = { saved: ['жив', 'жива'], dead: ['погиб', 'погибла'], met: ['ждёт', 'ждёт'] }; return Object.keys(NAME).filter(k => a[k]).map(k => `${NAME[k]}: ${T[a[k]][k === 'rita' || k === 'kira' ? 1 : 0]}`).join(', '); }
+  get rescued() { return Object.keys(NAME).filter(k => this.st[k] === 'saved').length; }
+  fates() { const a = this.st, T = { saved: ['на свободе', 'на свободе'], dead: ['погиб', 'погибла'], met: ['ждёт', 'ждёт'] }; return Object.keys(NAME).filter(k => a[k]).map(k => `${NAME[k]}: ${T[a[k]][k === 'rita' || k === 'kira' ? 1 : 0]}`).join(', '); }
 }
 export function printGeo() { return new THREE.PlaneGeometry(.13, .29).rotateX(-Math.PI / 2); }
