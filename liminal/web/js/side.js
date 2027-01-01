@@ -59,6 +59,6 @@ export class Side {
     if (this.dirty) this.draw();
   }
   draw() {
-    this.dirty = 0; this.el.textContent = ''; for (const s of this.list) { const e = document.createElement('div'); if (s.ok) e.className = 'ok'; if (s.left > 0) s.shown = Math.ceil(s.left); e.textContent = `${s.ok ? '✓ ' : ''}${s.t}${s.ok ? '' : s.left > 0 ? `: ${s.shown} с` : s.n > 1 ? `: ${Math.floor(s.k)} из ${s.n}${s.u ? ' ' + s.u : ''}` : ''}`; this.el.append(e); }
+    this.dirty = 0; this.el.textContent = ''; if (this.G.sheets?.left.length) { const e = document.createElement('div'); e.className = 'pg'; e.textContent = this.G.sheets.hint(); this.el.append(e); } for (const s of this.list) { const e = document.createElement('div'); if (s.ok) e.className = 'ok'; if (s.left > 0) s.shown = Math.ceil(s.left); e.textContent = `${s.ok ? '✓ ' : ''}${s.t}${s.ok ? '' : s.left > 0 ? `: ${s.shown} с` : s.n > 1 ? `: ${Math.floor(s.k)} из ${s.n}${s.u ? ' ' + s.u : ''}` : ''}`; this.el.append(e); }
   }
 }

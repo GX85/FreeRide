@@ -891,3 +891,14 @@ UI |= {
   'Спасено странников: {} из 4.': 'Travellers saved: {} of 4.', 'Увидено концовок: {} из {}.': 'Endings seen: {} of {}.', 'на свободе': 'free',
   'Один наверху': 'Alone upstairs', 'Все дома': 'Everyone is home', 'За спиной': 'Behind your back', 'Концовка: двери закрыты, не спасён никто': 'Ending: doors closed, no one saved', 'Концовка: двери закрыты, спасены не все': 'Ending: doors closed, some saved', 'Концовка: двери закрыты, спасены все четверо': 'Ending: doors closed, all four saved', 'Концовка: он вышел с тобой, не спасён никто': 'Ending: it left with you, no one saved', 'Концовка: он вышел с тобой и со спасёнными': 'Ending: it left with you and the ones you saved',
 }
+
+# дневник вместо роликов
+UI |= {
+ 'Дневник': 'Diary', 'Закрыть дневник': 'Close the diary', 'Перевернуть страницу': 'Turn the page', 'Забрать страницу': 'Keep the page', 'Предыдущая': 'Previous', 'Следующая': 'Next', 'Взять страницу': 'Take the page',
+ 'Половина есть. Вторая где-то ещё.': 'That is one half. The other is somewhere else.', 'Страницу сдуло. К ней надо подкрасться.': 'The page blew away. You have to sneak up on it.',
+ 'Страниц дневника: {} из {}. Запчасти: +3.': 'Diary pages: {} of {}. Parts: +3.', 'Страниц дневника: {} из {}. Запчасти: +3. Очко навыка: +1.': 'Diary pages: {} of {}. Parts: +3. Skill point: +1.',
+ 'Страниц дневника: {} из {}.': 'Diary pages: {} of {}.', 'С сорока страницами можно дописать конец самому.': 'With forty pages you can write the ending yourself.',
+ 'Открыто всё, можно на любой. Кусков рисунка: {} из {}, его записок: {} из {}, страниц дневника: {} из {}.': 'Everything is open, go anywhere. Drawing pieces: {} of {}, his notes: {} of {}, diary pages: {} of {}.',
+ 'записку забрали': 'note taken', 'его записку': 'his note', 'Его записка {} из {}: «{}» В неё завёрнута кассета.': 'His note {} of {}: “{}” A tape is wrapped in it.', 'Эту записку ты уже читал. В неё завёрнута кассета.': 'You have read this note before. A tape is wrapped in it.',
+ 'Мой почерк': 'My handwriting', 'Найти первую страницу дневника': 'Find the first diary page', 'Собрать все 50 страниц дневника': 'Collect all 50 diary pages', 'Его почерк': 'His handwriting', 'Собрать все 26 его записок': 'Collect all 26 of his notes', 'страница': 'page',
+}

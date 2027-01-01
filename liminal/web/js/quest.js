@@ -13,7 +13,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rnd = (a, b) => a
 export const PIECES = 24;                 // кусков рисунка; ниже 24-го этажа вместо кусков страницы его дневника
 // kind: bring собрать и отнести, use сделать на месте, order по порядку, phone трубки, find на звук, tvs экраны, code цифры и замок
 export const story = n => STORY[n] && (FIX[n] ? { ...STORY[n], fix: FIX[n] } : STORY[n]);
-export const questFor = n => n >= 2000 ? CORE_Q[(n - 2000) % CORE_Q.length] : story(n) || WORKS[n] || WORKS[WORK_N[n % WORK_N.length]], prize = n => n >= 1000 ? 'кассету' : n < PIECES ? 'кусок рисунка' : 'страницу дневника';
+export const questFor = n => n >= 2000 ? CORE_Q[(n - 2000) % CORE_Q.length] : story(n) || WORKS[n] || WORKS[WORK_N[n % WORK_N.length]], prize = n => n >= 1000 ? 'кассету' : n < PIECES ? 'кусок рисунка' : 'его записку';
 const MODELS = {
   '#fuse': () => new Mesher().cyl(.028, .028, .15, '#cfc7b4', 0, .03, 0, 0, 0, Math.PI / 2, 14).cyl(.031, .031, .03, '#a5843c', -.07, .03, 0, 0, 0, Math.PI / 2, 14).cyl(.031, .031, .03, '#a5843c', .07, .03, 0, 0, 0, Math.PI / 2, 14).geo(),
   '#valve': () => { const m = new Mesher().cyl(.06, .07, .3, '#4b443b', 0, 0, .1, Math.PI / 2, 0, 0, 16).cyl(.075, .075, 2.6, '#5c5247', .0, .1, .02, 0, 0, 0, 14).cyl(.11, .11, .1, '#403a33', 0, .1, .02, 0, 0, 0, 14); return m.geo(); },

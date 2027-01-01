@@ -117,3 +117,10 @@ ambientCG (ambientcg.com): Carpet013, Fabric026, Fabric030, OfficeCeiling001, Wa
 - destiny: «Destiny Waltz» (Sydney Baynes), Jaudas' Society Orchestra, Edison, 1915, archive.org/details/78_destiny-waltz_jaudas-society-orchestra-sydney-baynes_gbia3018299a
 - impassioned: «Impassioned Dream Waltz» (J. Rosas), Peerless Orchestra, Edison, 1921, archive.org/details/78_impassioned-dream-waltz_peerless-orchestra-j-rosas_gbia0023322a
 - angels: «Angel's Dream Waltz» (Herman), Paramount Orchestra, 1919, archive.org/details/78_angels-dream-waltz_paramount-orchestra-herman_gbia0042319a
+
+Дневник:
+- почерк: шрифт Caveat, Impallari Type, лицензия SIL Open Font License 1.1, fonts.google.com/specimen/Caveat (вырезаны только русские и латинские буквы)
+- бумага: Paper003, ambientcg.com, CC0 (пятна, края и след от чашки добавлены)
+- шелест страниц: RPG Sounds, Kenney Vleugels (kenney.nl), CC0
+
+Мимика странников: морфы лица MakeHuman, CC0.

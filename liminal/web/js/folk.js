@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { person, getPerson } from './people.js';
 import { walk, Mesher } from './models.js';
+import { Face, Body } from './face.js';
 import { propMesh, getProp } from './assets.js';
 import { patch } from './gfx.js';
 import { CS } from './map.js';
@@ -60,7 +61,7 @@ const printTex = bare => {                  // подошва или босая 
 const PM = {}; export const printMat = bare => PM[bare] ||= patch(new THREE.MeshStandardMaterial({ alphaMap: printTex(bare), transparent: true, depthWrite: false, color: bare ? 0x050404 : 0x3a0906, emissive: bare ? 0x000000 : 0x7a120a, emissiveIntensity: .22, roughness: .22, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), { macro: 0, nocau: 1 });
 // ---------- человек ----------
 export class Soul {
-  constructor(F, kind, x, z, yaw, mode) { const { G } = F; this.F = F; this.G = G; this.kind = kind; this.c = C1[kind]; this.o = person(getPerson(kind)); this.x = x; this.z = z; this.yaw = yaw; this.mode = mode; this.type = 'folk'; this.ph = 0; this.v = 0; this.t = Math.random() * 9; this.hy = 0; this.hx = 0; F.root.add(this.o.root); this.o.root.traverse(m => { if (m.isSkinnedMesh) m.renderOrder = /eyebrow|eyelash/.test(m.name) ? 3 : 0; }); this.place(); }
+  constructor(F, kind, x, z, yaw, mode) { const { G } = F; this.F = F; this.G = G; this.kind = kind; this.c = C1[kind]; this.o = person(getPerson(kind)); this.x = x; this.z = z; this.yaw = yaw; this.mode = mode; this.type = 'folk'; this.ph = 0; this.v = 0; this.t = Math.random() * 9; this.hy = 0; this.hx = 0; this.fc = new Face(this.o); this.bd = new Body(this.o); F.root.add(this.o.root); this.o.root.traverse(m => { if (m.isSkinnedMesh) m.renderOrder = /eyebrow|eyelash/.test(m.name) ? 3 : 0; }); this.place(); }
   place() { const r = this.o.root; r.position.set(this.x, this.G.level.floorAt(this.x, this.z), this.z); r.rotation.y = this.yaw; }
   get at() { return [this.x, this.G.level.floorAt(this.x, this.z) + (this.mode === 'sit' || this.mode === 'cower' ? .95 : 1.6), this.z]; }
   dist(p = this.G.p) { return Math.hypot(this.x - p.x, this.z - p.z); }
@@ -70,12 +71,16 @@ export class Soul {
     if (this.weird && k > .05) walk(o, 0, 0); else walk(o, this.ph, low ? 0 : k * .8, this.mode === 'panic' ? 'hunt' : '');
     if (low) { const s = this.cw = (this.cw ?? 1) + ((this.mode === 'cower' && this.F.hold !== this && !this.env ? 1 : .35) - (this.cw ?? 1)) * Math.min(1, dt * 4), tr = Math.sin(this.t * 31) * .012 * s; j.hips.position.y = .2; j.hips.rotation.set(-.12, 0, tr); for (const [n, a] of [['L', 1], ['R', -1]]) { j['leg' + n].rotation.set(-2.05 - s * .1, 0, a * -.1); j['shin' + n].rotation.set(2.25 + s * .1, 0, 0); j['foot' + n].rotation.set(-.2, 0, 0); j['arm' + n].rotation.set(-.95 - s * .18, 0, a * -.16); j['fore' + n].rotation.set(-1.0 - s * .25, a * -.5, a * -.35); } j.spine.rotation.set(.32 + s * .12 + tr, 0, 0); j.chest.rotation.set(.22 + s * .14, 0, 0); if (o.sm) o.sm = {}; o.sy = .2; }
     if (this.kind === 'pavel' && !low && k > .1 && !this.weird) { j.hips.rotation.z += Math.max(0, Math.sin(this.ph)) * .14; j.spine.rotation.x += .1; }
+    const scared = this.mode === 'panic' || this.G.haunt.hunting && d < 20 ? 1 : this.mode === 'cower' ? .8 : this.mode === 'follow' ? .35 : 0; if (!low && !this.weird) this.bd.tick(dt, { k: k * .8, talk: this.env ? Math.max(.03, this.jw || 0) : 0, fear: this.fake ? 0 : scared, on: this.mode === 'panic' ? 0 : 1, rest: this.fake ? 0 : undefined });
     if (this.weird) { j.spine.rotation.x = 0; j.armL.rotation.set(0, 0, .05); j.armR.rotation.set(0, 0, -.05); }
     // голова следит за игроком; подделка не моргает и поворачивает её дальше, чем можно
     const h = o.h - .14, a = turn(Math.atan2(p.x - this.x, p.z - this.z), this.yaw), wide = this.weird || this.fake ? 2.4 : 1.05, see = d < 9 && (Math.abs(a) < wide + .5 || this.weird); let ty = see ? clamp(a, -wide, wide) : Math.sin(this.t * .37) * .5, tx = see ? clamp(-Math.atan2(p.eye + p.y - (this.o.root.position.y + (low ? .95 : h)), Math.max(.6, d)), -.6, .5) : .12; const up = this.F.hold === this || this.env; if (this.mode === 'cower' && !up) { tx = .55; ty *= .2; } if (low) tx -= up ? .62 : .4;
     const e = 1 - Math.exp(-dt * (this.fake ? 2.2 : 6)); this.hy += (ty - this.hy) * e; this.hx += (tx - this.hx) * e; if (!this.fake && !this.weird) { this.hx += Math.sin(this.t * 1.7) * .0016; } j.neck.rotation.y = this.hy * .4; j.head.rotation.set(this.hx, this.hy * .6, this.weird ? .22 : Math.sin(this.t * .6) * .03);
     // губы по громкости реплики
-    let m = 0; const v = this.env; if (v?.b) { const t = (performance.now() - v.t) / 1000; if (t > v.b.duration) this.env = null; else { const c = v.b.getChannelData(0), q = t * v.b.sampleRate | 0; for (let i = 0; i < 500; i += 5) m = Math.max(m, Math.abs(c[q + i] || 0)); } } this.jw = (this.jw || 0) + (Math.min(1, m * 1.5) - (this.jw || 0)) * (1 - Math.exp(-dt * 20)); j.jaw.rotation.x = this.jw * .3 + (this.mode === 'panic' ? .3 : 0); this.place();
+    let m = 0, zc = 0; const v = this.env; if (v?.b) { const t = (performance.now() - v.t) / 1000; if (t > v.b.duration) this.env = null; else { const c = v.b.getChannelData(0), q = t * v.b.sampleRate | 0; for (let i = 0, l = 0; i < 900; i += 3) { const a = c[q + i] || 0; m = Math.max(m, Math.abs(a)); if (a * l < 0) zc++; if (a) l = a; } } } this.jw = (this.jw || 0) + (Math.min(1, m * 1.5) - (this.jw || 0)) * (1 - Math.exp(-dt * 20)); j.jaw.rotation.x = this.jw * .13 + (this.mode === 'panic' ? .1 : 0);
+    // лицо: настроение по делу, глаза доводят то, до чего не довернулась голова
+    if (d < 26) { const f = this.fc, grin = this.weird || this.fake && d < 2.6 && !this.env; f.mood = grin ? 'fake' : this.fake ? 'calm' : scared > .9 ? 'panic' : this.mode === 'cower' ? this.env || this.F.hold === this ? 'fear' : 'cry' : this.saved ? 'glad' : this.env ? 'think' : scared ? 'worry' : d < 5 ? 'calm' : 'worry'; f.tick(dt, { yaw: see ? ty - this.hy : 0, pitch: see ? tx - this.hx : 0, env: this.jw, hi: Math.min(1, zc / 70), stare: this.fake || this.weird ? 1 : 0 }); }
+    this.place();
   }
 }
 // ---------- задания ----------
