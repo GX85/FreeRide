@@ -1,9 +1,9 @@
 // Кошмар: рассудок. Чем он ниже, тем сильнее врут глаза, уши, подсказки и сам дом. На других сложностях выключен.
 import { U } from './gfx.js';
 const rnd = (a, b) => a + Math.random() * (b - a), one = a => a[Math.random() * a.length | 0], clamp = (v, a, b) => Math.min(b, Math.max(a, v)), $ = id => document.getElementById(id);
-const LIES = [['Проснись', 'Осталось: 0 из 0'], ['Не оборачивайся', 'Он за тобой'], ['Это не твой дом', 'Ты тут живёшь'], ['Ты уже был здесь', 'Двести четырнадцать раз'], ['Лифта нет', 'И не было'], ['Он читает это', 'Вместе с тобой']];
-const THINK = ['Я уже проходил эту дверь.', 'Почему я помню этот коридор?', 'Кто дышит? Я не дышу.', 'Руки не мои.', 'Стены стали ближе.', 'Я же лежу. Я сейчас лежу в кровати.', 'Кто-то смотрит моими глазами.', 'Мама звала. Или не мама.'];
-const BOLT = ['Ты давно ходишь один. Меня списали.', 'Зачем ты взял меня с собой? Я же просил оставить.', 'За тобой кто-то идёт. Нет. Показалось. Нет.', 'Тут двое. Я считаю только живых.', 'Ты разговариваешь с выключенным роботом.'];
+const LIES = [['Выйти из игры', 'Эта кнопка не работает'], ['Не оборачивайся', 'Он за тобой'], ['Это не твой дом', 'Ты тут живёшь'], ['Ты уже был здесь', 'Двести один раз'], ['Лифта нет', 'И не было'], ['Он читает это', 'Вместе с тобой']];
+const THINK = ['Я уже проходил эту дверь.', 'Почему я помню этот коридор?', 'Кто дышит? Я не дышу.', 'Руки не мои.', 'Стены стали ближе.', 'Я же сижу. Я сейчас сижу за столом.', 'Кто-то смотрит моими глазами.', 'Мама звала. Или не мама.'];
+const BOLT = ['Ты давно ходишь один. Меня списали.', 'Зачем ты взял меня с собой? Я же просил оставить.', 'За тобой кто-то идёт. Нет. Показалось. Нет.', 'Тут двое. Я считаю только живых.', 'Ты разговариваешь с выключенным экраном.'];
 
 export class Psyche {
   constructor(G) { this.G = G; this.s = 1; const e = this.el = document.createElement('div'); e.id = 'wake'; $('osd').after(e); }
@@ -42,8 +42,8 @@ export class Psyche {
   *silence() { const { G } = this; G.audio.mute(.04, .8); for (let i = 0; i < 6; i++) { this.beat = 1; G.audio.hit({ dry: 1, g: 0, tone: 48, tg: 1, slide: .7, d: .16 }); yield .7 + i * .16; } G.audio.mute(0, .05); G.say('Сердце не бьётся.', 3, 1); yield 3; G.audio.mute(1, 1.4); yield* this.scare(); }
   // будто проснулся. Нет
   *wake() {
-    const { G } = this, e = this.el; this.woke = 1; G.lock = 1; try { G.audio.mute(0, 1); G.dark = 1; G.spotK = 0; e.textContent = ''; e.className = 'on'; yield 2.6; e.textContent = 'Ты проснулся.'; yield 2.8; e.textContent = 'Утро. Твоя комната.'; yield 2.8; e.textContent = 'Всё хорошо.'; yield 2.4; G.audio.play('breath', { dry: 1, g: 1.6, dur: 2.4 }); yield 1.4; e.textContent = 'Кто сидит на краю кровати?'; yield 2.6; e.textContent = ''; e.className = ''; } finally { G.lock = 0; }
-    if (G.haunt.st === 'away') { this.jumpT = rnd(70, 110); yield* G.haunt.grab(0); G.fear.busy = true; } this.hit(-.25); G.say('Ты всё ещё спишь.', 4, 1);
+    const { G } = this, e = this.el; this.woke = 1; G.lock = 1; try { G.audio.mute(0, 1); G.dark = 1; G.spotK = 0; e.textContent = ''; e.className = 'on'; yield 2.6; e.textContent = 'Игра закрыта.'; yield 2.8; e.textContent = 'Утро. Твоя комната.'; yield 2.8; e.textContent = 'Всё хорошо.'; yield 2.4; G.audio.play('breath', { dry: 1, g: 1.6, dur: 2.4 }); yield 1.4; e.textContent = 'Кто сидит в твоём кресле?'; yield 2.6; e.textContent = ''; e.className = ''; } finally { G.lock = 0; }
+    if (G.haunt.st === 'away') { this.jumpT = rnd(70, 110); yield* G.haunt.grab(0); G.fear.busy = true; } this.hit(-.25); G.say('Ты всё ещё в игре.', 4, 1);
   }
   // громкий скример редко: всё остальное время его только ждёшь
   *scare() { const { G } = this; if (this.jumpT > 0 || G.haunt.st !== 'away') { G.audio.play('breath', { at: this.behind(.5), g: 2, dur: 2.4 }); this.hit(.05); yield 1.5; return; } this.jumpT = rnd(70, 110); yield* G.haunt.grab(0); G.fear.busy = true; G.safe = Math.max(G.safe, 4); this.hit(-.2); }

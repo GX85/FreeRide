@@ -37,11 +37,16 @@ def news(v, n, s):
 def say(s): return mark(s) if re.search('[А-Яа-я]', s) else s
 def mp3(y, br): return subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(R), '-ac', '1', '-i', '-', '-b:a', br, '-f', 'mp3', '-'], input=np.clip(y, -.98, .98).astype('<f4').tobytes(), capture_output=True, check=True).stdout
 ALL = {**{k: v for k, v in lines.HAUNT.items()}, **{'v_' + k: v for k, v in lines.TALK.items()}, **lines.BARK, **lines.ROOM, **lines.PRESS, **lines.CUT, **lines.NEWS}
+KEYS = set(sys.argv[5].split(',')) if len(sys.argv) > 5 else None   # только эти ключи, остальное берём из готового файла
+OLD = {}
+if KEYS:
+    j0 = (W / 'js/pack.js').read_text('utf8')
+    for c, f in (('VOICE', 'voice'), ('VOICE_EN', 'voice_en')): OLD[f] = (json.loads(re.search(rf'export const {c} = (\{{.*?\}});', j0)[1]), (W / f'assets/snd/{f}.mp3').read_bytes())
 idx = []
 for li, (model, base, name) in enumerate([(RU, .8, 'voice'), (EN, .86, 'voice_en')]):
     v = PiperVoice.load(model); one = lambda kv: (kv[0], mp3(news(v, kv[0], kv[1][li]) if kv[0][:2] == 'nw' else him(v, kv[0], kv[1][li].replace('{n}. ', ''), base), '56k' if kv[0][:2] == 'nw' else '64k'))
     out, ix = b'', {}
     with ThreadPoolExecutor(2) as ex:
-        for k, b in ex.map(one, ALL.items()): ix['l_' + k] = [len(out), len(b)]; out += b
+        for k, b in ex.map(lambda kv: one(kv) if not KEYS or kv[0] in KEYS else (kv[0], OLD[name][1][OLD[name][0]['l_' + kv[0]][0]:][:OLD[name][0]['l_' + kv[0]][1]]), ALL.items()): ix['l_' + k] = [len(out), len(b)]; out += b
     (W / f'assets/snd/{name}.mp3').write_bytes(out); idx.append(ix); print(name, len(ix), len(out))
 p = W / 'js/pack.js'; j = p.read_text('utf8'); D = lambda o: json.dumps(o, separators=(',', ':')); j = re.sub(r'\nexport const VOICE_EN = .*?;', '', j); j = re.sub(r'export const VOICE = \{.*?\};', lambda m: f'export const VOICE = {D(idx[0])};\nexport const VOICE_EN = {D(idx[1])};', j, count=1); p.write_text(j, 'utf8')

@@ -74,7 +74,7 @@ export class Buddy {
     const r = this.r = robot(); this.G.gfx.scene.add(r.root); return r.root;
   }
   build(world, L) {
-    this.L = L; this.m ||= this.make(); this.off = !!this.G.set.solo; this.m.visible = !this.off; this.evil = 0; this.lit = 0; this.nap = 0; this.busyM = 0; this.stT = 0; this.mode = 'come'; this.said = {}; this.idle = 0; this.lost = 0; this.flash = 1; this.lure = 0; this.hail = 3; this.ph = 0; this.v = 0; this.sq = 0; this.side = 1; const b = this.spot(-1, .7) || [L.start.x, L.start.z]; this.pos.set(b[0], L.floorAt(...b), b[1]); this.m.position.copy(this.pos);
+    this.L = L; this.m ||= this.make(); this.off = !!this.G.set.solo; if (this.off) this.mode = 'stay'; this.m.visible = !this.off; this.evil = 0; this.lit = 0; this.nap = 0; this.busyM = 0; this.stT = 0; this.mode = 'come'; this.said = {}; this.idle = 0; this.lost = 0; this.flash = 1; this.lure = 0; this.hail = 3; this.ph = 0; this.v = 0; this.sq = 0; this.side = 1; const b = this.spot(-1, .7) || [L.start.x, L.start.z]; this.pos.set(b[0], L.floorAt(...b), b[1]); this.m.position.copy(this.pos);
   }
   spot(f, s) { const { p } = this.G, sn = Math.sin(p.yaw), cs = Math.cos(p.yaw), a = p.x - sn * f + cs * s, b = p.z - cs * f - sn * s; return this.L.los(p.x, p.z, a, b) && !this.L.hit(a, b, .22) ? [a, b] : null; }
   ground(x, z) { const { L } = this; if (L.clearAt(x, z) && !L.hit(x, z, .18)) return [x, z]; const i = L.nearWalk(x, z); return i < 0 ? L.freeNear(x, z, .2) : [(i % L.W + .5) * CS, ((i / L.W | 0) + .5) * CS]; }   // ближайшее место, где правда есть пол
