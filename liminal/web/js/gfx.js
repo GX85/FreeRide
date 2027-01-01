@@ -112,7 +112,7 @@ export function waterMaterial() {
     fragmentShader: `varying vec3 vW; ${LIGHT} uniform sampler2D uNoise,uRefl; uniform mat4 uReflM; uniform float uTime,uReflOn; uniform vec3 uDeep; uniform vec4 uFlash;
     float h(vec2 p){ return texture2D(uNoise,p*.09+uTime*.012).r+texture2D(uNoise,p*.21-uTime*.017).g*.5; }
     void main(){ vec2 e=vec2(.05,0.); float c=h(vW.xz); vec3 n=normalize(vec3(c-h(vW.xz+e.xy),.05*2.2,c-h(vW.xz+e.yx))); vec3 v=normalize(cameraPosition-vW); float f=.03+.97*pow(1.-clamp(abs(dot(n,v)),0.,1.),5.);
-     vec4 rp=uReflM*vec4(vW,1.); vec3 r = uReflOn>0.? textureLod(uRefl, rp.xy/rp.w+n.xz*.09, 1.).rgb : uDeep*.4; vec2 luv=vW.xz/uLM; vec4 A=texture2D(uA,luv),B=texture2D(uB,luv); float dk=darkAt(vW.xz); float t=(dot(A,uG)*.5+B.b*uG.x)*dk; t=mix(t,B.b*(.5+.5*sin(uTime*3.2)),uAlarm);
+     vec4 rp=uReflM*vec4(vW,1.); vec3 r = uReflOn>0.? textureLod(uRefl, rp.xy/rp.w+n.xz*.09, 1.).rgb : uDeep*.4; vec2 luv=vW.xz/uLM; vec4 A=texture2D(uA,luv),B=texture2D(uB,luv); float dk=darkAt(vW.xz); float t=(dot(A,uG)*.5+B.b*uG.x)*dk; t=mix(t,B.b*(.5+.5*sin(uTime*3.2)),uAlarm); t/=1.+max(0.,t-.35)*1.6; t*=.8+.45*c;
      vec3 body=uDeep*lampCol()*t*.9; vec3 L=normalize(vec3(B.r,.7,B.g)); float sp=pow(max(dot(n,normalize(L+v)),0.),240.)*t*3.; gl_FragColor=vec4(mix(body,r,f)+lampCol()*sp, mix(.42,.97,f)); }` });
 }
 
