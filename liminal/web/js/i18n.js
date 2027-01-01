@@ -1,6 +1,6 @@
 // Язык игры. Тексты в коде русские; для английского подменяем их на экране (DOM и canvas) по словарю lang_en.js.
 import EN from './lang_en.js';
-const RU = /[А-Яа-яЁё]/, KEY = 'tlt_lang', memo = new Map(), norm = s => s.replace(/\s+/g, ' ').trim();
+const RU = /[А-Яа-яЁё]/, KEY = 'tlt_lang2', memo = new Map(), norm = s => s.replace(/\s+/g, ' ').trim();
 const dict = new Map(), pats = [];
 for (const [ru, en] of Object.entries(EN)) {
   const k = norm(ru);
@@ -24,7 +24,7 @@ function piece(s) {
   return a[1] + out + a[3];
 }
 export let lang = 'ru';
-try { lang = localStorage.getItem(KEY) || (/^(ru|uk|be|kk)/i.test(navigator.language) ? 'ru' : 'en'); } catch { /* хранилище закрыто */ }
+try { lang = localStorage.getItem(KEY) === 'en' ? 'en' : 'ru'; } catch { /* хранилище закрыто */ }
 export function tr(s) {
   if (lang !== 'en' || typeof s !== 'string' || !RU.test(s)) return s;
   let v = memo.get(s); if (v === undefined) { v = piece(s); if (memo.size > 4000) memo.clear(); memo.set(s, v); }
@@ -48,7 +48,7 @@ function walk(n) {
   for (const c of n.childNodes) walk(c);
 }
 const btn = document.createElement('button'); btn.id = 'b-lang'; btn.type = 'button';
-const label = () => { btn.textContent = lang === 'en' ? 'EN · русский' : 'RU · English'; document.documentElement.lang = lang; };
+const label = () => { btn.textContent = lang === 'en' ? 'Language: English. Сменить на русский' : 'Язык: русский. Switch to English'; document.documentElement.lang = lang; };
 export function setLang(v) { lang = v; try { localStorage.setItem(KEY, v); } catch { /* ignore */ } memo.clear(); label(); walk(document.body); }
 btn.onclick = () => setLang(lang === 'en' ? 'ru' : 'en');
 btn.style.cssText = 'position:fixed;right:clamp(26px,6.4vw,110px);bottom:clamp(16px,6vh,64px);z-index:20;padding:10px 0;min-height:44px;background:none;border:0;color:#e8dcc0;font:14px "TLT Mono","PT Mono",monospace;cursor:pointer;text-shadow:0 0 6px #000,0 1px 2px #000';
