@@ -3,6 +3,7 @@ import { furnish, kindsFor, KIND, box } from './rooms.js';
 import { DEFS2 } from './floors2.js';
 import { MOB } from './env.js';
 import { coreStage } from './core.js';
+import { placeSights } from './landmark.js';
 import { SHAPES, ROUND, soften, bent } from './shapes.js';
 export const CS = 0.5;               // размер клетки, м
 export const LT = 2;                 // текселей карты света на клетку
@@ -124,7 +125,7 @@ export class Level {
     this.hasWater = false; this.waterY = -.14;
     ({ lattice: () => this.lattice(), halls: () => this.halls(), open: () => this.openField(), park: () => this.park(), blocks: () => this.blocks(), dream: () => this.dream(), maze: () => this.maze(), nest: () => this.nest(), train: () => this.train(), cells: () => this.cells(), caves: () => this.caves(), bridge: () => this.bridge() })[def.gen]?.() ?? SHAPES[def.gen]?.(this);
     this.connect();
-    this.placeStart(); this.placeRooms(); this.connect(); this.border(); this.sideRooms(); this.scatter(); if (def.gen === 'dream') this.dreamStage(); else if (def.core) coreStage(this, k => { for (let n = 300; n--;) { const x = this.r.int(M + 3, W - M - 3), z = this.r.int(M + 3, H - M - 3); if (Math.hypot(x * CS - this.start.x, z * CS - this.start.z) > 7 && this.area(x - k, z - k, x + k, z + k, (a, b) => this.isOpen(a, b) && this.zone[this.i(a, b)] === 0 && !this.blk[this.i(a, b)] && this.fy[this.i(a, b)] > -.1)) return [(x + .5) * CS, (z + .5) * CS]; } }); this.placeDoors();
+    this.placeStart(); this.placeRooms(); this.connect(); this.border(); this.sideRooms(); placeSights(this); this.scatter(); if (def.gen === 'dream') this.dreamStage(); else if (def.core) coreStage(this, k => { for (let n = 300; n--;) { const x = this.r.int(M + 3, W - M - 3), z = this.r.int(M + 3, H - M - 3); if (Math.hypot(x * CS - this.start.x, z * CS - this.start.z) > 7 && this.area(x - k, z - k, x + k, z + k, (a, b) => this.isOpen(a, b) && this.zone[this.i(a, b)] === 0 && !this.blk[this.i(a, b)] && this.fy[this.i(a, b)] > -.1)) return [(x + .5) * CS, (z + .5) * CS]; } }); this.placeDoors();
     this.line = { x0: (M - LINE) * CS, z0: (M - LINE) * CS, x1: (W - M + LINE) * CS, z1: (H - M + LINE) * CS };
     if (ROUND.has(def.gen)) soften(this);
     this.buildNav();

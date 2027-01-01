@@ -176,9 +176,10 @@ let wv = -1; function drawWires(v) { v = Math.round(v * 50) / 50; if (v === wv) 
 // ---------- ввод ----------
 let locked = false, drag = null; const view = $('view');
 function lock() { if (matchMedia('(pointer:coarse)').matches || gamepad?.on) return; try { const r = view.requestPointerLock?.(); r?.catch?.(() => {}); } catch { /* рамка не пустила: смотрим перетаскиванием */ } }
-function unlock() { try { document.exitPointerLock?.(); } catch { /* нечего отпускать */ } }
+let letGo = 0;   // мышь отпустила сама игра: событие об этом приходит позже и не должно ставить паузу
+function unlock() { if (locked) letGo = 1; try { document.exitPointerLock?.(); } catch { /* нечего отпускать */ } }
 const look = (dx, dy, k = .0021) => { k *= G.set.sens; if (!G.free) k *= .25; if (G.set.invY) dy = -dy; p.yaw -= dx * k; p.pitch = clamp(p.pitch - dy * k, -1.45, 1.45); sway[0] = clamp(sway[0] + dx * .0004, -.06, .06); sway[1] = clamp(sway[1] + dy * .0004, -.05, .05); };
-document.addEventListener('pointerlockchange', () => { const was = locked; locked = document.pointerLockElement === view; if (was && !locked && G.state === 'play') pause(); });
+document.addEventListener('pointerlockchange', () => { const was = locked; locked = document.pointerLockElement === view; if (!was || locked) return; const own = letGo; letGo = 0; if (G.state === 'play') own ? lock() : pause(); });
 document.addEventListener('mousemove', e => { if (locked) look(e.movementX, e.movementY); });
 view.addEventListener('pointerdown', e => { if (G.state !== 'play') return; if (G.mash) { if (e.pointerType === 'mouse' && locked && e.button === 0) fire(); else G.mash(); return; } if (e.pointerType === 'mouse' && locked) { if (e.button === 0 && !toys.throw() ) fire(); return; } if (e.pointerType === 'mouse') lock(); drag = { id: e.pointerId, x: e.clientX, y: e.clientY, X: e.clientX, Y: e.clientY, t: performance.now() }; try { view.setPointerCapture(e.pointerId); } catch { /* без захвата */ } });
 view.addEventListener('pointermove', e => { if (locked || !drag || e.pointerId !== drag.id) return; look(e.clientX - drag.x, e.clientY - drag.y, .0052); drag.x = e.clientX; drag.y = e.clientY; }); for (const t of ['pointerup', 'pointercancel']) view.addEventListener(t, e => { const d = drag; drag = null; if (t === 'pointerup' && d && e.pointerId === d.id && !locked && performance.now() - d.t < 400 && Math.hypot(e.clientX - d.X, e.clientY - d.Y) < 14) tapAt(e.clientX, e.clientY); });
