@@ -873,7 +873,7 @@ UI |= {
 }
 # режим «Ты монстр»: настройка, приёмы, убийства. Концовки
 UI |= {
-  'Ты монстр': 'You are the monster', 'ПКМ': 'RMB', 'Потолок': 'Ceiling', 'Удар': 'Claw', 'Приманить': 'Lure', 'Капкан': 'Trap', 'Прокачка': 'Upgrades', 'Охота': 'The hunt', 'Прокачка и настройка': 'Upgrades and settings', 'Ночь': 'Night', 'Обычная': 'Normal', 'Резня': 'Massacre', 'Ад для монстра': 'Monster hell',
+  'Ты монстр': 'You are the monster', 'Другие режимы': 'Other modes', 'ПКМ': 'RMB', 'Потолок': 'Ceiling', 'Удар': 'Claw', 'Приманить': 'Lure', 'Капкан': 'Trap', 'Прокачка': 'Upgrades', 'Охота': 'The hunt', 'Прокачка и настройка': 'Upgrades and settings', 'Ночь': 'Night', 'Обычная': 'Normal', 'Резня': 'Massacre', 'Ад для монстра': 'Monster hell',
   'Уровень': 'Level', 'По номеру ночи': 'By night number', 'Случайный': 'Random', 'Сколько странников': 'How many travellers', 'Один': 'One', 'Двое': 'Two', 'Трое': 'Three', 'Четверо': 'Four', 'Здоровье странников': 'Traveller health', 'Один удар': 'One hit', 'Обычное': 'Normal', 'Крепкое': 'Tough',
   'Их нервы': 'Their nerves', 'Слабые': 'Weak', 'Обычные': 'Normal', 'Железные': 'Iron', 'Их оружие': 'Their weapons', 'Безоружны': 'Unarmed', 'Пистолеты': 'Pistols', 'Много патронов': 'Plenty of ammo', 'Их внимательность': 'Their awareness', 'Рассеянные': 'Distracted', 'Зоркие': 'Sharp-eyed',
   'Щиты чинят': 'They fix panels', 'Медленно': 'Slowly', 'Обычно': 'Normally', 'Быстро': 'Quickly', 'Смена длится': 'Shift length', '4 минуты': '4 minutes', '7 минут': '7 minutes', '12 минут': '12 minutes', 'Без конца': 'Endless', 'Твоя скорость': 'Your speed', 'Медленная': 'Slow', 'Быстрая': 'Fast', 'Бешеная': 'Insane',

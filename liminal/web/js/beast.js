@@ -68,7 +68,7 @@ export class Beast {
   async start(n = 1) {
     const { G } = this, c = this.data.cfg; if (this.busy) return; this.busy = 1; try { this.stop(); this.on = 1; this.night = n; const k = c.men === 'auto' ? n < 2 ? 1 : n < 4 ? 2 : n < 7 ? 3 : 4 : c.men; this.crew = Array.from({ length: k }, (_, i) => KIND[(n - 1 + i) % 4]); this.api.prep(); await Promise.all(this.crew.map(q => loadPerson(q))); await G.load(c.lv === 'auto' ? LV[(n - 1) % LV.length] : c.lv === 'rand' ? one(PICK) : c.lv); } finally { this.busy = 0; }
   }
-  stop() { this.on = 0; this.el.hidden = true; document.body.classList.remove('beast'); U.uAmb.value = .013; this.men = []; this.m = null; this.eat = null; this.G.lightsOut = 0; this.G.haunt.dropCopies(); }
+  stop() { this.on = 0; this.el.hidden = true; document.body.classList.remove('beast'); U.uAmb.value = .019; this.men = []; this.m = null; this.eat = null; this.G.lightsOut = 0; this.G.haunt.dropCopies(); }
   // ---------- странники: всё, что ниже, работает с тем, кто сейчас выбран ----------
   get s() { return this.m?.s; } get b() { return this.m?.b; } get kind() { return this.m.kind; } get d() { return this.m.d; } set d(v) { this.m.d = v; } get live() { return this.men.filter(m => !m.dead && !m.out); }
   as(m, f) { const o = this.m; this.m = m; try { return f(m); } finally { this.m = o; } }
@@ -263,7 +263,7 @@ export class Beast {
   gone() { const { G, m, s } = this; m.out = 1; s.gone = 1; s.o.root.visible = false; m.lampO.visible = m.gunO.visible = m.heart.visible = false; G.audio.play('elev', { at: [this.L.start.gx, 1, this.L.start.gz], g: .8, dur: 2 }); G.say(`${NAME[m.kind]}: лифт увёз.`, 3); this.mark(); this.bar(); }
   finish(dt) {
     const { G } = this, t = this.endT += dt, left = this.men.filter(m => m.out), got = this.men.filter(m => m.dead); if (left.length) G.world.setLift(Math.max(0, G.world.liftOpen - dt * 1.1)); if (t < 1.7) return;
-    G.fx.drop = 0; G.fx.fov = 0; G.alarm = 0; U.uAlarm.value = 0; U.uAmb.value = .013; G.gfx.cam.rotation.z = 0; this.el.hidden = true; G.release(); G.state = 'dead'; G.pose(got.length ? 'dead' : 'lift', 1); G.audio.mute(.2, .3); $('osd').classList.remove('on'); const T = Math.round(this.clock), p = got.length * 2 + (this.won ? 1 : 0) + (this.extra || 0);
+    G.fx.drop = 0; G.fx.fov = 0; G.alarm = 0; U.uAlarm.value = 0; U.uAmb.value = .019; G.gfx.cam.rotation.z = 0; this.el.hidden = true; G.release(); G.state = 'dead'; G.pose(got.length ? 'dead' : 'lift', 1); G.audio.mute(.2, .3); $('osd').classList.remove('on'); const T = Math.round(this.clock), p = got.length * 2 + (this.won ? 1 : 0) + (this.extra || 0);
     $('be-t').textContent = this.won ? 'Не уехал никто.' : got.length ? 'Кто-то уехал.' : 'Лифт уехал.'; $('be-s').textContent = [...got.map(m => `${NAME[m.kind]}: ${HOW[m.how]}.`), ...left.map(m => `${NAME[m.kind]}: лифт увёз.`), `Время охоты ${T / 60 | 0}:${String(T % 60).padStart(2, '0')}.`, `Очков за ночь: ${p}.`, `Лучшая ночь: ${this.best}.`].join(' '); $('be-go').textContent = this.won ? 'Следующая ночь' : 'Ещё раз'; G.show('bend');
   }
 }

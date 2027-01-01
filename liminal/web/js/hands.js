@@ -5,7 +5,7 @@ const held = (g, k) => g.traverse(m => { if (m.isMesh) { m.castShadow = false; i
 const NEAR = .55;                       // тот же вид, но вдвое ближе к глазу: не протыкает стены
 export const POSE = {
   meter: { s: 1.1, k: .62, at: [-.2, -.235, -.46], rot: [-.28, .3, .05] },
-  gun: { s: 1.7, k: .62, at: [.17, -.15, -.46], rot: [.02, .06, 0] },
+  gun: { s: 2.05, k: .62, at: [.2, -.262, -.4], rot: [.05, .1, -.03] },
 };
 export function makeHands(lcdT) {
   const out = {};

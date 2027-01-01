@@ -2636,5 +2636,6 @@ export default {
 "забрана":"taken",
 "Приманить":"Lure",
 "Ты монстр":"You are the monster",
-"ПКМ":"RMB"
+"ПКМ":"RMB",
+"Другие режимы":"Other modes"
 };
