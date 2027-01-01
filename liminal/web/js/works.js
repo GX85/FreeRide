@@ -62,7 +62,7 @@ export const FIX = { 0: 'wires', 1: 'load', 3: 'pipes', 8: 'lights', 13: 'valves
 const TASK = { pipes: 'Соединить трубы', wires: 'Соединить провода', load: 'Набрать нужную мощность', gears: 'Собрать передачу', valves: 'Все стрелки в зелёное', lights: 'Зажечь все лампы', scale: 'Найти тяжёлую банку', order: 'Понять порядок рычагов', liars: 'Найти подмену', build: 'Собрать по чертежу', bridge: 'Построить мост' };
 const HELP = {
   pipes: ['Поворачивай куски.', 'Вода: слева направо.'], wires: ['Поворачивай провода.', 'Ток: слева направо.'], load: ['Включи автоматы ровно', 'на нужную мощность.'],
-  gears: ['Зубья должны касаться.', 'От мотора до барабана.'], valves: ['Стрелки: что меняет', 'каждый вентиль.'], lights: ['Кнопка меняет себя', 'и соседей крестом.'], scale: ['Одна банка тяжелее.', 'Взвесь, потом вскрой.'],
+  gears: ['Зубья должны касаться.', 'От мотора до барабана.'], valves: ['Стрелки: что меняет', 'каждый вентиль.'], lights: ['Тёмный крест: нажми', 'на его середину.'], scale: ['Одна банка тяжелее.', 'Взвесь, потом вскрой.'],
   order: ['Записки на этаже скажут,', 'какой рычаг за каким.'], liars: ['Правду говорит один.', 'Кто из них он?'],
 };
 // ---------- материалы и детали ----------
@@ -153,10 +153,14 @@ class Valves extends Station {            // давление: каждый ве
   tick(dt) { const k = Math.min(1, dt * 5); this.nd.forEach((n, g) => { const v = Math.max(-1, this.val(g)); n.rotation.z += (this.A(v) + Math.sin(this.t * 23 + g) * .012 - n.rotation.z) * k; }); this.wh.forEach((w, i) => { const a = -this.pos[i] * 1.571, z = w.rotation.z; w.rotation.z += Math.atan2(Math.sin(a - z), Math.cos(a - z)) * k; }); }
 }
 class Lights extends Station {            // лампы: нажатие переворачивает крест
-  make(d) { this.base(); const n = this.n = 3, w = this.nx = d > .55 ? 4 : 3, s = .25; this.v = Array(w * n).fill(1); this.m = this.v.map((_, i) => { const x = (i % w - (w - 1) / 2) * s, y = -.1 + (1 - (i / w | 0)) * s; this.put(mesh(geo('lmp', m => m.box(.22, .22, .03, S3, 0, 0, 0).cyl(.09, .1, .03, S1, 0, 0, .02, Math.PI / 2, 0, 0, 24))), x, y); this.cell(x, y, .23, .23, 'Нажать лампу', () => { this.hit(i); this.click(1.5, 4); if (this.v.every(Boolean)) this.win(); }); return this.put(new THREE.Mesh(geo('blb', m => m.ball(.075, '#fff', 0, 0, 0, 1)), lit(AMBER)), x, y, .035); }); for (const i of mix(this.v.map((_, i) => i)).slice(0, d < .2 ? 2 : d < .5 ? 3 : 4)) this.hit(i); if (this.v.every(Boolean)) this.hit(4); }
-  hit(i) { const w = this.nx, x = i % w, y = i / w | 0; for (const [a, b] of [[0, 0], ...DIR]) { const u = x + a, v = y + b; if (u >= 0 && v >= 0 && u < w && v < this.n) this.v[v * w + u] ^= 1; } this.paint(); }
-  paint() { this.v.forEach((v, i) => { this.m[i].material = v ? lit(AMBER) : lit(OFF); }); }
-  shine() { super.shine(); this.v.fill(1); this.paint(); }
+  make(d) { this.base(); const n = this.n = 3, w = this.nx = d > .55 ? 4 : 3, s = .25; this.v = Array(w * n).fill(1); this.m = this.v.map((_, i) => { const x = (i % w - (w - 1) / 2) * s, y = -.1 + (1 - (i / w | 0)) * s; this.put(mesh(geo('lmp', m => m.box(.22, .22, .03, S3, 0, 0, 0).cyl(.09, .1, .03, S1, 0, 0, .02, Math.PI / 2, 0, 0, 24))), x, y); this.cell(x, y, .23, .23, 'Нажать лампу', () => { this.tap = (this.tap || 0) + 1; this.hit(i); this.click(1.5, 4); if (this.v.every(Boolean)) this.win(); }); return this.put(new THREE.Mesh(geo('blb', m => m.ball(.075, '#fff', 0, 0, 0, 1)), lit(AMBER)), x, y, .035); }); this.need = new Set();
+    // кресты не накрывают друг друга, поэтому середину каждого видно сразу
+    const far = (a, b) => Math.abs(a % w - b % w) + Math.abs((a / w | 0) - (b / w | 0)) > 2, all = mix(this.v.map((_, i) => i)); let go = [all[0]]; for (const a of all) { const b = d < .15 ? null : all.find(b => far(a, b)); if (b !== undefined && b !== null) { go = [a, b]; break; } } for (const i of go) this.hit(i); this.wt = 0;
+  }
+  tick(dt) { if (this.ok || Math.hypot(this.o.x - this.G.p.x, this.o.z - this.G.p.z) > 3.2) return; this.wt += dt; if (this.wt < 14 && !(this.tap > 4)) return; const on = Math.sin(this.t * 6) > 0; if (on !== this.bl) { this.bl = on; this.paint(); } }   // не выходит: нужная лампа сама начинает мигать красным
+  hit(i) { this.need.has(i) ? this.need.delete(i) : this.need.add(i); const w = this.nx, x = i % w, y = i / w | 0; for (const [a, b] of [[0, 0], ...DIR]) { const u = x + a, v = y + b; if (u >= 0 && v >= 0 && u < w && v < this.n) this.v[v * w + u] ^= 1; } this.paint(); }
+  paint() { this.v.forEach((v, i) => { this.m[i].material = this.bl && !this.ok && this.need.has(i) ? lit(RED) : v ? lit(AMBER) : lit(OFF); }); }
+  shine() { super.shine(); this.bl = 0; this.need.clear(); this.v.fill(1); this.paint(); }
 }
 class Scale extends Station {             // весы: найти тяжёлую банку и вскрыть именно её
   make(d) {

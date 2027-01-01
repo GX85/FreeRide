@@ -1,5 +1,6 @@
 # Реплики ERROR 201: ключ: (русский, английский). Единственный источник: отсюда берут текст игра, словарь и озвучка.
 HAUNT = {
+'x1': ('Глаз у меня больше нет. Шагни, и я тебя услышу.', 'I have no eyes left. Take one step and I will hear you.'), 'x2': ('Смотри на меня. Моргнёшь, и я ближе.', 'Look at me. Blink, and I am closer.'), 'x3': ('Какой яркий у тебя фонарик. Я иду на него.', 'What a bright little light you have. I am coming to it.'), 'x4': ('Ты наследил. Я иду за тобой след в след.', 'You left tracks. I am walking in every one of them.'), 'y4': ('Здесь я уже был. И здесь был.', 'I have been here. And here. I have been here.'),
 't1': ('Ты вернулся.', 'You came back.'), 't2': ('Не оборачивайся на шум. Это не я.', "Don't turn to the noise. That one isn't me."), 't3': ('Я вижу тебя с другой стороны стекла.', 'I can see you from this side of the glass.'), 't4': ('Ближе. Мне плохо видно твои глаза.', "Closer. I can't quite see your eyes."), 't5': ('Смотри. Не моргай.', "Look at me. Don't blink."), 't6': ('Ты дышишь слишком громко.', 'You breathe too loudly.'), 't7': ('Сколько ты уже здесь? Подумай.', 'How long have you been here? Think.'), 't8': ('Молчишь. Они тоже молчали.', "You're quiet. So were they."), 't9': ('За твоей спиной закрылась дверь. Ты не заметил.', "A door closed behind you. You didn't notice."),
 't10': ('Я знаю, как ты сидишь. Спиной к двери.', 'I know how you sit. With your back to the door.'), 't11': ('Под этим этажом есть ещё один. Там лежишь ты.', 'There is another floor under this one. You are lying in it.'), 't12': ('Открой. Открой. Открой.', 'Open it. Open it. Open it.'), 't13': ('От последнего остались только зубы.', 'Only the teeth were left of the last one.'), 't14': ('Я иду на запах.', 'I follow the smell.'), 't15': ('Лифта нет. Проверь ещё раз.', 'There is no lift. Go and check.'), 't16': ('Слышишь скрип? Это я выпрямляюсь.', 'Hear that creak? That is me standing up.'), 't17': ('Три. Два. Один.', 'Three. Two. One.'), 't18': ('Ты смотришь слишком долго.', 'You have been looking for too long.'),
 'off': ('Экран погас. Я остался.', 'The screen is off. I am not.'), 'far': ('Уходишь. Я запомнил, куда.', 'Leaving. I know which way.'),
@@ -280,8 +281,8 @@ UI.update({  # задания: стройка, инженерия, логика;
  'От мотора до барабана.': 'From motor to drum.',
  'Стрелки: что меняет': 'Arrows show what',
  'каждый вентиль.': 'each valve changes.',
- 'Кнопка меняет себя': 'A button flips itself',
- 'и соседей крестом.': 'and its cross.',
+ 'Тёмный крест: нажми': 'Dark cross: press',
+ 'на его середину.': 'its middle.',
  'Одна банка тяжелее.': 'One jar is heavier.',
  'Взвесь, потом вскрой.': 'Weigh, then open it.',
  'Записки на этаже скажут,': 'Notes on this floor say',
@@ -814,4 +815,22 @@ UI |= {
   'Газета за завтра. На первой странице твоё лицо.': "Tomorrow's paper. Your face is on the front page.",
   'Вентиль кто-то крутит с той стороны.': 'Someone is turning the wheel from the other side.',
   'Люстра упала. Свечи на ней горят, как раньше.': 'The chandelier fell. Its candles burn as before.',
+}
+UI |= {
+  'Он слепой и идёт на звук. Присядь или замри, и он пройдёт мимо.': 'He is blind and follows sound. Crouch or freeze, and he will walk past.',
+  'Он стоит, пока ты на него смотришь. Отходи спиной и не отворачивайся.': 'He stands still while you look at him. Back away and do not turn around.',
+  'Он видит только твой свет. Погаси фонарь и уйди в сторону.': 'He only sees your light. Turn off the flashlight and step aside.',
+  'Он идёт по твоим следам. Сделай круг и перейди свой след: он запутается.': 'He follows your tracks. Walk a loop and cross your own trail: he will get lost.',
+  'Он потерял тебя на слух. Ушёл.': 'He can no longer hear you. He left.',
+  'Ты его переглядел. Ушёл.': 'You outstared him. He left.',
+  'Без света он слепой. Ушёл.': 'Without light he is blind. He left.',
+  'След остыл. Ушёл.': 'The trail went cold. He left.',
+  'Следы пересеклись. Он сейчас запутается.': 'Your tracks crossed. He is about to get lost.',
+  'В каждой главе он охотится по-своему. Послушай, что он скажет первым делом.': 'He hunts differently in every chapter. Listen to the first thing he says.',
+  'Слепой идёт на звук. Брось банку подальше и замри.': 'The blind one follows sound. Throw a can far away and freeze.',
+  'Идёт по следам? Вода смывает их, а круг его путает.': 'Is he on your trail? Water washes it away, and a loop confuses him.',
+  'Выстрел гонит его прочь в любой главе. Патронов мало, не трать зря.': 'A gunshot drives him off in any chapter. Ammo is scarce, so make it count.',
+  'играет встроенная': 'built-in track plays',
+  'Музыка в игре уже есть. Можно поставить свои mp3: игра узнает песню по имени файла. Файлы остаются у тебя в браузере': 'The game already has music. You can add your own mp3 files: the game recognises a song by its file name. The files stay in your browser',
+  'Лифт не поедет, пока он за тобой гонится.': 'The lift will not move while he is chasing you.',
 }

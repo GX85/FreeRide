@@ -15,15 +15,16 @@ const SCENES = {
   charge: [3, 4], closer: [3, 4], lamps: [3, 3], crowd: [3, 3], hunt: [3, 7], emerge: [3, 2], possess: [3, 1],
 };
 const DAY = ['breath', 'follow', 'runner', 'prop', 'statue', 'far', 'words', 'hunt', 'mimic', 'talk'];   // днём на поляне темнотой не напугать
-const WAVES = [[1, 2, 3], [1, 1, 3], [2, 1, 3], [1, 3], [2, 3], [1, 2, 2, 3], [3], [2, 1, 2, 3]];
+// удары идут через волну: после погони одна волна только пугает и копит страх
+const WAVES = [[1, 2, 3], [1, 1, 3], [2, 1, 3], [2, 3], [1, 2, 2, 3], [1, 2, 1, 3]], QUIET = [[1, 2], [2, 1], [1, 1, 2], [2], [1, 2, 2]];
 
 export class Director {
   constructor(G) { this.G = G; this.old = []; this.maps = 0; }
   get pace() { return PACE[this.G.diff?.id] || 1; }
-  build() { this.t = (this.maps ? rnd(12, 24) : 16) * this.pace; this.wave = this.maps ? one(WAVES).slice() : [1, 2, 3]; this.maps++; this.busy = 0; this.now = ''; this.age = 0; this.was = 0; this.askT = 0; this.said = 0; this.wordT = 0; this.lull = 0; this.G.fx.roll = 0; this.G.haunt.eye = null; }
+  build() { this.t = (this.maps ? rnd(12, 24) : 16) * this.pace; this.wave = this.maps ? one(WAVES).slice() : [1, 2, 3]; this.big = 1; this.maps++; this.busy = 0; this.now = ''; this.age = 0; this.was = 0; this.askT = 0; this.said = 0; this.wordT = 0; this.lull = 0; this.G.fx.roll = 0; this.G.haunt.eye = null; }
   // шаг задания или наглый ответ: придёт раньше, но не по секундомеру
   ask(k = .6) { if (this.askT > 0 || this.busy) return; this.askT = 22; this.t *= k; }
-  after(k = 1) { this.t = rnd(30, 46) * this.pace * k; this.wave = one(WAVES).slice(); this.lull = 0; }
+  after(k = 1) { this.t = rnd(38, 58) * this.pace * k; this.big = this.big ? 0 : 1; this.wave = one(this.big ? WAVES : QUIET).slice(); this.lull = 0; }
   tick(dt) {
     const { G } = this, { haunt: H, fear: F, dread: D, tongue: T, hell: E, psyche: P } = G; if (G.peace) return;
     if (H.ev < 5) this.ask(); H.ev = 9; F.cool = F.spawnT = 99; if (!D.after && !D.mum) D.t = 99; T.next = T.bark = 99; E.t = P.t = 99; this.age += dt; this.askT -= dt; this.wordT -= dt;
@@ -252,7 +253,7 @@ export class Director {
   // настоящая погоня: сначала слышно, потом видно
   hunt() {
     const { G } = this, { p } = G, A = G.audio, H = G.haunt, F = G.fear, L = G.level, self = this; let s = null; for (let k = 0; k < 24 && !s; k++) { const q = L.randomSpot(p.x, p.z, 15, 27); if (q && !F.seen(q[0], q[1]) && !L.los(p.x, p.z, q[0], q[1])) s = q; } if (!s) return null;
-    return (function* () { const at = [s[0], 1.6, s[1]]; A.mute(.05, .6); yield rnd(1.4, 2.4); if (self.cut()) return; A.mute(1, .01); A.slam(at, 1.8); A.play('roar1', { at, g: 2, rate: .6, wet: 1, ref: 7, dur: 2.2 }); G.shake(.35); G.panic(.35); yield .5; if (self.cut() || H.st !== 'away' || !G.free) return; H.begin(s[0], s[1]); })();
+    return (function* () { const at = [s[0], 1.6, s[1]]; A.mute(.05, .6); yield rnd(1.4, 2.4); if (self.cut()) return; A.mute(.5, .05); yield* H.hb.omen(s); if (self.cut()) return; A.mute(1, .01); A.slam(at, 1.8); A.play('roar1', { at, g: 2, rate: .6, wet: 1, ref: 7, dur: 2.2 }); G.shake(.35); G.panic(.35); yield .5; if (self.cut() || H.st !== 'away' || !G.free) return; H.begin(s[0], s[1]); })();
   }
   emerge() { const { G } = this, H = G.haunt; if (this.maps > 1 && Math.random() < .7 || H.born || G.level.def.gen === 'dream') return null; const a = G.fear.spotAhead(3.4, 5.6); if (!a || G.level.hit(a[0], a[1], .5) || G.level.floorAt(...a) < -.2 || !G.free) return null; return H.emerge(); }
   possess() { const { G } = this; if (!G.mapN || this.age < 60 || !G.buddy.turn('him')) return null; return (function* () { yield 1; })(); }

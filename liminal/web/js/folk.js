@@ -57,7 +57,7 @@ const printTex = bare => {                  // подошва или босая 
   else { E(64, 74, 36, 58); E(62, 200, 27, 36); g.fillRect(40, 118, 40, 52); g.globalCompositeOperation = 'destination-out'; g.lineWidth = 6; for (let y = 26; y < 128; y += 15) { g.beginPath(); g.moveTo(24, y); g.lineTo(64, y + 8); g.lineTo(104, y); g.stroke(); } for (let y = 178; y < 232; y += 14) g.fillRect(30, y, 66, 6); }
   g.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 150; i++) { g.globalAlpha = Math.random() * .7; E(Math.random() * 128, Math.random() * 256, Math.random() * 7, Math.random() * 5); } const t = new THREE.CanvasTexture(c); t.anisotropy = 8; return t;
 };
-const PM = {}; const printMat = bare => PM[bare] ||= patch(new THREE.MeshStandardMaterial({ alphaMap: printTex(bare), transparent: true, depthWrite: false, color: bare ? 0x050404 : 0x3a0906, emissive: bare ? 0x000000 : 0x7a120a, emissiveIntensity: .22, roughness: .22, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), { macro: 0, nocau: 1 });
+const PM = {}; export const printMat = bare => PM[bare] ||= patch(new THREE.MeshStandardMaterial({ alphaMap: printTex(bare), transparent: true, depthWrite: false, color: bare ? 0x050404 : 0x3a0906, emissive: bare ? 0x000000 : 0x7a120a, emissiveIntensity: .22, roughness: .22, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), { macro: 0, nocau: 1 });
 // ---------- человек ----------
 class Soul {
   constructor(F, kind, x, z, yaw, mode) { const { G } = F; this.F = F; this.G = G; this.kind = kind; this.c = C1[kind]; this.o = person(getPerson(kind)); this.x = x; this.z = z; this.yaw = yaw; this.mode = mode; this.type = 'folk'; this.ph = 0; this.v = 0; this.t = Math.random() * 9; this.hy = 0; this.hx = 0; F.root.add(this.o.root); this.o.root.traverse(m => { if (m.isSkinnedMesh) m.renderOrder = /eyebrow|eyelash/.test(m.name) ? 3 : 0; }); this.place(); }
@@ -181,4 +181,4 @@ export class Folk {
   // строка для заставки этажа и финала
   fates() { const a = this.st, T = { saved: ['жив', 'жива'], dead: ['погиб', 'погибла'], met: ['ждёт', 'ждёт'] }; return Object.keys(NAME).filter(k => a[k]).map(k => `${NAME[k]}: ${T[a[k]][k === 'rita' || k === 'kira' ? 1 : 0]}`).join(', '); }
 }
-function printGeo() { return new THREE.PlaneGeometry(.13, .29).rotateX(-Math.PI / 2); }
+export function printGeo() { return new THREE.PlaneGeometry(.13, .29).rotateX(-Math.PI / 2); }
