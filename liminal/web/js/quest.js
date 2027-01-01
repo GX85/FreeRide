@@ -75,7 +75,7 @@ export class Quest {
   get own() { return this.base - this.done; }        // сколько осталось до починки лифта
   get saved() { return this.pts.filter(o => o.done).map(o => o.i); }
   text() { const { q } = this, f = this.F.text(); if (f) return f; return this.over ? [this.G.havePiece ? 'К лифту. Бегом.' : 'Забрать ' + prize(this.L.def.n), ''] : this.left > 0 ? [q.what, `${this.done} из ${this.n}`] : [q.put || q.what, '']; }
-  targets() { return this.F.targets(this.list()); }
+  targets() { if (this.G.beast?.on) return this.G.beast.left; return this.F.targets(this.list()); }
   list() { if (this.piece) return [this.piece]; if (this.over) return []; if (this.q.kind === 'tvs') return this.G.haunt.tvs.filter(t => t.m < 2 && !t.no).map(t => ({ x: t.x, z: t.z, ox: t.x, oz: t.z, t })); if (this.left > 0) { const a = this.pts.filter(o => !o.done && (!o.fix || this.own <= 0)); return ['find', 'phone'].includes(this.q.kind) ? a.slice(0, 1) : a; } return this.goal ? [this.goal] : []; }
   near(p) {
     if (this.piece && Math.hypot(this.piece.x - p.x, this.piece.z - p.z) < REACH && this.L.los(p.x, p.z, this.piece.x, this.piece.z)) return { t: 'Взять ' + prize(this.L.def.n), f: () => this.take() }; if (this.over) return null; const { q } = this, W = this.G.works; if (q.fix && !W.on) { if (W.early) this.G.board = 0; else { const a = W.near(p); if (a) return a; } } const fo = this.F.near(p); if (fo !== undefined || q.work) return fo || null;

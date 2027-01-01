@@ -833,3 +833,24 @@ UI |= {
   'играет встроенная': 'built-in track plays',
   'Музыка в игре уже есть. Можно поставить свои mp3: игра узнает песню по имени файла. Файлы остаются у тебя в браузере': 'The game already has music. You can add your own mp3 files: the game recognises a song by its file name. The files stay in your browser',
 }
+# режим «Ты монстр»
+UI |= {
+  'Ты монстр: охота на странника': 'You are the monster: hunt the traveller',
+  'Ты монстр. Ночь {}': 'You are the monster. Night {}', 'Ночь {}': 'Night {}',
+  '{}. Сюда спустился странник, {}. Бот видит и слышит по-настоящему и вооружён.': '{}. A traveller came down here: {}. The bot really sees and hears, and carries a gun.',
+  'Доведи до срыва и забери. Не дай уехать на лифте.': 'Drive the traveller to breaking point, then take them. Do not let them reach the lift.',
+  'Пока нервы крепкие, из хватки вырвутся. Сначала пугай: шёпот, темнота, двойник, крик из-за угла. Один и тот же приём подряд пугает слабее. Следы на полу светятся. Три пули, и тебя отбросит.': 'While their nerves hold, they will break your grip. Scare them first: whispers, darkness, a double, a scream from around the corner. Repeating a trick makes it weaker. Footprints glow. Three bullets throw you back.',
+  'Начать охоту': 'Start the hunt', 'Довести до срыва.': 'Break their nerve.', 'Подойти и забрать.': 'Go and take them.', 'Иди по светящимся следам.': 'Follow the glowing footprints.',
+  'Щиты: {} из {}. Патроны: {}': 'Panels: {} of {}. Ammo: {}', 'Починено: {} из {}.': 'Fixed: {} of {}.',
+  '{} больше никуда не поедет. Время охоты {}. Лучшая ночь: {}.': '{} is not going anywhere now. Hunt time {}. Best night: {}.',
+  '{} уже наверху и расскажет про тебя. Время охоты {}. Лучшая ночь: {}.': '{} is already upstairs, telling everyone about you. Hunt time {}. Best night: {}.',
+  'Твой. Навсегда.': 'Yours. Forever.', 'Лифт уехал.': 'The lift is gone.', 'Следующая ночь': 'Next night', 'Ещё раз': 'Try again',
+  'Крик': 'Scream', 'Шёпот': 'Whisper', 'Темнота': 'Darkness', 'Двойник': 'Double', 'Рывок': 'Lunge', 'Исчезнуть': 'Vanish', 'Нюх': 'Scent', 'ЛКМ': 'LMB',
+  'Врасплох! −{}': 'Ambush! −{}', 'Крик −{}': 'Scream −{}', 'Шёпот −{}': 'Whisper −{}', 'Темнота −{}': 'Darkness −{}', 'Двойник −{}': 'Double −{}', 'Хватка −{}': 'Grip −{}', 'Из шкафа −{}': 'Dragged out −{}', 'Лицом к лицу −{}': 'Face to face −{}', 'Встреча −{}': 'Sighting −{}', 'Стук −{}': 'Bang −{}', 'Дверь −{}': 'Door −{}',
+  'спокоен': 'calm', 'спокойна': 'calm', 'настороже': 'on edge', 'напуган': 'scared', 'напугана': 'scared', 'на грани': 'about to break', 'сломлен': 'broken', 'сломлена': 'broken', 'прячется': 'hiding',
+  'Забрать': 'Take', 'Схватить': 'Grab', 'Вытащить из шкафа': 'Drag out of the wardrobe', 'Ударить по шкафу': 'Hit the wardrobe', 'Захлопнуть': 'Slam shut', 'Распахнуть': 'Throw open',
+  'Не вышло. Нервы ещё крепкие, пугай дальше.': 'Not yet. Their nerve still holds, keep scaring.', 'Срыв! Подойди и забери, пока можно.': 'They broke! Go and take them while you can.', 'Снова на ногах. Ломай нервы заново.': 'Back on their feet. Break them again.',
+  'Попадание: {} из 3.': 'Hit: {} of 3.', 'Тебя отбросило. Иди по следам заново.': 'You were thrown back. Pick up the trail again.', 'Тут тесно. Смотри туда, где пусто.': 'Too tight here. Look at an open spot.',
+  'Всё починено. Странник бежит к лифту, перехвати!': 'Everything is fixed. The traveller is running for the lift, cut them off!', 'Смена кончилась. Лифт пришёл сам!': 'The shift is over. The lift came on its own!',
+  'Так. Починить и домой.': 'Right. Fix it and go home.', 'Тихо тут. Слишком.': 'Quiet here. Too quiet.', 'Там кто-то есть!': 'There is someone there!', 'Не подходи!': 'Stay back!', 'Что это такое?!': 'What is that?!', 'Кто здесь?': 'Who is there?', 'Эй? Есть кто?': 'Hey? Anyone?', 'Мне не показалось.': 'I did not imagine that.', 'Никого. Просто нервы.': 'Nobody. Just nerves.', 'Показалось.': 'I imagined it.', 'Свет! Только не свет!': 'The lights! Not the lights!', 'Почему погасло?': 'Why did it go dark?', 'Бежать!': 'Run!', 'Нет, нет, нет!': 'No, no, no!', 'Получи!': 'Take that!', 'Назад!': 'Get back!', 'Патроны кончились.': 'Out of ammo.', 'Ещё один готов.': 'One more done.', 'Работает. Дальше.': 'It works. Next.', 'Тише. Тише.': 'Quiet. Quiet.', 'Их двое?!': 'Two of them?!', 'Оно уже впереди!': 'It is already ahead!', 'Я больше не могу.': 'I cannot take any more.', 'Хочу домой.': 'I want to go home.', 'Лифт! Последний рывок!': 'The lift! One last run!', 'Вставай. Вставай же.': 'Get up. Come on, get up.',
+}

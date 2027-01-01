@@ -59,7 +59,7 @@ const printTex = bare => {                  // подошва или босая 
 };
 const PM = {}; export const printMat = bare => PM[bare] ||= patch(new THREE.MeshStandardMaterial({ alphaMap: printTex(bare), transparent: true, depthWrite: false, color: bare ? 0x050404 : 0x3a0906, emissive: bare ? 0x000000 : 0x7a120a, emissiveIntensity: .22, roughness: .22, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), { macro: 0, nocau: 1 });
 // ---------- человек ----------
-class Soul {
+export class Soul {
   constructor(F, kind, x, z, yaw, mode) { const { G } = F; this.F = F; this.G = G; this.kind = kind; this.c = C1[kind]; this.o = person(getPerson(kind)); this.x = x; this.z = z; this.yaw = yaw; this.mode = mode; this.type = 'folk'; this.ph = 0; this.v = 0; this.t = Math.random() * 9; this.hy = 0; this.hx = 0; F.root.add(this.o.root); this.o.root.traverse(m => { if (m.isSkinnedMesh) m.renderOrder = /eyebrow|eyelash/.test(m.name) ? 3 : 0; }); this.place(); }
   place() { const r = this.o.root; r.position.set(this.x, this.G.level.floorAt(this.x, this.z), this.z); r.rotation.y = this.yaw; }
   get at() { return [this.x, this.G.level.floorAt(this.x, this.z) + (this.mode === 'sit' || this.mode === 'cower' ? .95 : 1.6), this.z]; }
