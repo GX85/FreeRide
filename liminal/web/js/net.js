@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { person, getPerson, loadPerson } from './people.js';
 import { walk } from './models.js';
-import { rng, CS, defFor } from './map.js';
+import { rng, CS, SIZE } from './map.js';
 const $ = id => document.getElementById(id), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), num = (x, a, b, d = 0) => Number.isFinite(+x) ? clamp(+x, a, b) : d, text = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, n);
 const WHO = ['rita', 'pavel', 'kira', 'oleg'], ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', COL = ['#e0b04a', '#6fb3c8', '#c8746f', '#8fbf7a', '#b58fd0', '#d8d2c0'];
 export const LEVELS = [['Уровень 1, начало', 0], ['Уровень 10', 9], ['Уровень 20', 19], ['Уровень 30', 29], ['Уровень 40', 39], ['Лиминал: дома без конца', 1000], ['Ниже дна', 1500]];
@@ -33,10 +33,10 @@ export class Net {
   get boss() { let b = null; for (const a of this.room?.peers() || []) { const q = a.presence || {}; if (q.v !== 1 && !a.sameTab || a.kind === 'agent') continue; const t = num(a.sameTab ? this.jt : q.jt, 0, 1e14, 1e14); if (!b || t < b.t || t === b.t && a.peer < b.p) b = { t, p: a.peer }; } return b?.p; }
   say(t, d = 3) { this.G.say(t, d); }
   async join(code, srv) {
-    const ns = await this.link(); if (!ns) throw { code: 'none' }; await this.leave(); const room = await ns.join('tlt-' + code.toLowerCase()); this.room = room; this.code = code; this.jt = srv ? 1 : Date.now(); this.srv = srv || null; this.lv = null; this.ep = 0; this.on = true; this.nick = text(this.nick, 14) || 'Странник'; this.kind = WHO[Math.random() * 4 | 0];
+    const ns = await this.link(); if (!ns) throw { code: 'none' }; await this.leave(); const room = await ns.join('tlt-' + code.toLowerCase()); this.room = room; this.code = code; this.jt = srv ? 1 : Date.now(); this.srv = srv || null; this.lv = null; this.ep = 0; this.on = true; SIZE.co = 1; this.nick = text(this.nick, 14) || 'Странник'; this.kind = WHO[Math.random() * 4 | 0];
     await room.presence({ v: 1, n: this.nick, k: this.kind, jt: this.jt, ...(srv ? { srv } : {}) }); this.tm = setInterval(() => this.sync(), 90); this.t0 = performance.now();
   }
-  async leave() { clearInterval(this.tm); clearInterval(this.tl); const r = this.room; this.room = null; this.on = false; this.srv = this.lv = null; this.down = 0; this.foe = null; this.code = ''; for (const a of this.av.values()) this.drop(a); this.av.clear(); this.tag?.remove(); this.tag = null; if (this.ns) this.ns.presence({ tl: null }).catch(() => {}); if (r) { try { await r.leave(); } catch { /* уже закрыта */ } } }
+  async leave() { clearInterval(this.tm); clearInterval(this.tl); const r = this.room; this.room = null; this.on = false; SIZE.co = 0; this.srv = this.lv = null; this.down = 0; this.foe = null; this.code = ''; for (const a of this.av.values()) this.drop(a); this.av.clear(); this.tag?.remove(); this.tag = null; if (this.ns) this.ns.presence({ tl: null }).catch(() => {}); if (r) { try { await r.leave(); } catch { /* уже закрыта */ } } }
   put(o) { this.room?.presence(o).catch(() => {}); }
   // ---------- обмен, 11 раз в секунду ----------
   sync() {
@@ -88,7 +88,9 @@ export class Net {
   quest(q) {                                // в компании дел больше
     const x = this.extra; if (!x || !q) return q; if (q.work) { const r = rng(this.lv.seed * 13 + 3), more = ['load', 'wires', 'pipes', 'order', 'lights', 'gears', 'valves'].filter(k => !q.w.includes(k)), w = [...q.w]; for (let i = 0; i < Math.ceil(x / 2) && more.length; i++) w.push(more.splice(r() * more.length | 0, 1)[0]); return { ...q, w, n: w.length }; }
     return ['bring', 'use', 'find', 'code', 'phone', 'order'].includes(q.kind) ? { ...q, n: Math.min(q.kind === 'order' ? 6 : 9, q.n + x) } : q; }
-  seeded(k, f) { if (!this.on || !this.lv) return f(); const o = Math.random; Math.random = rng(this.lv.seed * 101 + k * 7919 + 1); try { return f(); } finally { Math.random = o; } }
+  seeded(k, f) { if (!this.on || !this.lv) return f(); const o = Math.random; Math.random = rng(this.lv.seed * 101 + k * 7919 + 1); this.sd = k; try { return f(); } finally { Math.random = o; this.sd = 0; } }
+  // three.js тратит Math.random на имена объектов, и счёт у телефона и компьютера расходится: перед каждым выбором места начинаем заново
+  re(n) { if (this.sd) Math.random = rng(this.lv.seed * 101 + this.sd * 7919 + n * 31 + 7); }
   // лифт едет, когда все живые внутри
   get inLift() { const s = this.G.level?.start, { p } = this.G; return !!s && !!this.G.havePiece && Math.hypot(p.x - s.x, p.z - s.z) < 2.1; }
   lift() { const { G } = this; if (!G.havePiece) return this.say('Лифт не поедет, пока задание не сделано.', 3); if (G.boss.on) return this.say('Лифт не едет, пока он на сцене. Свети ему в лицо или стреляй!', 3); this.say(`Ждём всех: ${this.ready} из ${this.team.length + 1} в лифте.`, 3); }
@@ -136,4 +138,3 @@ export class Net {
   }
   async try(code, srv) { code = (code || '').toUpperCase(); if (!/^[A-Z0-9]{5}$/.test(code)) { $('nt-w').textContent = 'В коде пять букв и цифр.'; return; } $('nt-w').textContent = 'Захожу...'; this.G.wide?.(); try { await this.join(code, srv); this.view = 'room'; $('nt-w').textContent = ''; this.key = ''; this.draw(); if (!srv) { await new Promise(r => setTimeout(r, 2600)); if (this.room && this.code === code && !this.srv && !this.peers.length) { await this.leave(); this.view = 'home'; $('nt-w').textContent = 'Комнаты с таким кодом нет. Проверь код.'; this.key = ''; this.draw(); } else if (this.room && this.srv && this.peers.length >= this.srv.max) { await this.leave(); this.view = 'home'; $('nt-w').textContent = 'Сервер полный.'; this.key = ''; this.draw(); } } } catch (e) { await this.leave(); $('nt-w').textContent = e?.code === 'not_permitted' || e?.code === 'not_granted' ? 'Этому аккаунту нельзя в общие комнаты. Попроси хозяина открыть тебе доступ.' : e?.code === 'limit_reached' ? 'Комната не принимает новых игроков. Попробуй позже.' : 'Не получилось зайти. Попробуй ещё раз.'; this.view = 'home'; this.key = ''; this.draw(); } }
 }
-export const levelName = n => defFor(n).name;
