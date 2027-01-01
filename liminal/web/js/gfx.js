@@ -40,8 +40,8 @@ export function patch(mat, o = {}) {
   mat.onBeforeCompile = s => {
     Object.assign(s.uniforms, U); s.uniforms.uPT = mat.userData.uPT ||= { value: new THREE.Vector4(o.gloss || 0, o.wall ? 1 : 0, o.floor ? 1 : 0, o.macro ?? 1) };
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-varying vec3 vWp; varying vec3 vWn; uniform vec4 uSq; uniform float uSqA;`)
-      .replace('#include <project_vertex>', `vec4 wp4 = vec4(transformed,1.);
+varying vec3 vWp; varying vec3 vWn; uniform vec4 uSq; uniform float uSqA;${o.wall ? ' varying float vUm;' : ''}`)
+      .replace('#include <project_vertex>', `${o.wall ? 'vUm = uv.x; ' : ''}vec4 wp4 = vec4(transformed,1.);
 #ifdef USE_INSTANCING
  wp4 = instanceMatrix*wp4; vWn = mat3(modelMatrix)*mat3(instanceMatrix)*objectNormal;
 #else
@@ -53,12 +53,12 @@ varying vec3 vWp; varying vec3 vWn; uniform vec4 uSq; uniform float uSqA;`)
  vec4 worldPosition = vec4(vWp,1.);
 #endif`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vWp; varying vec3 vWn; ${LIGHT} uniform vec4 uLine,uPT,uPit; uniform float uTime,uCh,uCau,uReflOn,uAmb,uWaterY; uniform sampler2D uNoise,uRefl; uniform mat4 uReflM; uniform vec4 uDay; uniform vec3 uSunC,uSkyC,uGndC; uniform float uSunSh,uMad,uPom,uGrit;
+varying vec3 vWp; varying vec3 vWn;${o.wall ? ' varying float vUm;' : ''} ${LIGHT} uniform vec4 uLine,uPT,uPit; uniform float uTime,uCh,uCau,uReflOn,uAmb,uWaterY; uniform sampler2D uNoise,uRefl; uniform mat4 uReflM; uniform vec4 uDay; uniform vec3 uSunC,uSkyC,uGndC; uniform float uSunSh,uMad,uPom,uGrit;
 float cau(vec2 p){ float t=uTime*.55; vec2 q=p*.9; float c=0.; for(int i=0;i<3;i++){ q+=vec2(sin(q.y*1.7+t),cos(q.x*1.5-t*1.1))*.55; c+=abs(sin(q.x+t*.7)*cos(q.y-t*.6)); } return pow(max(0.,1.15-c*.75),5.)*1.6; }
 vec3 shaft(vec3 ro, vec3 rd, vec2 c, float r){ // пол исчез, внизу одинаковые этажи
  vec3 inv=1./rd; float tx=((rd.x>0.?c.x+r:c.x-r)-ro.x)*inv.x, tz=((rd.z>0.?c.y+r:c.y-r)-ro.z)*inv.z; float t=min(tx,tz); vec3 p=ro+rd*t; float d=-p.y; float fl=fract(d/3.); float n=floor(d/3.); float strip=smoothstep(.1,.06,abs(fl-.18)); float u=tx<tz?p.z:p.x; float door=step(.35,fract(u*.55))*step(fract(u*.55),.65)*step(.32,fl)*step(fl,.96); vec3 col=vec3(.09,.085,.07)*(1.-door*.75)+vec3(1.,.72,.4)*strip*1.6; return col*exp(-d*.085)*step(.04,abs(fract(u*.55)-.02)); }`)
       .replace('#include <map_fragment>', `${o.pom ? POM(o.pom) + UV('map_fragment') : '#include <map_fragment>'}
-${o.pom ? ' diffuseColor.rgb*=mix(1.,.5+.56*smoothstep(0.,.75,pH),pK);\n' : ''} vec3 wN0 = normalize(vWn); vec2 mp = abs(wN0.y)>.5? vWp.xz : vec2(dot(vWp.xz,vec2(-wN0.z,wN0.x)),vWp.y);
+${o.pom ? ' diffuseColor.rgb*=mix(1.,.5+.56*smoothstep(0.,.75,pH),pK);\n' : ''} vec3 wN0 = normalize(vWn); vec2 mp = abs(wN0.y)>.5? vWp.xz : vec2(${o.wall ? 'vUm' : 'dot(vWp.xz,vec2(-wN0.z,wN0.x))'},vWp.y);
  float mc = texture2D(uNoise,mp*.043).r, mg = texture2D(uNoise,mp*.11+.3).g;
  diffuseColor.rgb *= mix(1., .7+mc*.6, uPT.w);
  float grime = uPT.w*smoothstep(.45,.78,mg)*(abs(wN0.y)>.5?.35:.25+.4*smoothstep(1.,0.,vWp.y)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(.42,.36,.27), grime);
@@ -145,7 +145,7 @@ export class Gfx {
       void main(){ vec3 P=vp(vU); float j=ign(gl_FragCoord.xy+uF*5.588); vec3 W=(uIV*vec4(P,1.)).xyz; vec3 rd=W-uCam; float L=length(rd); rd/=L; float m=min(L,uMax); float st=m/float(STEPS); vec3 s=vec3(0.); float tr=1.;
        for(int i=0;i<STEPS;i++){ float t=(float(i)+j)*st; vec3 p=uCam+rd*t; vec2 luv=p.xz/uLM; vec4 A=texture2D(uA,luv); float bi=texture2D(uB,luv).b; float dk=darkAt(p.xz); float n=.55+.9*texture2D(uNoise,p.xz*.05+vec2(uTime*.006,p.y*.07-uTime*.004)).r; float den=uFog*n; float g=mix(uG.x,.55+.45*sin(uTime*3.2),uAlarm);
         float tot=mix(dot(A,uG),dot(A,vec4(1.))*g,uAlarm)*dk; vec3 li=lampCol()*(tot*(.25+.75*smoothstep(0.,uCh,p.y))+bi*g*dk*.7)*.36;
-        vec3 q=p-uSp; float ql=length(q); float ca=dot(q/ql,uSd); li+=vec3(1.,.86,.66)*uSpP.x*smoothstep(uSpP.y,uSpP.z,ca)*smoothstep(.4,3.,ql)*.34/(1.+ql*ql*.3); s+=tr*li*den*st; tr*=exp(-den*st*.6); }
+        vec3 q=p-uSp; float ql=length(q); float ca=dot(q/ql,uSd); float dn=texture2D(uNoise,p.xz*.21+vec2(p.y*.17+uTime*.011,-uTime*.007)).g; li+=vec3(1.,.88,.7)*uSpP.x*smoothstep(uSpP.y-.03,uSpP.z+.02,ca)*smoothstep(.8,4.5,ql)*(.03+.3*smoothstep(.42,.86,dn))*.42/(1.+ql*ql*.22); s+=tr*li*den*st; tr*=exp(-den*st*.6); }
        #if AO>0
        vec3 N=normalize(cross(dFdx(P),dFdy(P))); float o=0.; float a0=j*6.283; for(int i=0;i<AO;i++){ float f=(float(i)+.5)/float(AO); float a=a0+f*17.; vec2 of=vec2(cos(a),sin(a))*f*.42/max(-P.z,.4)*vec2(uRes.y/uRes.x,1.); vec3 d=vp(vU+of)-P; float l=length(d); o+=max(0.,dot(N,d/l)-.06)*smoothstep(.8,.1,l); } float ao=clamp(1.-o/float(AO)*2.3,0.,1.);
        #else

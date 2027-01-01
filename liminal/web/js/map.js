@@ -3,6 +3,7 @@ import { furnish, kindsFor, KIND, box } from './rooms.js';
 import { DEFS2 } from './floors2.js';
 import { MOB } from './env.js';
 import { coreStage } from './core.js';
+import { SHAPES, ROUND, soften, bent } from './shapes.js';
 export const CS = 0.5;               // размер клетки, м
 export const LT = 2;                 // текселей карты света на клетку
 const M = 36;                        // поле вокруг карты, клеток
@@ -27,19 +28,19 @@ export const DEFS = [
   { name: 'Лифтовая шахта', act: 1, gen: 'halls', w: 230, h: 230, min: 44, ch: 3.4, wall: 'concrete', floor: 'grate', ceil: 'concrete', lamp: 'bulb', col: [1, .62, .34], every: 8, dead: .4, fog: .04, rooms: 3, pit: .55, scatter: { barrel: 20, cabinet: 10 }, line: 'Этажи внизу одинаковые. Все до одного.' },
   { name: 'Отель без окон', act: 2, gen: 'lattice', w: 400, h: 400, step: 30, cw: 6, ch: 2.6, wall: 'wallpaper', floor: 'carpet', ceil: 'acoustic', lamp: 'troffer', col: [1, .8, .5], every: 6, dead: .42, fog: .022, rooms: 4, doors: 1, scatter: { cart: 18, chair: 26, plant: 22, console: 20 }, line: 'Девятьсот дверей. Номер на всех один.' },
   { name: 'Солнечная улица', act: 2, gen: 'dream', dream: 'suburb', hill: 0, homes: 99, w: 360, h: 310, ch: 3, wall: 'siding', floor: 'asphalt', ceil: null, lamp: 'dome', col: [1, .8, .55], every: 9, dead: 0, fog: .003, rooms: 4, scatter: {}, line: 'Шарики надули к вашему приходу. Соседей нет дома.' },
-  { name: 'Банкетный зал', act: 2, gen: 'halls', w: 300, h: 260, min: 80, ch: 7, wall: 'wallpaper', floor: 'carpet', ceil: 'plaster', lamp: 'bulb', col: [1, .74, .42], every: 9, dead: .45, fog: .024, rooms: 3, scatter: { plant: 24, console: 16 }, grid: ['round', 9, 9, .85], line: 'Под одним из столов кто-то сидит.' },
+  { name: 'Банкетный зал', act: 2, gen: 'terrace', w: 340, h: 300, ch: 5, wall: 'wallpaper', floor: 'carpet', ceil: 'plaster', lamp: 'bulb', col: [1, .74, .42], every: 9, dead: .45, fog: .024, rooms: 3, scatter: { plant: 24, console: 16 }, steps: 4, round: 'table', line: 'Под одним из столов кто-то сидит.' },
   { name: 'Парковка', act: 2, gen: 'open', w: 390, h: 300, ch: 2.6, wall: 'concrete', floor: 'asphalt', ceil: 'concrete', lamp: 'tube', col: [.85, 1, .8], every: 8, dead: .22, fog: .02, rooms: 4, columns: 14, grid: ['car', 9, 14, .5], line: 'Одна и та же машина. На каждом месте.' },
-  { name: 'Торговая галерея', act: 2, gen: 'halls', w: 330, h: 270, min: 46, ch: 4.5, wall: 'panel', floor: 'marble', ceil: 'acoustic', lamp: 'troffer', col: [.95, .95, 1], every: 8, dead: .4, fog: .018, rooms: 4, wide: 1, scatter: { mannequin: 60, bench: 16, plant: 20, shelf: 30 }, line: 'Витрины смотрят. Покупателей нет.' },
+  { name: 'Торговая галерея', act: 2, gen: 'terrace', w: 380, h: 330, ch: 5, wall: 'panel', floor: 'marble', ceil: 'acoustic', lamp: 'troffer', col: [.95, .95, 1], every: 8, dead: .4, fog: .018, rooms: 4, wide: 1, scatter: { mannequin: 60, bench: 16, plant: 20, shelf: 30 }, up: 'out', steps: 4, line: 'Витрины смотрят. Покупателей нет.' },
   { name: 'Сорок залов', act: 2, gen: 'halls', w: 300, h: 260, min: 40, ch: 5, wall: 'drape', floor: 'carpet', ceil: 'black', lamp: 'bulb', col: [1, .5, .34], every: 10, dead: .5, fog: .03, rooms: 4, screens: 1, scatter: { console: 10 }, grid: ['seats', 6, 3, .9], line: 'На всех экранах съёмка с вашей камеры.' },
-  { name: 'Бассейны', act: 3, gen: 'halls', w: 400, h: 340, min: 48, ch: 5, wall: 'tile', floor: 'pooltile', ceil: 'tile', lamp: 'troffer', col: [.72, 1, .95], every: 8, dead: .2, fog: .02, rooms: 4, wide: 1, water: .75, scatter: { bench: 24 }, line: 'Вода по пояс. Тёплая, как человек.' },
-  { name: 'Водолечебница', act: 3, gen: 'halls', w: 260, h: 230, min: 28, ch: 3, wall: 'tile', floor: 'pooltile', ceil: 'plaster', lamp: 'tube', col: [.82, 1, .9], every: 7, dead: .35, fog: .035, rooms: 4, water: .3, scatter: { tub: 40, bench: 14, gurney: 10, cabinet: 12 }, line: 'Ванны набираются. Одна за другой, следом за вами.' },
+  { name: 'Бассейны', act: 3, gen: 'isles', w: 400, h: 360, ch: 6, wall: 'tile', floor: 'pooltile', ceil: 'tile', lamp: 'troffer', col: [.72, 1, .95], every: 8, dead: .2, fog: .02, rooms: 4, wide: 1, scatter: { bench: 24 }, lake: 1, cw: 9, line: 'Вода по пояс. Тёплая, как человек.' },
+  { name: 'Водолечебница', act: 3, gen: 'domes', w: 360, h: 320, ch: 5, wall: 'tile', floor: 'pooltile', ceil: 'plaster', lamp: 'tube', col: [.82, 1, .9], every: 7, dead: .35, fog: .035, rooms: 4, water: .5, scatter: { tub: 40, bench: 14, gurney: 10, cabinet: 12 }, line: 'Ванны набираются. Одна за другой, следом за вами.' },
   { name: 'Под Юпитером', act: 3, gen: 'dream', dream: 'planet', hill: 2.2, homes: 4, w: 340, h: 320, ch: 3, wall: 'siding', floor: 'path', ceil: null, lamp: 'dome', col: [1, .8, .55], every: 9, dead: 0, fog: .003, rooms: 4, scatter: {}, line: 'Небо нарисовано. Юпитер настоящий. Он ближе, чем вчера.' },
-  { name: 'Коллектор', act: 3, gen: 'lattice', w: 400, h: 260, step: 36, cw: 10, ch: 3.6, wall: 'concrete', floor: 'concrete', ceil: 'concrete', lamp: 'bulb', col: [1, .7, .4], every: 11, dead: .5, fog: .045, rooms: 4, flood: 1, scatter: { barrel: 26, pipe: 40 }, line: 'Течение тянет к краю. Не слушайте его.' },
+  { name: 'Коллектор', act: 3, gen: 'worm', w: 360, h: 320, cw: 10, ch: 3.6, wall: 'concrete', floor: 'concrete', ceil: 'concrete', lamp: 'bulb', col: [1, .7, .4], every: 11, dead: .5, fog: .045, rooms: 4, flood: 1, scatter: { barrel: 26, pipe: 40 }, water: .4, line: 'Течение тянет к краю. Не слушайте его.' },
   { name: 'Аквапарк', act: 3, gen: 'halls', w: 360, h: 300, min: 78, ch: 9, wall: 'tile', floor: 'pooltile', ceil: 'panel', lamp: 'troffer', col: [.8, 1, 1], every: 11, dead: .35, fog: .022, rooms: 4, wide: 1, water: .85, scatter: { bench: 24, plant: 16 }, grid: ['slide', 26, 26, .6], line: 'Горки выходят не туда, куда входят.' },
   { name: 'Насосная', act: 3, gen: 'halls', w: 250, h: 250, min: 46, ch: 6, wall: 'concrete', floor: 'grate', ceil: 'concrete', lamp: 'bulb', col: [1, .66, .36], every: 10, dead: .45, fog: .04, rooms: 4, pit: .7, scatter: { pump: 30, barrel: 18, pipe: 30 }, line: 'Воду откачали. Лучше бы не откачивали.' },
   { name: 'Лаборатория', act: 4, gen: 'lattice', w: 320, h: 270, step: 28, cw: 6, ch: 2.8, wall: 'panel', floor: 'lino', ceil: 'acoustic', lamp: 'troffer', col: [.92, .98, 1], every: 5, dead: .3, fog: .012, rooms: 4, doors: 1, scatter: { gurney: 14, desk: 26, cabinet: 26 }, line: 'Они изучали этаж ниже. Он уже был построен.' },
   { name: 'Архив', act: 4, gen: 'halls', w: 330, h: 270, min: 70, ch: 5, wall: 'concrete', floor: 'concrete', ceil: 'concrete', lamp: 'bulb', col: [1, .82, .55], every: 9, dead: .45, fog: .028, rooms: 4, scatter: { desk: 20 }, grid: ['rack', 7, 5, .85], line: 'На вас есть папка. Толстая.' },
-  { name: 'Метро «Типовая»', act: 4, gen: 'halls', w: 420, h: 220, min: 60, ch: 5.5, wall: 'marble', floor: 'marble', ceil: 'plaster', lamp: 'troffer', col: [1, .94, .8], every: 7, dead: .16, fog: .016, rooms: 4, wide: 1, columns: 12, scatter: { bench: 44, console: 10 }, line: 'Следующая станция «Типовая». И следующая тоже.' },
+  { name: 'Метро «Типовая»', act: 4, gen: 'ring', w: 420, h: 400, ch: 4.5, wall: 'marble', floor: 'marble', ceil: 'plaster', lamp: 'troffer', col: [1, .94, .8], every: 7, dead: .16, fog: .016, rooms: 4, wide: 1, columns: 12, scatter: { bench: 44, console: 10 }, cw: 14, band: 20, core0: 58, line: 'Следующая станция «Типовая». И следующая тоже.' },
   { name: 'Чёрная дверь', act: 4, gen: 'dream', dream: 'door', hill: .35, homes: 0, w: 340, h: 340, ch: 3, wall: 'siding', floor: 'path', ceil: null, lamp: 'dome', col: [1, .8, .55], every: 9, dead: 0, fog: .003, rooms: 5, scatter: {}, line: 'Поле ровное. Двери чёрные. Куда выходят, туда и входят.' },
   { name: 'Микрорайон', act: 4, gen: 'blocks', w: 440, h: 420, ch: 26, wall: 'facade', floor: 'asphalt', ceil: 'concrete', lamp: 'post', col: [1, .7, .42], every: 14, dead: .4, fog: .022, rooms: 5, scatter: { bench: 40, car: 26 }, line: 'Вместо неба бетон. В тёмных окнах кто-то стоит.' },
   { name: 'Эталон', act: 4, gen: 'lattice', w: 440, h: 440, step: 22, cw: 6, ch: 2.7, wall: 'plaster', floor: 'white', ceil: 'white', lamp: 'troffer', col: [1, 1, 1], every: 4.5, dead: .06, fog: .008, rooms: 5, doors: 1, scatter: {}, line: '6000 × 3000 × 2700. Расхождений нет.' },
@@ -78,13 +79,28 @@ export const DREAMCORE = [
   CD('eyes', 'Небо с глазами', 'house', 2.4, 5, 'Они добрые. Они просто смотрят.'),
   { ...CH1, core: 'mall', name: 'Торговый центр, 1996', w: 300, h: 260, min: 52, ch: 5.6, wall: 'white', floor: 'candy', ceil: 'white', every: 7, wide: 1, col: [1, .95, 1], hue: { w: [1.35, .72, 1.12], c: [1.1, 1.05, 1.25] }, scatter: { bench: 24, plant: 40 }, line: 'Фонтан выключили в 1998. Музыку забыли.' },
 ];
+// Глава «Ниже дна»: десять уровней под последним этажом, у каждого своя форма. Номера с NIZ, сохранения кампании не сдвигаются.
+export const NIZ = 1500; const NZ = { act: 4, lim: 1, niz: 1, dead: .3, fog: .022, rooms: 4, scatter: {} };
+export const BELOW = [
+  { ...NZ, name: 'Стадион', gen: 'terrace', w: 420, h: 360, up: 'out', steps: 8, rise: 1.28, round: 'seats', ch: 12, wall: 'concrete', floor: 'concrete', ceil: 'black', lamp: 'troffer', col: [.82, .92, 1], every: 11, scatter: { bench: 20, barrel: 20, 'one:metal_trash_can': 20 }, line: 'Трибуны полные. Матч закончился давно.' },
+  { ...NZ, name: 'Планетарий', gen: 'domes', w: 400, h: 380, ch: 11, low: 2.7, count: 90, wall: 'black', floor: 'carpet', ceil: 'black', lamp: 'bulb', col: [.62, .7, 1], every: 10, scatter: { console: 20, chair: 40, 'one:ArmChair_01': 20 }, line: 'Звёзды двигаются, только когда моргаешь.' },
+  { ...NZ, name: 'Кольцевая', gen: 'ring', w: 440, h: 420, cw: 20, band: 24, core0: 70, ch: 5, wall: 'tile', floor: 'concrete', ceil: 'concrete', lamp: 'tube', col: [1, .8, .5], every: 11, scatter: { car: 22, cart: 14, barrel: 20 }, line: 'Съезда нет. Ты уже проезжал этот знак.' },
+  { ...NZ, name: 'Водохранилище', gen: 'isles', lake: 1, w: 420, h: 380, cw: 8, ch: 13, count: 60, wall: 'concrete', floor: 'concrete', ceil: 'concrete', lamp: 'bulb', col: [1, .78, .5], every: 12, fog: .03, scatter: { barrel: 30, pump: 16 }, line: 'Вода стоит сто лет. Внизу кто-то ходит.' },
+  { ...NZ, name: 'Раковина', gen: 'spiral', w: 440, h: 440, cw: 9, thick: 3, core0: 40, holes: 22, ch: 3.4, wall: 'white', floor: 'lino', ceil: 'white', lamp: 'tube', col: [.9, 1, .96], every: 8, scatter: { chair: 30, gurney: 16, plant: 20 }, line: 'Коридор один. Он закручивается внутрь.' },
+  { ...NZ, name: 'Дворы-колодцы', gen: 'court', w: 380, h: 340, min: 52, cw: 8, ch: 3, wall: 'plaster', floor: 'concrete', ceil: 'plaster', lamp: 'bulb', col: [1, .74, .44], every: 8, yard: ['tree', 'tree', '#swingset', '#sandbox', 'bench', '#climb'], scatter: { bench: 20, 'one:metal_trash_can': 24, plant: 16 }, line: 'Небо размером с форточку. В нём темно.' },
+  { ...NZ, name: 'Кишечник', gen: 'worm', w: 380, h: 350, cw: 12, count: 60, water: .25, ch: 5, wall: 'drape', floor: 'carpet', ceil: 'black', lamp: 'bulb', col: [1, .34, .22], every: 10, fog: .034, scatter: { 'one:ArmChair_01': 20, console: 16 }, line: 'Стены тёплые. Они сжимаются на вдохе.' },
+  { ...NZ, name: 'Гора дверей', gen: 'terrace', w: 380, h: 360, steps: 8, rise: 1.28, round: 'console', ch: 13, wall: 'wallpaper', floor: 'carpet', ceil: 'plaster', lamp: 'bulb', col: [1, .7, .4], every: 9, doors: 1, scatter: { plant: 24, 'one:vintage_grandfather_clock_01': 14 }, line: 'Наверху горит свет. Там тебя ждут.' },
+  { ...NZ, name: 'Склад над пустотой', gen: 'isles', w: 420, h: 390, cw: 7, ch: 15, count: 70, wall: 'concrete', floor: 'grate', ceil: 'black', lamp: 'troffer', col: [1, .9, .7], every: 10, scatter: { rack: 40, barrel: 20, cart: 20 }, line: 'Упавшие ящики до сих пор летят.' },
+  { ...NZ, name: 'Собор', gen: 'domes', w: 420, h: 400, ch: 15, low: 4, count: 70, pit: .18, wall: 'marble', floor: 'marble', ceil: 'plaster', lamp: 'bulb', col: [1, .62, .34], every: 10, wide: 1, scatter: { bench: 50, statue: 30 }, line: 'Молятся не тебе. Тобой.' },
+];
 // Карты больше: стороны растут, мебель и дома добавляются по площади.
-const BIG = { lattice: 2.4, halls: 2.35, park: 2.3, open: 2.35, blocks: 2.2, dream: 2.3, maze: 1.9, nest: 2.1, train: 2.1, cells: 2.1, caves: 2.2, bridge: 2.1 };
-for (const d of [...DEFS, ...LIMINAL, ...DREAMCORE]) { const k = Math.min(BIG[d.gen], (MOB ? 720 : 960) / Math.max(d.w, d.h)); d.w = Math.round(d.w * k); d.h = Math.round(d.h * k); d.rooms += 3; if (d.gen !== 'dream') d.dead = Math.min(.66, d.dead + .14); for (const s in d.scatter) d.scatter[s] = Math.round(d.scatter[s] * k * k); if (d.homes && d.homes < 90) d.homes = Math.round(d.homes * k * k); }
+const BIG = { lattice: 2.4, halls: 2.35, park: 2.3, open: 2.35, blocks: 2.2, dream: 2.3, maze: 1.9, nest: 2.1, train: 2.1, cells: 2.1, caves: 2.2, bridge: 2.1, ring: 1.75, terrace: 1.55, court: 1.9, isles: 1.9, worm: 2.2, spiral: 1.45, domes: 2 };
+for (const d of [...DEFS, ...LIMINAL, ...DREAMCORE, ...BELOW]) { const k = Math.min(BIG[d.gen], (MOB ? 720 : 960) / Math.max(d.w, d.h)); d.w = Math.round(d.w * k); d.h = Math.round(d.h * k); d.rooms += 3; if (d.gen !== 'dream') d.dead = Math.min(.66, d.dead + .14); for (const s in d.scatter) d.scatter[s] = Math.round(d.scatter[s] * k * k); if (d.homes && d.homes < 90) d.homes = Math.round(d.homes * k * k); }
 // номер уровня, как его видит игрок: в каждом режиме счёт с единицы
-export const lvl = n => 'Уровень ' + ((n >= CORE ? n - CORE : n >= LIM ? n - LIM : n) + 1);
+export const lvl = n => 'Уровень ' + ((n >= CORE ? n - CORE : n >= NIZ ? n - NIZ : n >= LIM ? n - LIM : n) + 1);
 export function defFor(n) {            // после последней карты спуск не кончается
   if (n >= CORE) { const k = n - CORE, d = DREAMCORE[k % DREAMCORE.length]; return { ...d, n }; }
+  if (n >= NIZ) return { ...BELOW[(n - NIZ) % BELOW.length], n };
   if (n >= LIM) { const k = n - LIM; return { ...LIMINAL[k % LIMINAL.length], n, name: LIMINAL[k % LIMINAL.length].name + (k >= LIMINAL.length ? `, ${Math.floor(k / LIMINAL.length) + 1}` : '') }; }
   const N = DEFS.length, base = DEFS[n % N], loop = Math.floor(n / N);
   if (!loop) return { ...base, n };
@@ -97,16 +113,17 @@ export const HOME = [[.92, .55, .62], [.52, .70, .88], [.95, .84, .52], [.60, .8
 const GONE = { elements: new Array(16).fill(0), isMatrix4: true, toArray(a, o = 0) { for (let i = 0; i < 16; i++) a[o + i] = 0; return a; } };
 export class Level {
   constructor(def, seed) {
-    this.def = def; this.lat = def.gen === 'lattice' || def.gen === 'nest'; this.tight = ['maze', 'train', 'cells', 'caves', 'bridge'].includes(def.gen); this.r = rng(seed * 7919 + def.n * 104729 + 17);
+    this.def = def; this.lat = def.gen === 'lattice' || def.gen === 'nest'; this.tight = ['maze', 'train', 'cells', 'caves', 'bridge', 'worm', 'spiral', 'isles', 'domes'].includes(def.gen); this.r = rng(seed * 7919 + def.n * 104729 + 17);
     const W = this.W = def.w + M * 2, H = this.H = def.h + M * 2, n = W * H;
     this.open = new Uint8Array(n); this.zone = new Uint8Array(n); this.blk = new Uint8Array(n);
     this.fy = new Float32Array(n); this.cy = new Float32Array(n).fill(def.ch);
     this.lamps = []; this.props = []; this.doors = []; this.rooms = []; this.leaves = []; this.stubs = []; this.screens = []; this.swing = []; this.side = []; this.gates = []; this.shut = new Uint8Array(n);
     this.hasWater = false; this.waterY = -.14;
-    ({ lattice: () => this.lattice(), halls: () => this.halls(), open: () => this.openField(), park: () => this.park(), blocks: () => this.blocks(), dream: () => this.dream(), maze: () => this.maze(), nest: () => this.nest(), train: () => this.train(), cells: () => this.cells(), caves: () => this.caves(), bridge: () => this.bridge() })[def.gen]();
+    ({ lattice: () => this.lattice(), halls: () => this.halls(), open: () => this.openField(), park: () => this.park(), blocks: () => this.blocks(), dream: () => this.dream(), maze: () => this.maze(), nest: () => this.nest(), train: () => this.train(), cells: () => this.cells(), caves: () => this.caves(), bridge: () => this.bridge() })[def.gen]?.() ?? SHAPES[def.gen]?.(this);
     this.connect();
     this.placeStart(); this.placeRooms(); this.connect(); this.border(); this.sideRooms(); this.scatter(); if (def.gen === 'dream') this.dreamStage(); else if (def.core) coreStage(this, k => { for (let n = 300; n--;) { const x = this.r.int(M + 3, W - M - 3), z = this.r.int(M + 3, H - M - 3); if (Math.hypot(x * CS - this.start.x, z * CS - this.start.z) > 7 && this.area(x - k, z - k, x + k, z + k, (a, b) => this.isOpen(a, b) && this.zone[this.i(a, b)] === 0 && !this.blk[this.i(a, b)] && this.fy[this.i(a, b)] > -.1)) return [(x + .5) * CS, (z + .5) * CS]; } }); this.placeDoors();
     this.line = { x0: (M - LINE) * CS, z0: (M - LINE) * CS, x1: (W - M + LINE) * CS, z1: (H - M + LINE) * CS };
+    if (ROUND.has(def.gen)) soften(this);
     this.buildNav();
   }
   i(x, z) { return z * this.W + x; }
@@ -418,8 +435,9 @@ export class Level {
         const X = (x + .5) * CS, Z = (z + .5) * CS; this.props.push({ p, x: X, z: Z, r: rot ?? (p === 'rack' || p === 'sheet' ? (i % 7 === 0 ? Math.PI / 2 : 0) : r() * 6.28), s: p === 'tree' ? .8 + r() * .7 : 1 }); if (p === 'case') for (const y of [.12, .55, .98, 1.42]) if (r() < .85) this.props.push({ p: '#books', x: X, z: Z, y, r: rot ?? 0, s: .92 }); scan(p) ? this.solid(p, X, Z, this.props.at(-1).r) : this.block(X, Z, RAD[p] || 0);
       }
     }
+    if (d.yard) for (const [x0, z0, x1, z1] of this.yards2 || []) { const N = [...d.yard].sort(() => r() - .5), got = []; for (const p of N.slice(0, 2 + r.int(0, 3))) for (let k = 0; k < 30; k++) { const x = r.int(x0 + 5, x1 - 5), z = r.int(z0 + 5, z1 - 5); if (got.some(g => Math.hypot(g[0] - x, g[1] - z) < 10) || !clear(x * CS, z * CS, 5) || !this.area(x - 4, z - 4, x + 4, z + 4, (a, b) => this.isOpen(a, b) && !this.blk[this.i(a, b)] && this.zone[this.i(a, b)] !== 1)) continue; const o = { p, x: x * CS, z: z * CS, r: r() * 6.28, s: 1 }; got.push([x, z]); this.props.push(o); this.solid(p, o.x, o.z, o.r); break; } }
     for (const [p, n] of Object.entries({ ward: 22, ...d.scatter })) for (let k = 0, c = 0; k < n * 60 && c < n; k++) {
-      const x = r.int(M + 1, this.W - M - 2), z = r.int(M + 1, this.H - M - 2), i = this.i(x, z); if (!this.open[i] || this.blk[i] || this.zone[i] === 1 || this.zone[i] === 3 || this.fy[i] < -.01) continue;
+      const x = r.int(M + 1, this.W - M - 2), z = r.int(M + 1, this.H - M - 2), i = this.i(x, z); if (!this.open[i] || this.blk[i] || this.zone[i] === 1 || this.zone[i] === 3 || this.fy[i] < -.01 || (this.fy[i] > .01 && this.fy[i] % 1.28 > .01)) continue;
       const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => !this.isOpen(x + a, z + b)); if (nb.length !== 1) continue; const [a, b] = nb[0];
       if (!this.isOpen(x + b, z + a) || !this.isOpen(x - b, z - a) || this.isOpen(x + a + b, z + b + a) || this.isOpen(x + a - b, z + b - a) || !this.isOpen(x - a * 5, z - b * 5)) continue;
       const rad = RAD[p] ?? (scan(p) ? Math.max(.1, (box(p.replace('one:', ''))[5] - box(p.replace('one:', ''))[2]) / 2) : .3), off = .27 - Math.max(.05, rad), X = (x + .5) * CS + a * off, Z = (z + .5) * CS + b * off; if (!clear(X, Z, 2.5)) continue;
@@ -458,7 +476,7 @@ export class Level {
       if (d.dream === 'suburb') for (let z = M + 32; z < M + d.h - 20; z += 78) for (let x = M + 4; x < M + d.w - 20; x += 27) { home(x + r.int(0, 3), z - 26 + r.int(0, 2), 1); home(x + r.int(0, 3), z + 26 - r.int(0, 2), -1); }
       else for (let k = 0; k < 900 && this.homes.length < d.homes; k++) home(r.int(M + 8, this.W - M - 26), r.int(M + 8, this.H - M - 24), r() < .5 ? 1 : -1);
     }
-    if (['halls', 'open', 'caves', 'cells', 'maze', 'train'].includes(d.gen)) for (let k = 0, n = 0; k < 6500 && n < 60; k++) {
+    if (['halls', 'open', 'caves', 'cells', 'maze', 'train', 'ring', 'terrace', 'court'].includes(d.gen)) for (let k = 0, n = 0; k < 6500 && n < 60; k++) {
       const w = r.int(8, 12), h = r.int(8, 11), x = r.int(M + 8, this.W - M - w - 9), z = r.int(M + 8, this.H - M - h - 9); let c0 = 0; if (Math.hypot(x * CS - this.start.x, z * CS - this.start.z) < 14 || this.rooms.some(o => Math.hypot(o.ox - x * CS, o.oz - z * CS) < 10) || !(d.columns ? this.area(x - 4, z - 4, x + w + 3, z + h + 3, (X, Z) => hallOk(X, Z) || (!this.isOpen(X, Z) && c0++ < 14)) : this.area(x - 5, z - 5, x + w + 4, z + h + 4, hallOk))) continue;
       const hold = []; for (let Z = z - 1; Z <= z + h; Z++) for (let X = x - 1; X <= x + w; X++) { const i = this.i(X, Z); hold.push([i, this.open[i]]); this.open[i] = 0; }
       if (make(x, z, x + w - 1, z + h - 1, [[1, 0], [-1, 0], [0, 1], [0, -1]])) { n++; this.lamps = this.lamps.filter(l => !(l.kind !== 'dome' && l.x > (x - 1) * CS && l.x < (x + w + 1) * CS && l.z > (z - 1) * CS && l.z < (z + h + 1) * CS)); } else for (const [i, v] of hold) this.open[i] = v;
@@ -551,6 +569,7 @@ export class Level {
         A[o + l.g] += I; B[o] += I * dx / len; B[o + 1] += I * dz / len;
       }
     }
+    { let s = 0, c = 0; for (let z = 1; z < H - 1; z += 2) for (let x = 1; x < W - 1; x += 2) { const i = z * W + x; if (!open[i] || (this.walk && !this.walk[i]) || this.fy[i] < -1) continue; const o = (z * LT * w + x * LT) * 4; s += Math.min(2, A[o] + A[o + 1] + A[o + 2] + A[o + 3]); c++; } const k = Math.max(1, Math.min(3.4, (this.def.lit || .3) / Math.max(.02, s / Math.max(1, c)))); this.gain = k; if (k > 1) for (let i = 0; i < A.length; i++) { A[i] *= k; B[i] *= k; } }
     const cell = new Float32Array(W * H); let sum = 0, cnt = 0;
     for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) if (open[z * W + x]) { const o = ((z * LT) * w + x * LT) * 4, t = A[o] + A[o + 1] + A[o + 2] + A[o + 3]; cell[z * W + x] = t; sum += t; cnt++; }
     this.meanLight = sum / Math.max(1, cnt);

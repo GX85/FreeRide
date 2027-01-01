@@ -1,4 +1,5 @@
 // ERROR 201: телевизоры с его лицом, взгляд, сирена, охота, скример.
+import { bent } from './shapes.js';
 import * as THREE from 'three';
 import { Faceless } from './faceless.js';
 import { Geo } from './geo.js';
@@ -31,7 +32,7 @@ export const LINES = {
   n1: 'Неверно.', n2: 'Положи на место.',
 };
 export function wallSpot(L, x, z, a, b, tries = 40) {      // место у ровной стены без дверей и мебели
-  for (let k = 0; k < tries; k++) { const s = L.randomSpot(x, z, a, b); if (!s || L.floorAt(...s) < -.1) continue; const o = Math.random() * 4 | 0; for (let i = 0; i < 4; i++) { const [dx, dz] = [[1, 0], [0, 1], [-1, 0], [0, -1]][(i + o) % 4], d = L.ray(s[0], s[1], dx, dz, 5); if (d > 4.6 || d < .9) continue; const e = q => L.ray(s[0] + dz * q, s[1] + dx * q, dx, dz, 6); if (Math.abs(e(.6) - d) > .09 || Math.abs(e(-.6) - d) > .09) continue; const X = s[0] + dx * d, Z = s[1] + dz * d, bad = (q, r) => Math.abs(q.x - X) < r && Math.abs(q.z - Z) < r; if (L.doors.some(q => bad(q, 1.3)) || L.swing.some(q => bad(q, 1.5)) || L.push(X, Z, .55) || L.props.some(q => bad(q, .95)) || L.edgeDist(X, Z) < 8) continue; return { x: X, z: Z, dx, dz }; } } return null;
+  for (let k = 0; k < tries; k++) { const s = L.randomSpot(x, z, a, b); if (!s || L.floorAt(...s) < -.1) continue; const o = Math.random() * 4 | 0; for (let i = 0; i < 4; i++) { const [dx, dz] = [[1, 0], [0, 1], [-1, 0], [0, -1]][(i + o) % 4], d = L.ray(s[0], s[1], dx, dz, 5); if (d > 4.6 || d < .9) continue; const e = q => L.ray(s[0] + dz * q, s[1] + dx * q, dx, dz, 6); if (Math.abs(e(.6) - d) > .09 || Math.abs(e(-.6) - d) > .09) continue; const X = s[0] + dx * d, Z = s[1] + dz * d, bad = (q, r) => Math.abs(q.x - X) < r && Math.abs(q.z - Z) < r; if (L.doors.some(q => bad(q, 1.3)) || L.swing.some(q => bad(q, 1.5)) || L.push(X, Z, .55) || L.props.some(q => bad(q, .95)) || L.edgeDist(X, Z) < 8 || (L.warp && bent(L, X, Z))) continue; return { x: X, z: Z, dx, dz }; } } return null;
 }
 let nest; function nestGeo() {            // чёрные провода расползаются от экрана по стене
   if (nest) return nest; const g = new Geo(), r = rng(5); for (let i = 0; i < 74; i++) { let a = r() * 6.28, x = Math.cos(a) * .12, y = Math.sin(a) * .1; const n = 5 + (r() * 6 | 0), P = [V(x, y, .05)], w = .004 + r() * .009; for (let k = 0; k < n; k++) { a += (r() - .5) * 1.1; const l = .09 + r() * .2; x += Math.cos(a) * l * 1.15; y += Math.sin(a) * l * .8 - .015; P.push(V(x, Math.max(-.72, y), .008 + r() * .03)); } g.tube(P, t => w * (1 - t * .75), 18, 4); } for (let i = 0; i < 22; i++) { const x = (r() - .5) * 1.1, y = r() * .5; g.tube([V(x, y, .02), V(x + r() * .08, y - .3, .06), V(x + r() * .1 - .05, y - .5 - r() * .3, .05)], t => .006 * (1 - t * .6), 10, 4); } return nest = g.geo();

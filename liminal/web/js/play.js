@@ -74,7 +74,7 @@ export class Toys {
   // ---------- находки ----------
   loot(o) {
     const { G } = this, q = Math.random(), p = at(o); G.audio.play(/cabinet|Cabinet|Commode|drawer|night|desk/.test(o.n) ? 'drawer' : 'pick', { at: p, g: 1 }); G.audio.play('scratch', { at: p, g: .5, dur: .45 }); G.fear.noise(o.x, o.z, 6);
-    if (o.n !== '#sink' && Math.random() < .3) G.give('ammo'); else if (q < .21) G.give('bat'); else if (q < .3) G.give('tape'); else if (q < .4) G.give('heal'); else if (q < .57 && !this.held) this.take(pick(CANS)); else if (q < .7) G.give('note'); else if (q < .79) { G.fear.rat(o.x, o.z); G.audio.play('scream3', { at: p, g: .35, rate: 2.6, dur: .4 }); G.shake(.35); G.panic(.3); } else if (q < .87) { G.say(pick(['Там чьи-то волосы.', 'Зубы. Детские. Много.', 'Мой пропуск. Я его не терял.']), 2.8); G.panic(.15); } else G.say('Пусто.', 1.4);
+    if (o.n !== '#sink' && Math.random() < .22) G.give('part'); else if (o.n !== '#sink' && Math.random() < .3) G.give('ammo'); else if (q < .21) G.give('bat'); else if (q < .3) G.give('tape'); else if (q < .4) G.give('heal'); else if (q < .57 && !this.held) this.take(pick(CANS)); else if (q < .7) G.give('note'); else if (q < .79) { G.fear.rat(o.x, o.z); G.audio.play('scream3', { at: p, g: .35, rate: 2.6, dur: .4 }); G.shake(.35); G.panic(.3); } else if (q < .87) { G.say(pick(['Там чьи-то волосы.', 'Зубы. Детские. Много.', 'Мой пропуск. Я его не терял.']), 2.8); G.panic(.15); } else G.say('Пусто.', 1.4);
   }
   take(n, o) {
     const { G } = this; if (this.held) this.drop(); if (o) { o.dead = 1; if (o.o) o.o.visible = false; else for (const [m, i] of o.im) { m.setMatrixAt(i, ZERO); m.instanceMatrix.needsUpdate = true; } }
