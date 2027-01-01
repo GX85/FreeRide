@@ -2661,5 +2661,6 @@ export default {
 "Собрать все 50 страниц дневника":"Collect all 50 diary pages",
 "Его почерк":"His handwriting",
 "Собрать все 26 его записок":"Collect all 26 of his notes",
-"страница":"page"
+"страница":"page",
+"Идти: WASD, бежать: Shift. E: взять, открыть, спрятаться. Левая кнопка мыши или X: стрелять, а с вещью в руках кинуть. 1, 2, 3: ответить ему. T: телепорт. K: навыки. J: дневник. Tab: карта. F: фонарь. C: присесть. Q: приём роли. R: дальномер. U: убрать всё с экрана. V: позвать напарника.":"Move: WASD, run: Shift. E: take, open, hide. Left mouse button or X: shoot, or throw what you hold. 1, 2, 3: answer him. T: teleport. K: skills. J: diary. Tab: map. F: flashlight. C: crouch. Q: role ability. R: range meter. U: clear the screen. V: call a teammate."
 };

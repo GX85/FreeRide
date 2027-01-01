@@ -7,7 +7,8 @@ import { wallSpot } from './haunt.js';
 import { PAGE, KINDS, kindOf } from './pages.js';
 import { person, getPerson } from './people.js';
 import { lang } from './i18n.js';
-export const SHEETPROPS = ['cardboard_box_01', 'russian_food_cans_01', 'throw_pillows_01', 'vintage_suitcase'];
+const RELIC = [['painted_wooden_chair_01', 'wooden_bucket_01'], ['rubber_boots', 'vintage_crutches_01'], ['standing_picture_frame_01', 'tea_set_01']];   // у каждого уровня свой набор чужих вещей
+export const sheetProps = n => ['cardboard_box_01', 'russian_food_cans_01', 'trashbag', 'vintage_suitcase', ...RELIC[n % RELIC.length]];
 const rnd = (a, b) => a + Math.random() * (b - a), TALL = .34;
 let paper; const load = () => paper ||= texture('tex/page.webp').then(t => { t.colorSpace = THREE.SRGBColorSpace; return t; });
 // лист: чуть загнут, строки написаны от руки
@@ -19,14 +20,17 @@ function ink(img, n) {
 }
 // зарубки на стене: попытки по пять штук
 function tally(n) { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d'); g.lineCap = 'round'; g.strokeStyle = 'rgba(14,11,9,.9)'; for (let i = 0, X = 20, Y = 24; i < n; i++) { const k = i % 5; g.lineWidth = rnd(2.4, 4.2); g.beginPath(); if (k < 4) { g.moveTo(X + k * 10 + rnd(-2, 2), Y + rnd(-3, 3)); g.lineTo(X + k * 10 + rnd(-2, 2), Y + 44 + rnd(-3, 3)); } else { g.moveTo(X - 7, Y + 36); g.lineTo(X + 38, Y + 8); X += 62; if (X > 470) { X = 20; Y += 62; } } g.stroke(); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+// исписанные клочки: четыре разных на одной картинке
+function scraps(img) { const c = document.createElement('canvas'); c.width = 512; c.height = 704; const g = c.getContext('2d'); for (let i = 0; i < 4; i++) { const X = i % 2 * 256, Y = (i >> 1) * 352; g.save(); g.beginPath(); g.rect(X, Y, 256, 352); g.clip(); g.drawImage(img, i * 90, i * 60, 500, 690, X, Y, 256, 352); g.strokeStyle = i === 2 ? 'rgba(120,20,12,.85)' : 'rgba(24,28,46,.8)'; g.lineWidth = 1.8; if (i === 2) for (let k = 0; k < 60; k++) { g.beginPath(); g.ellipse(X + 128 + rnd(-6, 6), Y + 170 + rnd(-6, 6), rnd(30, 74), rnd(40, 96), rnd(0, 3), 0, 6.3); g.stroke(); } else for (let y = Y + 44; y < Y + 320; y += 21 + i * 3) { g.beginPath(); let x = X + 24; g.moveTo(x, y); const e = X + rnd(170, 236); while (x < e) { x += rnd(3, 8); g.lineTo(x, y + rnd(-6, 5)); if (Math.random() < .16) { x += 8; g.moveTo(x, y); } } g.stroke(); } g.restore(); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 export class Sheets {
   constructor(G) { this.G = G; this.list = []; load(); }
   get left() { return this.list.filter(s => !s.got); }
   build(world, L) {
-    const { G } = this, n = L.def.n; this.L = L; this.list = []; this.him = null; this.n = n; this.t = 0; this.root = world.root; if (!(n >= 0 && n < PAGE.length) || L.def.lim || L.def.core || G.beast?.on || (G.diary || []).includes(n)) return;
+    const { G } = this, n = L.def.n; this.L = L; this.list = []; this.him = null; this.n = n; this.t = 0; this.root = world.root; this.tl = this.nt = null; if (!(n >= 0 && n < PAGE.length) || L.def.lim || L.def.core || G.beast?.on) return; if ((G.diary || []).includes(n)) return this.relics(G.gfx.q.lite);
     this.kind = kindOf(n); this.f = L.field(L.start.gx, L.start.gz, null, 30000); const two = this.kind === 4;
     const mat = patch(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .86, side: 2, emissive: this.kind === 5 ? 0x7fd8b0 : 0xffffff, emissiveIntensity: this.kind === 5 ? .9 : .05 }), { macro: 0, nocau: 1 }); this.mat = mat; load().then(t => document.fonts.load('25px "TLT Hand"').catch(() => {}).then(() => { mat.map = mat.emissiveMap = ink(t.image, n); mat.needsUpdate = true; }));
     for (let i = 0; i < (two ? 2 : 1); i++) this.put(mat, two ? i ? -1 : 1 : 0, i);
+    this.relics(G.gfx.q.lite);
   }
   ok(x, z) { const i = this.L.nearWalk(x, z); return i >= 0 && this.f[i] >= 0 && this.L.floorAt(x, z) > -.3; }
   spot(lo, hi) { const { L } = this, a = L.start; for (let k = 0; k < 40; k++) { const o = L.randomSpot(a.gx, a.gz, lo, hi + k * 2); if (o && this.ok(...o) && !L.hit(o[0], o[1], .5)) return o; } return null; }
@@ -38,14 +42,28 @@ export class Sheets {
   // стоянка прошлой попытки: картонка, подушка, консервы, зарубки на стене
   camp(s, i) {
     const { w, L } = { w: s.w, L: this.L }, sx = -w.dz, sz = w.dx, y = L.floorAt(s.x, s.z), yaw = Math.atan2(-w.dx, -w.dz), at = (along, out, h = 0) => [w.x - w.dx * out + sx * along, y + h, w.z - w.dz * out + sz * along], free = (a, o, r) => { const p = at(a, o); return !L.hit(p[0], p[2], r) && Math.abs(L.floorAt(p[0], p[2]) - y) < .03; };
-    const prop = (n, a, o, r, k = 1, tip = 0) => { if (!getProp(n) || !free(a, o, .18)) return; const m = propMesh(n), b = getProp(n).box; m.scale.setScalar(k); m.position.set(...at(a, o, tip ? -b.min.x * k : -b.min.y * k)); m.rotation.set(0, yaw + r, tip); m.traverse(q => { if (!q.isMesh) return; q.castShadow = q.receiveShadow = true; if (n === 'throw_pillows_01') { q.material = patch(q.material.clone(), { macro: 0, nocau: 1 }); q.material.color.multiplyScalar(.28); } }); this.root.add(m); };
+    const prop = (n, a, o, r, k = 1, tip = 0) => { if (!getProp(n) || !free(a, o, .18)) return; const m = propMesh(n), b = getProp(n).box; m.scale.setScalar(k); m.position.set(...at(a, o, tip ? -b.min.x * k : -b.min.y * k)); m.rotation.set(0, yaw + r, tip); m.traverse(q => { if (!q.isMesh) return; q.castShadow = q.receiveShadow = true; }); this.root.add(m); return m; };
+    this.at = at; this.prop = prop; if (s.relic) return this.scene(s, i, yaw, y);
     if (free(-.1, .55, .3)) { const mat = Sheets.card ||= patch(new THREE.MeshStandardMaterial({ color: 0x7c6242, roughness: .95 }), { macro: 0, nocau: 1 }), c = new THREE.Mesh(new THREE.BoxGeometry(1.5, .012, .72), mat); c.position.set(...at(-.2, .5, .008)); c.rotation.y = yaw + .05; c.receiveShadow = c.castShadow = true; this.root.add(c); }
-    prop('throw_pillows_01', -.95, .42, .4, .8); prop('russian_food_cans_01', .85, .34, 1.1); prop(i ? 'cardboard_box_01' : 'vintage_suitcase', 1.5, .32, .25);
+    prop('trashbag', -1.2, .36, .4, .62); prop('russian_food_cans_01', .85, .34, 1.1); prop(i ? 'cardboard_box_01' : 'vintage_suitcase', 1.5, .32, .25);
     const k = 40 + this.n * 3 % 61, t = new THREE.Mesh(new THREE.PlaneGeometry(1.25, .625), patch(new THREE.MeshStandardMaterial({ map: tally(Math.min(k, 105)), transparent: true, depthWrite: false, roughness: .9, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -6 }), { macro: 0, nocau: 1 })); t.position.set(w.x - w.dx * .016, y + 1.02, w.z - w.dz * .016); t.rotation.y = yaw; t.renderOrder = 2; t.receiveShadow = true; this.root.add(t);
     if (this.kind === 3 && getPerson('mannequin')) {    // он сидит у стены и держит лист двумя руками
       const o = person(getPerson('mannequin')), j = o.j; o.root.position.set(...at(-.15, .3)); o.root.rotation.y = yaw; j.hips.position.y = .17; j.hips.rotation.x = -.18; for (const [n, a] of [['L', 1], ['R', -1]]) { j['leg' + n].rotation.set(-1.95, 0, a * -.05); j['shin' + n].rotation.set(2.2, 0, 0); j['arm' + n].rotation.set(-.95, 0, a * -.02); j['fore' + n].rotation.set(-.75, 0, a * -.5); } j.spine.rotation.x = .2; j.chest.rotation.x = .2; j.neck.rotation.x = .25; j.head.rotation.x = .3; this.root.add(o.root); o.root.updateMatrixWorld(true); this.him = { o, st: 'sit', t: 0 };
       const a = j.handL.getWorldPosition(new THREE.Vector3()).add(j.handR.getWorldPosition(new THREE.Vector3())).multiplyScalar(.5); s.g.position.set(a.x - w.dx * .07, a.y - .02, a.z - w.dz * .07); s.g.rotation.y = yaw; s.m.rotation.x = -.85; s.held = 1;
     }
+  }
+  // места, где кто-то долго ждал: ни страницы, ни дела, просто чужая жизнь у стены
+  relics(lite) {
+    const { L } = this, a = L.start, got = this.list.map(s => [s.x, s.z]), N = lite ? 4 : 8, far = Math.max(L.W, L.H) * .32; for (let k = 0, i = 0; k < N * 4 && i < N; k++) { const q = wallSpot(L, a.gx, a.gz, 9, k < 3 ? 34 : far, 8); if (!q || got.some(p => Math.hypot(p[0] - q.x, p[1] - q.z) < 11)) continue; const x = q.x - q.dx * .8, z = q.z - q.dz * .8; if (L.hit(x, z, .45)) continue; got.push([q.x, q.z]); this.camp({ relic: 1, w: q, x, z }, i++); }
+  }
+  scene(s, i, yaw, y) {
+    const { at, prop } = this, w = s.w, set = RELIC[this.n % RELIC.length], k = (i + this.n) % 4, wall = (t, a, h, W, H, rot = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H), t); m.position.set(...at(a, .016, h)); m.rotation.set(0, yaw, rot, 'YXZ'); m.renderOrder = 2; m.receiveShadow = true; this.root.add(m); return m; };
+    const line = this.tl ||= patch(new THREE.MeshStandardMaterial({ map: tally(60), transparent: true, depthWrite: false, roughness: .9, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -6 }), { macro: 0, nocau: 1 }), note = this.nt ||= (() => { const m = patch(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9, side: 2 }), { macro: 0, nocau: 1 }); load().then(t => { m.map = scraps(t.image); m.needsUpdate = true; }); return m; })();
+    const pin = (a, h) => { const m = wall(note, a, h, .2, .27, rnd(-.16, .16)), u = m.geometry.attributes.uv, c = Math.random() * 4 | 0; for (let q = 0; q < 4; q++) u.setXY(q, (u.getX(q) + c % 2) / 2, (u.getY(q) + (c >> 1)) / 2); };
+    if (k === 0) { prop(set[0], 0, .42, Math.PI + rnd(-.2, .2)); prop('russian_food_cans_01', .7, .3, rnd(0, 6)); wall(line, .1, 1.25, 1.1, .55); }                // сидел лицом к стене и считал
+    else if (k === 1) { for (let q = 0; q < 9; q++) pin(rnd(-.66, .66), rnd(.9, 1.9)); prop('cardboard_box_01', -.8, .34, rnd(-.3, .3)); prop(set[1], .75, .32, rnd(-.5, .5)); }   // записывал всё, что видел
+    else if (k === 2) { prop('vintage_suitcase', -.35, .34, rnd(-.2, .2)); prop(set[0], .8, .36, rnd(-.4, .4)); prop(set[1], 1.35, .3, rnd(-.4, .4)); pin(.1, 1.5); pin(.42, 1.42); }   // собрался домой
+    else { prop('trashbag', -.9, .36, rnd(0, 6), .8); prop('russian_food_cans_01', -.2, .28, rnd(0, 6)); prop('russian_food_cans_01', .15, .36, rnd(0, 6)); prop(set[1], .8, .34, rnd(-.4, .4)); wall(line, .2, .72, .9, .45, -.05); }   // жил тут месяц
   }
   hint() { const q = KINDS[this.kind]; return lang === 'en' ? `Diary page: ${q[1]}` : `Страница дневника: ${q[0]}`; }
   seen(x, y, z) { const c = this.G.gfx.cam, v = Sheets.v ||= new THREE.Vector3(); v.set(x, y, z).project(c); return v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1; }
