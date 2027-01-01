@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { Mesher } from './models.js';
 import { patch } from './gfx.js';
 import { CS } from './map.js';
+import { wide } from './wide.js';
 const rnd = (a, b) => a + Math.random() * (b - a), int = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), pick = a => a[Math.random() * a.length | 0], mix = a => { a = [...a]; for (let i = a.length; i-- > 1;) { const j = int(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export function W(t, w, what, end) { return { t, w, n: w.length, kind: 'work', work: 1, folk: 1, what, end }; }   // function: core.js зовёт её ещё во время загрузки модулей
 // номер этажа (с нуля): название, из чего состоит, строка на экране, чем кончится
@@ -14,23 +15,23 @@ export const WORKS = {
   7: W('Зажечь улицу', ['wires', 'build:lamp', 'lights'], 'Починить свет на улице', 'Свет горит. В каждом окне по лицу.'),
   9: W('Открыть ворота', ['load', 'order'], 'Дать ток и открыть ворота', 'Ворота открылись внутрь.'),
   11: W('Второй роутер', ['wires', 'build:router'], 'Собрать роутер', 'Вторая погасла. В зале кто-то встал.'),
-  12: W('Спустить воду', ['pipes', 'valves'], 'Провести трубу и выровнять давление', 'Вода ушла. На дне сухие следы.'),
+  12: W('Спустить воду', ['flood', 'pipes'], 'Открыть вентили в залах и провести трубу', 'Вода ушла. На дне сухие следы.'),
   14: W('Починить маяк', ['build:lamp', 'order'], 'Собрать маяк и включить его', 'Маяк светит. Кто-то идёт на свет.'),
   16: W('Откачать горки', ['gears', 'pipes', 'valves'], 'Запустить насос', 'Из трубы вышла вода. Потом волосы.'),
   17: W('Третий роутер', ['bridge', 'build:router', 'load'], 'Дать ток и собрать роутер', 'Третья погасла. Вода пошла вверх.'),
-  18: W('Образец номер ноль', ['scale', 'liars', 'lights'], 'Найти настоящий образец', 'На бирке ваше имя.'),
-  20: W('Дать путь поезду', ['order', 'wires', 'gears'], 'Перевести стрелку', 'Поезд пришёл пустой. Двери ждут.'),
+  18: W('Образец номер ноль', ['scale', 'liars', 'beam'], 'Найти настоящий образец', 'На бирке ваше имя.'),
+  20: W('Дать путь поезду', ['order', 'wires', 'cart'], 'Перевести стрелку', 'Поезд пришёл пустой. Двери ждут.'),
   21: W('Договориться с дверью', ['liars', 'lights'], 'Понять, кто за дверью', 'Дверь поверила. Зря.'),
   23: W('Четвёртый роутер', ['scale', 'build:router', 'liars'], 'Собрать роутер', 'Четвёртая погасла. Дверь открылась сама.'),
   24: W('Контрольная', ['lights', 'scale', 'order'], 'Решить контрольную', 'У всех двойки. У тебя замечание: «Шумит во сне».'),
   25: W('Найти главу', ['order', 'liars'], 'Разобрать картотеку', 'Твоя карточка. Книгу взял он.'),
   27: W('Вернуть кислород', ['pipes', 'valves', 'load'], 'Подать кислород в палаты', 'Дышат все. Даже пустые койки.'),
   28: W('Открыть камеры', ['gears', 'order', 'lights'], 'Починить замки блока', 'Камеры открылись. Все вышли. Никого нет.'),
-  30: W('Поднять занавес', ['gears', 'build:lamp', 'lights'], 'Подготовить сцену', 'Занавес поднят. Зал полон. Никто не дышит.'),
+  30: W('Поднять занавес', ['gears', 'build:lamp', 'beam'], 'Подготовить сцену', 'Занавес поднят. Зал полон. Никто не дышит.'),
   31: W('Лишний экспонат', ['scale', 'liars', 'order'], 'Найти подделку', 'Моргнул.'),
   32: W('Пятый роутер', ['gears', 'build:router', 'wires'], 'Собрать роутер', 'Пятая погасла. Поезд встал.'),
-  33: W('Подпереть свод', ['build:prop', 'gears', 'pipes'], 'Укрепить шахту и откачать воду', 'Свод держит. Сверху стучат.'),
-  35: W('Честная касса', ['scale', 'load'], 'Найти обвес и включить кассы', 'С вас один палец. Сдачи нет.'),
+  33: W('Подпереть свод', ['build:prop', 'cart', 'pipes'], 'Укрепить шахту и откачать воду', 'Свод держит. Сверху стучат.'),
+  35: W('Честная касса', ['scale', 'load', 'cart'], 'Найти обвес и включить кассы', 'С вас один палец. Сдачи нет.'),
   36: W('Поймать сигнал', ['build:mast', 'order', 'wires'], 'Поднять мачту на Луне', 'Сигнал с Земли. Просят не возвращаться.'),
   37: W('Держать мосты', ['gears', 'valves', 'load'], 'Починить привод мостов', 'Мосты держат. Снизу постучали.'),
   39: W('Стереть копии', ['lights', 'wires', 'liars'], 'Найти испорченную копию', 'Удалено три. Четвёртая читает это.'),
@@ -38,8 +39,8 @@ export const WORKS = {
   41: W('Шестой роутер', ['build:gen', 'build:router', 'pipes'], 'Дать ток и собрать роутер', 'Шестая погасла. Осталась одна.'),
   42: W('Кто комендант', ['liars', 'load', 'order'], 'Найти коменданта', 'Комендант просит не открывать. Он у двери.'),
   44: W('Заколотить дверь', ['build:bar', 'order', 'wires'], 'Закрыться от соседей', 'Доски держат. Стучат уже изнутри.'),
-  45: W('Сорвать эфир', ['wires', 'lights', 'load'], 'Перехватить передачу', 'Эфир окончен. Зрители остались.'),
-  46: W('Полить сад', ['pipes', 'valves', 'gears'], 'Запустить полив', 'Пьют быстро. Просят тёплого.'),
+  45: W('Сорвать эфир', ['wires', 'beam', 'load'], 'Перехватить передачу', 'Эфир окончен. Зрители остались.'),
+  46: W('Полить сад', ['flood', 'pipes', 'gears'], 'Запустить полив', 'Пьют быстро. Просят тёплого.'),
   48: W('Закрыть глаз', ['build:lamp', 'lights', 'order'], 'Ослепить солнце', 'Моргнуло. Оно тебя запомнило.'),
   49: W('Последний роутер', ['order', 'liars', 'build:router'], 'Перезагрузить последний роутер', 'Сети больше нет. Остался выход. И он.'),
 };
@@ -59,8 +60,8 @@ Object.assign(WORKS, {
 });
 // сюжетные этажи: после истории надо ещё починить лифт
 export const FIX = { 0: 'wires', 1: 'load', 3: 'pipes', 8: 'lights', 13: 'valves', 19: 'liars', 22: 'gears', 34: 'order', 38: 'scale', 47: 'gears' };
-const TASK = { pipes: 'Соединить трубы', wires: 'Соединить провода', load: 'Набрать нужную мощность', gears: 'Собрать передачу', valves: 'Все стрелки в зелёное', lights: 'Зажечь все лампы', scale: 'Найти тяжёлую банку', order: 'Понять порядок рычагов', liars: 'Найти подмену', build: 'Собрать по чертежу', bridge: 'Построить мост' };
-const HELP = {
+const TASK = { pipes: 'Соединить трубы', wires: 'Соединить провода', load: 'Набрать нужную мощность', gears: 'Собрать передачу', valves: 'Все стрелки в зелёное', lights: 'Зажечь все лампы', scale: 'Найти тяжёлую банку', order: 'Понять порядок рычагов', liars: 'Найти подмену', build: 'Собрать по чертежу', bridge: 'Построить мост', flood: 'Спустить воду', beam: 'Довести луч до глазка', cart: 'Довезти груз' };
+const HELP = { flood: ['Вентили в разных залах.', 'Мусор плывёт к нужному.'], beam: ['Прожектор и зеркала', 'стоят в других залах.'], cart: ['Рельсы ведут сюда.', 'Двух кусков не хватает.'],
   pipes: ['Поворачивай куски.', 'Вода: слева направо.'], wires: ['Поворачивай провода.', 'Ток: слева направо.'], load: ['Включи автоматы ровно', 'на нужную мощность.'],
   gears: ['Зубья должны касаться.', 'От мотора до барабана.'], valves: ['Стрелки: что меняет', 'каждый вентиль.'], lights: ['Тёмный крест: нажми', 'на его середину.'], scale: ['Одна банка тяжелее.', 'Взвесь, потом вскрой.'],
   order: ['Записки на этаже скажут,', 'какой рычаг за каким.'], liars: ['Правду говорит один.', 'Кто из них он?'],
@@ -244,10 +245,11 @@ class Bridge extends Station {            // мост через провал: �
   task() { return this.want ? this.W.hand?.st === this ? 'Положить доску' : `Найти доску: ${this.parts.filter(q => q.set).length} из ${this.n}` : 'Опустить рычаг на острове'; }
 }
 const TYPES = { pipes: Pipes, wires: Pipes, load: Load, gears: Gears, valves: Valves, lights: Lights, scale: Scale, order: Order, liars: Liars, build: Build, bridge: Bridge };
+Object.assign(TYPES, wide({ Station, geo, mesh, lit, plate, steel, ghost, next, int, rnd, mix, AMBER, GREEN, RED, OFF, S0, S1, S2, S3, RUST, COP, WOOD, WOOD2 })); const FALL = { flood: 'valves', beam: 'lights', cart: 'gears' };   // нет места под большую головоломку: ставим щит
 // ---------- управление ----------
 export class Works {
   constructor(G) { this.G = G; this.S = []; }
-  start(Q, world, L) { this.S = []; this.G.board = 0; this.hand = null; this.cur = null; this.early = null; this.Q = Q; this.L = L; this.root = world.root; this.q = Q.q; this.end = Q.q.end; this.endT = 0; this.loose = []; this.job = null; }
+  start(Q, world, L) { this.G.flood = 0; this.S = []; this.G.board = 0; this.hand = null; this.cur = null; this.early = null; this.Q = Q; this.L = L; this.root = world.root; this.q = Q.q; this.end = Q.q.end; this.endT = 0; this.loose = []; this.job = null; }
   // остров посреди провала: место, куда надо построить мост
   pit(fd) {
     const { L } = this, all = []; for (const P of L.pits || []) for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const w = P.x1 - P.x0, h = P.z1 - P.z0, deep = dx ? w : h, side = dx ? h : w; if (deep < 6.5 || side < 4) continue; for (let n = deep > 8.5 ? 4 : 3, t = 0; t < 6; t++) { const s = (Math.floor(((dx ? P.z0 : P.x0) + rnd(1.75, side - 1.75)) / CS) + .5) * CS, x = dx ? (dx > 0 ? P.x0 : P.x1) : s, z = dx ? s : (dz > 0 ? P.z0 : P.z1), ox = x - dx * 1.2, oz = z - dz * 1.2, i = L.nearWalk(ox, oz); if (i < 0 || !(fd[i] >= 0) || fd[i] > 340 || L.hit(ox, oz, .3) || L.hit(x - dx * .5, z - dz * .5, .2)) continue; all.push({ f: fd[i], br: { x, z, dx, dz, n }, wx: x + dx * (n + 2.9), wz: z + dz * (n + 2.9), dx, dz, ox, oz }); } } all.sort((a, b) => a.f - b.f); return all[0] || null;
@@ -260,13 +262,13 @@ export class Works {
     const { L } = this, s = L.start; for (let k = 0; k < 400; k++) { const c = L.randomSpot(s.gx, s.gz, 8 + k * .02, 40 + k * .2); if (!c || near.some(o => o && Math.hypot(o.wx - c[0], o.wz - c[1]) < 12)) continue; const i = L.nearWalk(...c); if (i < 0 || !(Q.fd[i] >= 0) || Q.fd[i] > 340 || L.hit(...c, .5)) continue; const [dx, dz] = pick([[1, 0], [-1, 0], [0, 1], [0, -1]]), f = { wx: c[0] + dx * .55, wz: c[1] + dz * .55, dx, dz, ox: c[0] - dx * 1.2, oz: c[1] - dz * 1.2, x: c[0], z: c[1], free: 1 }; if (this.fits(f)) return f; }   // нет стены: щит стоит сам, на ногах
     return R || Q.close(Q.fd, 6, 300, near); }
   put(o, R, g, type) {
-    const [k, plan] = (type || this.job?.[o.i] || this.q.w[o.i]).split(':'), s = new TYPES[k](this, o, g, k); o.st = s; o.y = 1.4; if (k === 'build') { o.x = R.wx - R.dx * .95; o.z = R.wz - R.dz * .95; } g.position.set(o.x, R.br ? 0 : this.L.floorAt(o.x, o.z), o.z); g.rotation.y = Math.atan2(-R.dx, -R.dz); if (R.br) o.far = 1; if (R.free) for (let x = -.75; x < .8; x += .25) for (const z of [-.45, -.25]) { const r = g.rotation.y, i = this.L.i(Math.floor((g.position.x + x * Math.cos(r) + z * Math.sin(r)) / CS), Math.floor((g.position.z - x * Math.sin(r) + z * Math.cos(r)) / CS)); this.L.blk[i] = 1; this.L.walk[i] = 0; } s.make(this.L.def.core ? .15 : this.L.def.n % 1000 / 50, plan); this.S.push(s); return true;
+    const dif = this.L.def.core ? .15 : this.L.def.n % 1000 / 50; let [k, plan] = (type || this.job?.[o.i] || this.q.w[o.i]).split(':'); if (FALL[k] && !(plan = this.G.beast?.on ? null : TYPES[k].plan(this, this.Q, R, dif))) k = FALL[k]; const s = new TYPES[k](this, o, g, k); o.st = s; o.y = 1.4; if (k === 'build') { o.x = R.wx - R.dx * .95; o.z = R.wz - R.dz * .95; } g.position.set(o.x, R.br ? 0 : this.L.floorAt(o.x, o.z), o.z); g.rotation.y = Math.atan2(-R.dx, -R.dz); if (R.br) o.far = 1; if (R.free) for (let x = -.75; x < .8; x += .25) for (const z of [-.45, -.25]) { const r = g.rotation.y, i = this.L.i(Math.floor((g.position.x + x * Math.cos(r) + z * Math.sin(r)) / CS), Math.floor((g.position.z - x * Math.sin(r) + z * Math.cos(r)) / CS)); this.L.blk[i] = 1; this.L.walk[i] = 0; } s.make(dif, plan); this.S.push(s); return true;
   }
   // разложить детали и записки по этажу недалеко от станции
   scatter() {
     const { L, Q } = this, st = this.S.map(s => [s.o.x - s.o.R.dx * .6, s.o.z - s.o.R.dz * .6]), busy = [...st]; for (const s of this.S) {
-      if (s.ok) continue; const list = s.parts ? [...s.parts, ...s.books || []] : (s.type === 'order' ? s.clue.map((_, i) => ({ i, st: s, note: 1 })) : []); if (!list.length) continue; const { ox, oz } = s.o, f = L.field(ox, oz, null, 30000);
-      for (const q of list) { let a = null; this.G.net.re(300 + busy.length); for (let t = 0; t < 160 && !a; t++) { const r = 14 + t * .15, c = L.randomSpot(ox, oz, 4, r); if (!c) continue; const i = L.nearWalk(...c); if (i < 0 || !(f[i] >= 0) || f[i] > 90 || !(Q.fd[i] >= 0) || L.hit(c[0], c[1], .45) || L.push(c[0], c[1], .4, L.floorAt(...c)) || L.floorAt(...c) < -.2 || Math.hypot(c[0] - L.start.gx, c[1] - L.start.gz) < 2 || st.some(b => Math.hypot(b[0] - c[0], b[1] - c[1]) < 3.2) || busy.some(b => Math.hypot(b[0] - c[0], b[1] - c[1]) < (t < 100 ? 3 : 1.4))) continue; a = c; } a ||= [ox + rnd(-.6, .6), oz + rnd(-.6, .6)]; busy.push(a); [q.x, q.z] = a; q.ox = a[0]; q.oz = a[1]; const y = L.floorAt(...a), g = q.f = new THREE.Group();
+      if (s.ok || s.wide && !s.mix) continue; const list = s.parts ? [...s.parts, ...s.books || []] : (s.type === 'order' ? s.clue.map((_, i) => ({ i, st: s, note: 1 })) : []); if (!list.length) continue; const { ox, oz } = s.o, f = L.field(ox, oz, null, 30000);
+      for (const q of list) { let a = null; const [cx, cz] = q.a || [ox, oz]; this.G.net.re(300 + busy.length); for (let t = 0; t < 160 && !a; t++) { const r = 14 + t * .15, c = L.randomSpot(cx, cz, 4, r); if (!c) continue; const i = L.nearWalk(...c); if (i < 0 || !(f[i] >= 0) || !q.a && f[i] > 90 || !(Q.fd[i] >= 0) || L.hit(c[0], c[1], .45) || L.push(c[0], c[1], .4, L.floorAt(...c)) || L.floorAt(...c) < -.2 || Math.hypot(c[0] - L.start.gx, c[1] - L.start.gz) < 2 || st.some(b => Math.hypot(b[0] - c[0], b[1] - c[1]) < 3.2) || busy.some(b => Math.hypot(b[0] - c[0], b[1] - c[1]) < (t < 100 ? 3 : 1.4))) continue; a = c; } a ||= [cx + rnd(-.6, .6), cz + rnd(-.6, .6)]; busy.push(a); [q.x, q.z] = a; q.ox = a[0]; q.oz = a[1]; const y = L.floorAt(...a), g = q.f = new THREE.Group();
         if (q.note) { g.add(mesh(geo('stand', m => m.cyl(.02, .02, 1.2, S3, 0, .6, 0).cyl(.16, .2, .04, S3, 0, .02, 0, 0, 0, 0, 20).box(.36, .28, .02, S0, 0, 1.3, -.02, -.25)))); const p = plate(.33, .25, ['Записка', String(q.i + 1)], { bg: '#c9bd9c', col: '#2a1c12', edge: 0, dim: 0xa0a0a0 }); p.position.set(0, 1.3, -.005); p.rotation.x = -.25; g.add(p); g.rotation.y = Math.atan2(ox - a[0], oz - a[1]); } else if (q.book) { g.add(mesh(geo('book', m => { m.box(.3, .05, .22, '#7a2018', 0, .03, 0).box(.28, .036, .205, '#d8cfb4', .008, .03, 0).box(.31, .008, .225, '#8c261c', 0, .058, 0).box(.18, .004, .03, '#d9b25a', .01, .064, -.04); return m.box(.12, .004, .015, '#d9b25a', .01, .064, .02); }))); g.rotation.y = rnd(0, 6); } else { const m = mesh(q.G); q.G.boundingBox || q.G.computeBoundingBox(); const b = q.G.boundingBox, h = b.max.y - b.min.y, w = Math.max(b.max.x - b.min.x, b.max.z - b.min.z); m.position.set(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); if (h > w * 1.6 && h > .7) { g.rotation.set(Math.PI / 2 - .02, 0, rnd(0, 6), 'YXZ'); m.position.set(-(b.min.x + b.max.x) / 2, -(b.min.y + b.max.y) / 2, -b.max.z); } else g.rotation.y = rnd(0, 6); g.add(m); }
         g.position.set(a[0], y + .01, a[1]); this.root.add(g); this.loose.push(q); }
     }
@@ -277,11 +279,11 @@ export class Works {
   restore(o) { o.st?.shine(); }
   solved(s) { const { Q, G } = this; G.audio.slam(s.at(), .5); if (s.plan === 'gen' || ['wires', 'load', 'lights'].includes(s.type)) G.relight = Math.max(G.relight, 10); if (this.hand?.st === s) this.drop(); this.cur = null; if (!this.on) { this.early = s; return G.say('Лифт починен заранее. Осталось дело.', 4); } Q.finish(s.o); if (!Q.over) { G.say(pick(['Сработало.', 'Готово. Дальше.', 'Держится.']), 2.5); G.pokeSave?.(); } }
   drop() { this.hand = null; }
-  list() { const out = [], h = this.hand; if (h) { const s = h.st, e = s.edge; return [e ? { x: e[0], z: e[1], ox: e[0], oz: e[1], i: s.o.i, st: s } : s.o]; } for (const s of this.S) { if (s.ok) continue; const bk = s.net && this.G.skills.lv('eng') < s.need ? s.books.filter(q => !q.set) : []; if (bk.length) { out.push(...bk); continue; } const n = s.parts ? s.parts.filter(q => !q.set && (s.B || q === s.want)) : s.type === 'order' ? this.loose.filter(q => q.st === s && !s.read.has(q.i)) : []; n.length ? out.push(...n) : out.push(s.o); } return out; }
+  list() { const out = [], h = this.hand; if (h) { const s = h.st, e = s.edge; return [e ? { x: e[0], z: e[1], ox: e[0], oz: e[1], i: s.o.i, st: s } : s.o]; } for (const s of this.S) { if (s.ok) continue; if (s.wide) { out.push(...s.goals()); continue; } const bk = s.net && this.G.skills.lv('eng') < s.need ? s.books.filter(q => !q.set) : []; if (bk.length) { out.push(...bk); continue; } const n = s.parts ? s.parts.filter(q => !q.set && (s.B || q === s.want)) : s.type === 'order' ? this.loose.filter(q => q.st === s && !s.read.has(q.i)) : []; n.length ? out.push(...n) : out.push(s.o); } return out; }
   targets(d) { return this.Q.over || !this.on ? d : this.list(); }
   text() { const { Q, q } = this; if (Q.over || !this.on) return null; const s = this.cur && !this.cur.ok ? this.cur : this.S.filter(a => !a.ok).length === 1 ? this.S.find(a => !a.ok) : null; return q.fix ? ['Починить лифт: ' + (s ? s.task().toLowerCase() : 'щит'), ''] : [s ? s.task() : q.what, `${Q.done} из ${Q.n}`]; }
   near(p) {
-    this.G.board = 0; if (!(this.on || this.q?.fix) || this.Q.over) return undefined; const fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw), { L } = this; let r = null; for (const s of this.S) if (s.hi) s.hi.visible = false;
+    this.G.board = 0; if (!(this.on || this.q?.fix) || this.Q.over) return undefined; const fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw), { L } = this; let r = null; for (const s of this.S) { if (s.hi) s.hi.visible = false; if (s.held > 0 && !s.ok && !this.hand && (r = s.near(p))?.hold) return r; }
     const part = this.hand ? null : this.loot(p, fx, fz), onCell = part && this.S.some(s => !s.ok && s.cells.length && Math.hypot(s.o.x - p.x, s.o.z - p.z) < 2.9 && s.aim(p)?.c && L.los(p.x, p.z, s.o.x, s.o.z)); if (part && !onCell) return part; const nr = s => Math.hypot(s.o.x - p.x, s.o.z - p.z) - (this.hand?.st === s ? 9 : 0); for (const s of [...this.S].sort((a, b) => nr(a) - nr(b))) { if (s.ok) continue; if (s.near && (r = s.near(p))) return r; if (!s.cells.length || Math.hypot(s.o.x - p.x, s.o.z - p.z) > 2.9) continue; const a = s.aim(p); if (!a || !L.los(p.x, p.z, s.o.x, s.o.z)) continue; if (this.cur !== s) { this.cur = s; this.G.mark(); } this.G.board = 1; const c = a.c; if (!c) return { t: s.task(), f: () => {} }; s.look?.(c); return { t: c.tx ? c.tx() : c.t, f: () => { c.act(); this.G.mark(); } }; }
     return this.hand && this.loot(p, fx, fz) || (this.q.work ? null : undefined);
   }
@@ -297,7 +299,7 @@ export class Works {
   }
   take(q) { const { G } = this, h = this.hand; if (h) { [h.x, h.z] = [q.x, q.z]; h.ox = h.x; h.oz = h.z; h.f.position.set(h.x, this.L.floorAt(h.x, h.z) + .01, h.z); h.f.scale.setScalar(1); } this.hand = q; this.cur = q.st; G.audio.play('click', { dry: 1, g: 1.2, rate: .8 }); G.fear.noise(G.p.x, G.p.z, 8); G.mark(); }
   tick(dt) {
-    const { G, hand: h } = this, p = G.p; if (!!G.board !== this.bd) { this.bd = !!G.board; document.body.classList.toggle('board', this.bd); } this.spark(dt); for (const s of this.S) { if (s.bt > 0) s.booting(dt); if (Math.hypot(s.o.x - p.x, s.o.z - p.z) > 26) continue; s.t += dt; s.tick(dt); if (s.plan || s.B && s.want) continue; const g = s.g, r = g.rotation.y, c = Math.cos(r), n = Math.sin(r), dx = p.x - g.position.x, dz = p.z - g.position.z, x = dx * c - dz * n, z = dx * n + dz * c; if (Math.abs(x) < s.w / 2 + .15 && z > -.6 && z < .12) { const k = .12 - z, X = p.x + n * k, Z = p.z + c * k; if (!this.L.hit(X, Z, .2)) { p.x = X; p.z = Z; } } }
+    const { G, hand: h } = this, p = G.p; if (!!G.board !== this.bd) { this.bd = !!G.board; document.body.classList.toggle('board', this.bd); } this.spark(dt); for (const s of this.S) { if (s.bt > 0) s.booting(dt); if (Math.hypot(s.o.x - p.x, s.o.z - p.z) > 26 && !s.wide) continue; s.t += dt; s.tick(dt); if (s.plan || s.B && s.want) continue; const g = s.g, r = g.rotation.y, c = Math.cos(r), n = Math.sin(r), dx = p.x - g.position.x, dz = p.z - g.position.z, x = dx * c - dz * n, z = dx * n + dz * c; if (Math.abs(x) < s.w / 2 + .15 && z > -.6 && z < .12) { const k = .12 - z, X = p.x + n * k, Z = p.z + c * k; if (!this.L.hit(X, Z, .2)) { p.x = X; p.z = Z; } } }
     if (h) { const b = h.G.boundingBox, k = Math.min(.55, .62 / Math.max(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z)), c = Math.cos(p.pitch), f = [-Math.sin(p.yaw) * c, Math.sin(p.pitch), -Math.cos(p.yaw) * c], u = Math.min(1, dt * 14), X = p.x + f[0] * .8 - Math.cos(p.yaw) * .26, Z = p.z + f[2] * .8 + Math.sin(p.yaw) * .26, Y = p.y + p.eye + f[1] * .8 - .42 + Math.sin(p.ph) * .012, q = h.f.position; h.f.scale.setScalar(k); q.x += (X - q.x) * u; q.y += (Y - q.y) * u; q.z += (Z - q.z) * u; if (Math.hypot(q.x - X, q.z - Z) > 1) q.set(X, Y, Z); h.f.rotation.set(.2, p.yaw + .7, 0, 'YXZ'); h.f.visible = G.free && !p.hide; h.x = p.x; h.z = p.z; }
   }
 }
