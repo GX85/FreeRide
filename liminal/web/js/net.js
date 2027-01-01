@@ -93,7 +93,7 @@ export class Net {
   re(n) { if (this.sd) Math.random = rng(this.lv.seed * 101 + this.sd * 7919 + n * 31 + 7); }
   // лифт едет, когда все живые внутри
   get inLift() { const s = this.G.level?.start, { p } = this.G; return !!s && !!this.G.havePiece && Math.hypot(p.x - s.x, p.z - s.z) < 2.1; }
-  lift() { const { G } = this; if (!G.havePiece) return this.say('Лифт не поедет, пока задание не сделано.', 3); if (G.boss.on) return thisG.haunt.hb.lift(); this.say(`Ждём всех: ${this.ready} из ${this.team.length + 1} в лифте.`, 3); }
+  lift() { const { G } = this; if (!G.havePiece) return this.say('Лифт не поедет, пока задание не сделано.', 3); if (G.boss.on) return this.say('Лифт не едет, пока он на сцене. Свети ему в лицо или стреляй!', 3); this.say(`Ждём всех: ${this.ready} из ${this.team.length + 1} в лифте.`, 3); }
   get ready() { return this.team.filter(a => a.presence.lf).length + (this.inLift ? 1 : 0); }
   // ---------- ранен, поднять ----------
   fall(why) { const up = this.team.filter(a => !a.presence.dn); if (!this.on || !up.length) return false; this.down = 45; const H = this.G.haunt; if (H.m && H.st !== 'grab') H.hide(); H.cool = Math.max(H.cool, 20); H.ev = Math.max(H.ev, 25); this.say('Ты упал. Жди: напарник может поднять.', 5); return true; }

@@ -55,8 +55,6 @@ export class Habit {
     const id = this.on; if (!id || this.said > 1) return; const { G, H } = this;
     if (!this.said && t > 1.1) { this.said = 1; if (!this.met[id]) H.say('x' + id, [H.m.x, 2, H.m.z], 1.7); } else if (this.said === 1 && t > 4.6) { this.said = 2; if (!this.met[id] || this.missed[id]) { this.met[id] = 1; this.missed[id] = 0; G.say(TELL[id], 5); } }
   }
-  // лифт стоит, пока идёт погоня: сказать почему и что делать
-  lift() { const { G } = this, id = this.on; if (!id) return G.say('Лифт не едет, пока он на сцене. Свети ему в лицо или стреляй!', 3); G.say('Лифт не поедет, пока он за тобой гонится.', 2.6); setTimeout(() => { if (this.H.st === 'hunt' && G.state === 'play') G.say(TELL[id], 4); }, 2700); }
   caught() { if (this.on) this.missed[this.on] = 1; }
   // второй глаз держит на нём взгляд: он не двигается. Долго держать не даст, моргнёт свет
   watched(dt, d, F) {

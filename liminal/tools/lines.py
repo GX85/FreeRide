@@ -832,5 +832,4 @@ UI |= {
   'Выстрел гонит его прочь в любой главе. Патронов мало, не трать зря.': 'A gunshot drives him off in any chapter. Ammo is scarce, so make it count.',
   'играет встроенная': 'built-in track plays',
   'Музыка в игре уже есть. Можно поставить свои mp3: игра узнает песню по имени файла. Файлы остаются у тебя в браузере': 'The game already has music. You can add your own mp3 files: the game recognises a song by its file name. The files stay in your browser',
-  'Лифт не поедет, пока он за тобой гонится.': 'The lift will not move while he is chasing you.',
 }
