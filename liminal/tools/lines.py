@@ -759,3 +759,7 @@ UI |= {   # глава «Ниже дна»
 'Поднять кран': 'Raise the crane', 'Завести кран': 'Start the crane', 'На крюке висит твоя куртка.': 'Your jacket hangs on the hook.',
 'Погасить свечи': 'Put out the candles', 'Закончить службу': 'End the service', 'Тихо. Впервые за всё время.': 'Quiet. For the first time ever.',
 }
+
+UI |= {'Это надо держать: кнопка справа.': 'This one needs holding: the button on the right.'}
+
+UI |= {'Лифт починен заранее. Осталось дело.': 'The lift is fixed ahead of time. One job left.'}

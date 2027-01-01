@@ -2230,5 +2230,7 @@ export default {
 "На крюке висит твоя куртка.":"Your jacket hangs on the hook.",
 "Погасить свечи":"Put out the candles",
 "Закончить службу":"End the service",
-"Тихо. Впервые за всё время.":"Quiet. For the first time ever."
+"Тихо. Впервые за всё время.":"Quiet. For the first time ever.",
+"Это надо держать: кнопка справа.":"This one needs holding: the button on the right.",
+"Лифт починен заранее. Осталось дело.":"The lift is fixed ahead of time. One job left."
 };

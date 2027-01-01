@@ -46,8 +46,9 @@ export class Cut {
   skip(all) { if (this.on) this.on.skip = all ? 2 : 1; }
   // загрузка: ролик крутится сам, поэтому не замирает, пока строится этаж
   ride(v, n, name, k) {
-    if (this.rn !== n) { this.rn = n; Promise.resolve(v.play()).catch(() => {}); this.next(); clearInterval(this.ti); this.ti = setInterval(() => { if (!$('load').classList.contains('on')) { clearInterval(this.ti); v.pause(); return; } this.next(); }, 4600); }
+    if (this.rn !== n) { this.rn = n; this.snow(v); this.next(); clearInterval(this.ti); this.ti = setInterval(() => { if (!$('load').classList.contains('on')) { clearInterval(this.ti); return; } this.next(); }, 4600); }
     $('lb').firstElementChild.style.transform = `scaleX(${k})`;
   }
+  snow(c) { const g = c.getContext('2d'), im = g.createImageData(c.width, c.height), d = im.data, W = c.width, H = c.height; let t = 0; clearInterval(this.sn); const f = () => { if (!$('load').classList.contains('on') && t > 30) return clearInterval(this.sn); t++; const b = (t * 2.3) % (H + 50) - 25; for (let y = 0, i = 0; y < H; y++) { const l = (Math.abs(y - b) < 12 ? 62 : 24) * (.8 + .2 * Math.sin(y * .9 + t)); for (let x = 0; x < W; x++, i += 4) { const v = Math.random() * l; d[i] = v; d[i + 1] = v * 1.02; d[i + 2] = v * .96; d[i + 3] = 255; } } g.putImageData(im, 0, 0); }; f(); this.sn = setInterval(f, 70); }
   next() { const e = $('lh'); e.classList.add('off'); setTimeout(() => { e.textContent = TIPS[this.tip = (this.tip + 1) % TIPS.length]; e.classList.remove('off'); }, 380); }
 }

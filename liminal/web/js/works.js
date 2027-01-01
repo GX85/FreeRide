@@ -241,7 +241,7 @@ const TYPES = { pipes: Pipes, wires: Pipes, load: Load, gears: Gears, valves: Va
 // ---------- управление ----------
 export class Works {
   constructor(G) { this.G = G; this.S = []; }
-  start(Q, world, L) { this.S = []; this.G.board = 0; this.hand = null; this.cur = null; this.Q = Q; this.L = L; this.root = world.root; this.q = Q.q; this.end = Q.q.end; this.endT = 0; this.loose = []; this.job = null; }
+  start(Q, world, L) { this.S = []; this.G.board = 0; this.hand = null; this.cur = null; this.early = null; this.Q = Q; this.L = L; this.root = world.root; this.q = Q.q; this.end = Q.q.end; this.endT = 0; this.loose = []; this.job = null; }
   // остров посреди провала: место, куда надо построить мост
   pit(fd) {
     const { L } = this, all = []; for (const P of L.pits || []) for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const w = P.x1 - P.x0, h = P.z1 - P.z0, deep = dx ? w : h, side = dx ? h : w; if (deep < 6.5 || side < 4) continue; for (let n = deep > 8.5 ? 4 : 3, t = 0; t < 6; t++) { const s = (Math.floor(((dx ? P.z0 : P.x0) + rnd(1.75, side - 1.75)) / CS) + .5) * CS, x = dx ? (dx > 0 ? P.x0 : P.x1) : s, z = dx ? s : (dz > 0 ? P.z0 : P.z1), ox = x - dx * 1.2, oz = z - dz * 1.2, i = L.nearWalk(ox, oz); if (i < 0 || !(fd[i] >= 0) || fd[i] > 340 || L.hit(ox, oz, .3) || L.hit(x - dx * .5, z - dz * .5, .2)) continue; all.push({ f: fd[i], br: { x, z, dx, dz, n }, wx: x + dx * (n + 2.9), wz: z + dz * (n + 2.9), dx, dz, ox, oz }); } } all.sort((a, b) => a.f - b.f); return all[0] || null;
@@ -269,13 +269,13 @@ export class Works {
   get on() { return this.q?.work || (this.q?.fix && this.Q.done >= this.Q.base); }
   ready() {} step(o) { o.st?.ok || o.st?.shine(); } later(t, f) { setTimeout(() => this.G.state === 'play' && f(), t * 1e3); }
   restore(o) { o.st?.shine(); }
-  solved(s) { const { Q, G } = this; G.audio.slam(s.at(), .5); if (s.plan === 'gen' || ['wires', 'load', 'lights'].includes(s.type)) G.relight = Math.max(G.relight, 10); if (this.hand?.st === s) this.drop(); this.cur = null; Q.finish(s.o); if (!Q.over) { G.say(pick(['Сработало.', 'Готово. Дальше.', 'Держится.']), 2.5); G.pokeSave?.(); } }
+  solved(s) { const { Q, G } = this; G.audio.slam(s.at(), .5); if (s.plan === 'gen' || ['wires', 'load', 'lights'].includes(s.type)) G.relight = Math.max(G.relight, 10); if (this.hand?.st === s) this.drop(); this.cur = null; if (!this.on) { this.early = s; return G.say('Лифт починен заранее. Осталось дело.', 4); } Q.finish(s.o); if (!Q.over) { G.say(pick(['Сработало.', 'Готово. Дальше.', 'Держится.']), 2.5); G.pokeSave?.(); } }
   drop() { this.hand = null; }
   list() { const out = [], h = this.hand; if (h) { const s = h.st, e = s.edge; return [e ? { x: e[0], z: e[1], ox: e[0], oz: e[1], i: s.o.i, st: s } : s.o]; } for (const s of this.S) { if (s.ok) continue; const bk = s.net && this.G.skills.lv('eng') < s.need ? s.books.filter(q => !q.set) : []; if (bk.length) { out.push(...bk); continue; } const n = s.parts ? s.parts.filter(q => !q.set && (s.B || q === s.want)) : s.type === 'order' ? this.loose.filter(q => q.st === s && !s.read.has(q.i)) : []; n.length ? out.push(...n) : out.push(s.o); } return out; }
   targets(d) { return this.Q.over || !this.on ? d : this.list(); }
   text() { const { Q, q } = this; if (Q.over || !this.on) return null; const s = this.cur && !this.cur.ok ? this.cur : this.S.filter(a => !a.ok).length === 1 ? this.S.find(a => !a.ok) : null; return q.fix ? ['Починить лифт: ' + (s ? s.task().toLowerCase() : 'щит'), ''] : [s ? s.task() : q.what, `${Q.done} из ${Q.n}`]; }
   near(p) {
-    this.G.board = 0; if (!this.on || this.Q.over) return undefined; const fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw), { L } = this; let r = null; for (const s of this.S) if (s.hi) s.hi.visible = false;
+    this.G.board = 0; if (!(this.on || this.q?.fix) || this.Q.over) return undefined; const fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw), { L } = this; let r = null; for (const s of this.S) if (s.hi) s.hi.visible = false;
     const part = this.hand ? null : this.loot(p, fx, fz); if (part) return part; for (const s of this.S) { if (s.ok) continue; if (s.near && (r = s.near(p))) return r; if (!s.cells.length || Math.hypot(s.o.x - p.x, s.o.z - p.z) > 2.9) continue; const a = s.aim(p); if (!a || !L.los(p.x, p.z, s.o.x, s.o.z)) continue; if (this.cur !== s) { this.cur = s; this.G.mark(); } this.G.board = 1; const c = a.c; if (!c) return { t: s.task(), f: () => {} }; s.look?.(c); return { t: c.tx ? c.tx() : c.t, f: () => { c.act(); this.G.mark(); } }; }
     return this.hand && this.loot(p, fx, fz) || (this.q.work ? null : undefined);
   }

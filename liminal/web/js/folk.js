@@ -89,7 +89,7 @@ export class Folk {
   get twist() { return !!this.q?.twist || this.q?.kind === 'escort' && !!this.esc?.fake; }
   bare(s) { s.fake = 1; s.o.root.traverse(m => { m.castShadow = false; }); }
   // сигнал и следы ищешь сам: карта покажет крест, только если долго не выходит
-  get hid() { return !!this.q && ['radio', 'trail'].includes(this.q.kind) && !this.Q.over && this.Q.own > 0 && this.idle < (this.G.set.solo ? 150 : 80) && this.G.buddy.mode !== 'lead'; }
+  get hid() { return !!this.q && !['soft', 'norm'].includes(this.G.diff?.id) && ['radio', 'trail'].includes(this.q.kind) && !this.Q.over && this.Q.own > 0 && this.idle < (this.G.set.solo ? 150 : 80) && this.G.buddy.mode !== 'lead'; }
   start(Q, world, L) { this.stop(); this.esc = null; this.hold = null; this.busy = 0; this.endT = 0; const q = Q.q; if (!q.folk) return; this.Q = Q; this.q = q; this.L = L; this.root = new THREE.Group(); world.root.add(this.root); this.idle = 0; this.sn = 0; this.lost = 0; this.fail = 0; this.tw = 0; this.say1 = 0; }
   stop() { this.q = null; this.souls = []; this.jobs = []; wick.length = 0; this.trail = null; this.el.className = ''; }
   soul(k, x, z, yaw, mode) { const s = new Soul(this, k, x, z, yaw, mode); this.souls.push(s); return s; }
