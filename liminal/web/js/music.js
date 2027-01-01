@@ -1,7 +1,7 @@
-// Музыка. Своя есть сразу: старые пластинки и записи CC0 (кто и откуда, в assets/CREDITS.md). Игрок может добавить файлы, и они встанут поверх неё.
+// Музыка. Своя есть сразу: Шопен в живом исполнении и старые пластинки (кто и откуда, в assets/CREDITS.md). Игрок может добавить файлы, и они встанут поверх неё.
 // Файлы живут в его браузере и никуда не уходят. Известные песни узнаём по имени файла и ставим каждую на своё место, остальные закрывают пустые места.
 export const SLOTS = [['fall', 'Fallen Down', /fall(en|ing)?[\s_-]*down/i], ['num', 'Numbers', /numbers?/i], ['weeks', 'Seven Weeks & 3 Days', /(seven|7)[\s_-]*weeks?/i], ['end', 'Everywhere at the End of Time', /eateot|everywhere|end[\s_-]*of[\s_-]*time|caretaker/i]];
-const OWN = { fall: ['home', 'forget'], num: ['dream2', 'beach'], weeks: ['winter', 'contemplation'], end: ['destiny', 'impassioned', 'angels'] };   // по одной на уровень, по кругу
+const OWN = { fall: ['prelude6', 'waltz19'], num: ['nocturne_cis', 'nocturne72'], weeks: ['waltz69', 'nocturne55'], end: ['destiny', 'impassioned', 'angels'] };   // по одной на уровень, по кругу
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), OK = f => /^audio\//.test(f.type) || /\.(mp3|ogg|wav|m4a|aac|flac|opus)$/i.test(f.name);
 export class Music {
   constructor(G) { this.G = G; this.files = []; this.by = {}; this.now = ''; this.k = 0; this.el = null; this.open(); }

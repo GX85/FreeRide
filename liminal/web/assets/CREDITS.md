@@ -103,15 +103,17 @@ ambientCG (ambientcg.com): Carpet013, Fabric026, Fabric030, OfficeCeiling001, Wa
 - Голос Болта: по-русски Vosk TTS, модель vosk-model-tts-ru-0.9-multi (Alpha Cephei, Apache 2.0), по-английски Piper en_US-john-medium (общественное достояние, LibriVox). Обработка под ржавый динамик своя: `tools/build_bolt.py`.
 
 ## Музыка (assets/snd/mus)
-Записи CC0 с OpenGameArt, выровнена громкость, добавлены плавные начало и конец:
-- home: «I Want to go Home», Eldritch Grim (на основе «Nostalgic Piano» Rafael Krux, CC0), opengameart.org/content/i-want-to-go-home
-- forget: «Forget Me Not», Kistol, opengameart.org/content/forget-me-not
-- dream2: «Dream 2 (Ambience)», TokyoGeisha, opengameart.org/content/dream-2-ambience
-- beach: «Haunted Beach», SterlingRay, opengameart.org/content/haunted-beach
-- winter: «Long Winter», Indieteur, opengameart.org/content/long-winter
-- contemplation: «Contemplation», Joth, opengameart.org/content/contemplation-0
+Только живые исполнения. Изменена лишь громкость, у пластинок срезаны громкие щелчки.
 
-Пластинки 1915–1921 годов с archive.org, замедлены и приглушены. По датам издания это общественное достояние в США; перед продажей в других странах сверить отдельно:
+Фортепиано, Шопен, собрание Musopen (CC0), archive.org/details/musopen-chopin:
+- prelude6: прелюдия op. 28 № 6
+- waltz19: вальс № 19 ля минор, играет Aya Higuchi
+- nocturne_cis: ноктюрн до-диез минор «Lento con gran espressione»
+- nocturne72: ноктюрн op. 72 № 1
+- waltz69: вальс op. 69 № 2
+- nocturne55: ноктюрн op. 55 № 1
+
+Пластинки 1915–1921 годов с archive.org. По датам издания это общественное достояние в США; перед продажей в других странах сверить отдельно:
 - destiny: «Destiny Waltz» (Sydney Baynes), Jaudas' Society Orchestra, Edison, 1915, archive.org/details/78_destiny-waltz_jaudas-society-orchestra-sydney-baynes_gbia3018299a
 - impassioned: «Impassioned Dream Waltz» (J. Rosas), Peerless Orchestra, Edison, 1921, archive.org/details/78_impassioned-dream-waltz_peerless-orchestra-j-rosas_gbia0023322a
 - angels: «Angel's Dream Waltz» (Herman), Paramount Orchestra, 1919, archive.org/details/78_angels-dream-waltz_paramount-orchestra-herman_gbia0042319a
